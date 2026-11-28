@@ -2,6 +2,7 @@
 import { useState,type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Modal } from "./dialog";
+import { jalali,parseCalendar } from "../lib/dates";
 
 export function Submit({children,className="button primary"}:{children:ReactNode;className?:string}) {
   const {pending}=useFormStatus();
@@ -9,7 +10,8 @@ export function Submit({children,className="button primary"}:{children:ReactNode
 }
 export function FormModal({label,title,children,primary=false}:{label:string;title:string;children:ReactNode;primary?:boolean}){
   const [open,setOpen]=useState(false);
-  return <><button type="button" className={"button"+(primary?" primary":"")} onClick={()=>setOpen(true)}>{label}</button><Modal open={open} title={title} onClose={()=>setOpen(false)}>{children}</Modal></>;
+  const [instance,setInstance]=useState(0);
+  return <><button type="button" className={"button"+(primary?" primary":"")} onClick={()=>{setInstance(n=>n+1);setOpen(true);}}>{label}</button><Modal open={open} title={title} onClose={()=>setOpen(false)}><div key={instance} onSubmitCapture={()=>setOpen(false)}>{children}</div></Modal></>;
 }
 export function ConfirmForm({action,children,label,question}:{action:(form:FormData)=>Promise<void>;children:ReactNode;label:string;question:string}){
   return <FormModal label={label} title="تأیید عملیات"><p>{question}</p><form action={action}>{children}<input type="hidden" name="confirmed" value="yes"/><div className="dialog-actions"><Submit className="button danger">{label}</Submit></div></form></FormModal>;
@@ -18,9 +20,8 @@ export function DateField({label="تاریخ",value, name="date",required=true}:
   const [calendar,setCalendar]=useState("persian");
   const [date,setDate]=useState(value);
   function toggle(next:string){
-    // Only convert the existing value when it has an exact calendar counterpart.
-    // The parent passes the initial Persian representation; clear edited input rather than guess.
-    setCalendar(next);setDate(next==="persian"?value:"");
+    const iso=parseCalendar(date,calendar);
+    setCalendar(next);setDate(iso?(next==="persian"?jalali(iso):iso):"");
   }
   return <fieldset className="date-field"><legend>{label}</legend><label className="field">نوع تقویم<select name="calendar" value={calendar} onChange={e=>toggle(e.target.value)}><option value="persian">شمسی</option><option value="gregorian">میلادی</option></select></label><label className="field">{calendar==="persian"?"تاریخ شمسی (سال/ماه/روز)":"تاریخ میلادی"}<input name={name} dir="ltr" value={date} onChange={e=>setDate(e.target.value)} required={required} placeholder={calendar==="persian"?"1405/09/07":"2026-11-28"} maxLength={10}/></label></fieldset>;
 }
