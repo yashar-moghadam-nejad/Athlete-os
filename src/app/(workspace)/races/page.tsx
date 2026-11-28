@@ -1,8 +1,21 @@
-import { requireSharedUser } from "../../../lib/session";
-import { EmptyState, PageHeading, Panel } from "../../../components/ui";
-export default async function RacesPage() { await requireSharedUser();
-  return <><PageHeading title="مسابقات" description="اهداف ورزشی، مسابقات پیش رو و سوابق"/>
-    <Panel title="هدف اصلی"><EmptyState title="هدف اصلی تعیین نشده" description="پس از فعال شدن ثبت مسابقه، یک مسابقه فعال را می‌توان به‌عنوان هدف اصلی انتخاب کرد."/></Panel>
-    <Panel title="مسابقات پیش رو"><EmptyState title="مسابقه‌ای برای نمایش نیست" description="روزشمار بر مبنای تاریخ تهران در مرحله توسعه ماژول مسابقات فعال می‌شود."/></Panel>
-    <Panel title="سوابق مسابقات"><EmptyState title="سابقه‌ای ثبت نشده" description="نتایج و مسابقات گذشته در این بخش نمایش داده می‌شوند."/></Panel></>;
+import { PageHeading,Panel,EmptyState } from "../../../components/ui";
+import { Feedback,RaceSummary } from "../../../components/mvp-display";
+import { today,number } from "../../../lib/dates";
+import { formatDuration } from "../../../lib/validation";
+import { sharedPage } from "../../../lib/read-shared";
+import { readRaces,splitRaces } from "../../../features/races/service";
+import { AddRace,RaceControls } from "../../../features/races/forms";
+import type { Race } from "@prisma/client";
+function RaceCard({row,now,active}:{row:Race;now:string;active:boolean}){
+  return <article className="race-card"><RaceSummary race={row} now={now}/>
+    <div className="race-details">{row.distanceM!==null&&<p>مسافت: {number(row.distanceM/1000)} کیلومتر</p>}{row.distanceNotes&&<p>{row.distanceNotes}</p>}{row.targetFinishSeconds!==null&&<p>زمان هدف: <bdi>{formatDuration(row.targetFinishSeconds)}</bdi></p>}{row.actualFinishSeconds!==null&&<p>نتیجه: <bdi>{formatDuration(row.actualFinishSeconds)}</bdi></p>}{row.notes&&<p className="session-notes">{row.notes}</p>}{row.officialUrl&&<a className="accent" href={row.officialUrl} target="_blank" rel="noreferrer noopener">وب‌سایت رسمی</a>}</div><RaceControls row={row} now={now} active={active}/>
+  </article>;
+}
+export default async function RacesPage({searchParams}:{searchParams:Promise<{result?:string}>}){
+  const {result}=await searchParams,now=today();
+  const {active,history,primary,featured}=splitRaces(await sharedPage(readRaces),now);
+  return <><PageHeading title="مسابقات" description="اهداف ورزشی، مسابقات پیش رو و سوابق" action={<AddRace now={now}/>}/><Feedback result={result}/>
+    <Panel title={primary?"هدف اصلی":"نزدیک‌ترین مسابقه"}>{featured?<RaceSummary race={featured} now={now}/>:<EmptyState title="هنوز مسابقه فعالی وجود ندارد" description="برای شروع یک مسابقه جدید تعریف کنید." action={<AddRace now={now}/>}/>}</Panel>
+    <Panel title="مسابقات پیش رو">{active.length?active.map(row=><RaceCard key={row.id} row={row} now={now} active/>):<EmptyState title="مسابقه‌ای در پیش نیست" description="مسابقات برنامه‌ریزی‌شده امروز و آینده اینجا نمایش داده می‌شوند."/>}</Panel>
+    <Panel title="سوابق مسابقات">{history.length?history.map(row=><RaceCard key={row.id} row={row} now={now} active={false}/>):<EmptyState title="سابقه‌ای ثبت نشده" description="مسابقات گذشته و نتایج در این بخش نگهداری می‌شوند."/>}</Panel></>;
 }
