@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { randomUUID,randomBytes } from "node:crypto";
+import { PrismaClient } from "@prisma/client";
+import { argon2id,hash } from "argon2";
+import { today,weekStart,plus,jalali } from "../src/lib/dates.ts";
+const db=new PrismaClient(),origin="http://localhost:3000";
+assert.equal(new URL(process.env.DATABASE_URL??"").pathname,"/athlete_os_test");
+function browser(){
+  const jar=new Map();
+  return async (path,options={})=>{
+    const headers=new Headers(options.headers);
+    if(jar.size)headers.set("cookie",[...jar].map(([k,v])=>k+"="+v).join("; "));
+    if(options.method==="POST")headers.set("origin",origin);
+    const r=await fetch(origin+path,{...options,headers,redirect:"manual",cache:"no-store"});
+    for(const c of r.headers.getSetCookie()){const p=c.split(";")[0],i=p.indexOf("="),k=p.slice(0,i),v=p.slice(i+1);if(!v||/max-age=0(?:;|$)/i.test(c))jar.delete(k);else jar.set(k,v);}
+    return r;
+  };
+}
+async function login(request,email,password){
+  const csrf=(await (await request("/api/auth/csrf")).json()).csrfToken;
+  const r=await request("/api/auth/callback/credentials",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({csrfToken:csrf,email,password,callbackUrl:origin+"/dashboard"})});
+  assert.equal(new URL(r.headers.get("location"),origin).pathname,"/dashboard");
+}
+function actionId(html,marker){
+  const forms=[...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)];
+  const found=forms.find(x=>x[0].includes(marker));
+  assert.ok(found,"form missing: "+marker);
+  const id=found[0].match(/name="(\$ACTION_ID_[a-f0-9]+)"/)?.[1];
+  assert.ok(id,"missing action id");return id;
+}
+async function loadAction(request,path,marker){
+  const r=await request(path);assert.equal(r.status,200,"GET "+path);
+  return actionId(await r.text(),marker);
+}
+async function submit(request,path,id,fields){
+  const f=new FormData();f.set(id,"");for(const [k,v] of Object.entries(fields))f.set(k,String(v));
+  const r=await request(path,{method:"POST",body:f});
+  assert.ok([302,303,307,308].includes(r.status),"POST "+path+" status "+r.status);
+  return new URL(r.headers.get("location"),origin);
+}
+function result(url,expected){assert.equal(url.searchParams.get("result"),expected);}
+try {
+  const password=randomBytes(24).toString("hex"),passwordHash=await hash(password,{type:argon2id,memoryCost:19456,timeCost:2,parallelism:1});
+  const athlete=await db.user.create({data:{email:"mvp-a-"+randomUUID()+"@example.invalid",displayName:"Test athlete",role:"ATHLETE",passwordHash,mustChangePassword:false,athleteProfile:{create:{}}},include:{athleteProfile:true}});
+  const coach=await db.user.create({data:{email:"mvp-c-"+randomUUID()+"@example.invalid",displayName:"Test coach",role:"COACH",passwordHash,mustChangePassword:false}});
+  const aid=athlete.athleteProfile.id;
+  await db.coachAssignment.create({data:{athleteId:aid,coachUserId:coach.id}});
+  const a=browser(),c=browser();await login(a,athlete.email,password);await login(c,coach.email,password);
+  const now=today(),week=weekStart(now),next=plus(week,7),past=plus(week,-7);
+  const training="/training?week="+week,races="/races";
+  const ta=await loadAction(a,training,'name="operation" value="create"');
+  const tc=await loadAction(c,training,'name="operation" value="create"');
+  const create={operation:"create",week,date:jalali(now),calendar:"persian",slot:"AM",sport:"RUNNING",title:"Synthetic run",unit:"km",duration:"40",distance:"5.5"};
+  result(await submit(a,training,ta,create),"ok");result(await submit(c,training,tc,{...create,title:"Coach second run"}),"ok");
+  const rows=await db.trainingSession.findMany({where:{athleteId:aid},orderBy:{title:"asc"}});
+  assert.equal(rows.length,2);assert.ok(rows.every(x=>x.targetDistanceM===5500));
+  const one=rows[0];
+  result(await submit(a,training,ta,{...create,operation:"edit",id:one.id,version:one.version,title:"Edited",slot:"PM"}),"ok");
+  result(await submit(c,training,tc,{...create,operation:"edit",id:one.id,version:one.version,title:"Stale"}),"conflict");
+  result(await submit(a,training,ta,{...create,date:jalali(past)}),"past");
+  const pastRow=await db.trainingSession.create({data:{athleteId:aid,trainingDate:new Date(past+"T00:00:00Z"),slot:"AM",sport:"REST",title:"Past rest",createdBy:athlete.id,updatedBy:athlete.id}});
+  result(await submit(a,training,ta,{...create,operation:"delete",id:pastRow.id,version:0,confirmed:"yes"}),"past");
+  result(await submit(a,training,ta,{operation:"copy",week,id:pastRow.id,version:0,destination:jalali(now),calendar:"persian",slot:"PM"}),"ok");
+  const weekCopy={operation:"copyWeek",week,source:week,destination:jalali(next),calendar:"persian"};
+  const outcomes=await Promise.all([submit(a,training,ta,weekCopy),submit(c,training,tc,weekCopy)]);
+  assert.deepEqual(outcomes.map(x=>x.searchParams.get("result")).sort(),["nonempty","ok"]);
+  assert.equal(await db.trainingSession.count({where:{athleteId:aid,trainingDate:{gte:new Date(next+"T00:00:00Z"),lte:new Date(plus(next,6)+"T00:00:00Z")}}}),3);
+  const ra=await loadAction(a,races,'name="operation" value="create"'),rc=await loadAction(c,races,'name="operation" value="create"');
+  const race={operation:"create",name:"Synthetic race A",type:"RUNNING",date:jalali(next),calendar:"persian",registration:"REGISTERED",status:"PLANNED",unit:"km",distance:"21",target:"02:00:00"};
+  result(await submit(a,races,ra,race),"ok");result(await submit(c,races,rc,{...race,name:"Synthetic race B",date:plus(next,1),calendar:"gregorian"}),"ok");
+  const rr=await db.race.findMany({where:{athleteId:aid},orderBy:{name:"asc"}});assert.equal(rr.length,2);
+  const goals=await Promise.all([submit(a,races,ra,{operation:"primary",id:rr[0].id,version:0}),submit(c,races,rc,{operation:"primary",id:rr[1].id,version:0})]);
+  assert.equal(goals.filter(x=>x.searchParams.get("result")==="ok").length,2);
+  const primary=await db.race.findFirstOrThrow({where:{athleteId:aid,isPrimary:true}});
+  assert.equal(await db.race.count({where:{athleteId:aid,isPrimary:true}}),1);
+  result(await submit(a,races,ra,{...race,operation:"edit",id:primary.id,version:primary.version,name:primary.name,status:"COMPLETED",actual:"01:55:00"}),"ok");
+  assert.equal(await db.race.count({where:{athleteId:aid,isPrimary:true}}),0);
+  assert.equal((await db.race.findUniqueOrThrow({where:{id:primary.id}})).actualFinishSeconds,6900);
+  const dashboard=await c("/dashboard");assert.equal(dashboard.status,200);const html=await dashboard.text();assert.ok(html.includes("Synthetic race")&&html.includes("Edited"));
+  const settings="/settings",coachAction=await loadAction(a,settings,'name="operation" value="revoke"');
+  const coachProfile=await loadAction(c,settings,'name="previousName"');
+  result(await submit(c,settings,coachProfile,{previousName:coach.displayName,displayName:"Coach updated"}),"ok");
+  result(await submit(a,settings,coachAction,{operation:"revoke",coachId:coach.id,previousCoach:coach.id}),"ok");
+  for(const path of ["/dashboard","/training","/races"]){const r=await c(path);assert.equal(new URL(r.headers.get("location"),origin).pathname,"/settings");}
+  const denied=await submit(c,training,tc,{...create,title:"Unauthorized"});assert.equal(denied.pathname,"/settings");assert.equal(denied.searchParams.get("access"),"denied");
+  assert.equal(await db.trainingSession.count({where:{athleteId:aid,title:"Unauthorized"}}),0);
+  const forged=await submit(c,settings,coachAction,{operation:"grant",coachId:coach.id,previousCoach:""});assert.equal(forged.searchParams.get("access"),"denied");
+  result(await submit(a,settings,coachAction,{operation:"grant",coachId:coach.id,previousCoach:""}),"ok");assert.equal((await c("/races")).status,200);
+  console.log("MVP HTTP integration checks passed.");
+} finally {await db.$disconnect();}
