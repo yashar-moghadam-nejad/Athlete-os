@@ -43,7 +43,7 @@ export function selectedWeek(value?:string) {
   const current=weekStart(today());
   if(!value || !validISO(value)) return current;
   const start=weekStart(value);
-  return validISO(start)&&validISO(plus(start,6))?start:current;
+  return validISO(start)&&validISO(plus(start,6))&&validISO(plus(start,7))&&validISO(plus(start,-7))?start:current;
 }
 export const weekdays=["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"];
 export const number=(n:number)=>n.toLocaleString("fa-IR",{maximumFractionDigits:3});
