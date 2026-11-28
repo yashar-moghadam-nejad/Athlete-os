@@ -2,6 +2,8 @@ name: Setup validation
 on:
   push:
     branches: [feature/cloud-setup]
+  pull_request:
+    branches: [staging]
 permissions:
   contents: read
 jobs:
@@ -23,9 +25,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Resolve initial lockfile if absent
-        run: |
-          if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts; fi
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
@@ -45,8 +44,3 @@ jobs:
           done
           curl --fail --silent http://localhost:3000/api/health | grep '"status":"ok"'
           curl --fail --silent http://localhost:3000 | grep 'lang="fa"'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: verified-package-lock
-          path: package-lock.json
-          retention-days: 3
