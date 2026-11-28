@@ -31,3 +31,4 @@ COPY --from=builder --chown=node:node /app/package.json /app/package-lock.json /
 COPY --from=builder --chown=node:node /app/node_modules /app/operator/node_modules
 COPY --from=builder --chown=node:node /app/prisma /app/operator/prisma
 COPY --from=builder --chown=node:node /app/scripts/provision-users.mjs /app/operator/scripts/provision-users.mjs
+COPY --from=builder --chown=node:node /app/scripts/reset-password.mjs /app/operator/scripts/reset-password.mjs
