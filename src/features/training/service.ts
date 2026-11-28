@@ -1,0 +1,68 @@
+import { type Prisma } from "@prisma/client";
+import { z } from "zod";
+import { asDate, diff, iso, isPastWeek, plus, today, weekStart } from "../../lib/dates";
+import { DomainError, type Actor, withScope } from "../../lib/domain";
+import { calendarDate, dateISO, optionalPositive, optionalText, slot, sport, uuid, version } from "../../lib/validation";
+
+export function trainingInput(form:FormData) {
+  const f=(k:string)=>String(form.get(k)??"");
+  const trainingDate=asDate(calendarDate(f("date"),f("calendar")));
+  const sportValue=sport.parse(f("sport"));
+  return {
+    trainingDate, slot:slot.parse(f("slot")), sport:sportValue, title:z.string().trim().min(1).max(150).parse(f("title")),
+    trainingType:sportValue==="REST"?null:optionalText(100).parse(f("trainingType")),
+    targetDurationMin:sportValue==="REST"?null:optionalPositive(f("duration")),
+    targetDistanceM:sportValue==="REST"?null:optionalPositive(f("distance"),f("unit")==="km"?1000:1),
+    targetIntensity:sportValue==="REST"?null:optionalText(100).parse(f("intensity")),
+    notes:optionalText(4000).parse(f("notes"))
+  };
+}
+type Data=ReturnType<typeof trainingInput>;
+function writable(date:Date,now:string) {if(isPastWeek(iso(date),now))throw new DomainError("past");}
+function range(week:string) { return {gte:asDate(week),lte:asDate(plus(week,6))}; }
+const order:Prisma.TrainingSessionOrderByWithRelationInput[]=[{trainingDate:"asc"},{slot:"asc"},{createdAt:"asc"},{id:"asc"}];
+function cloneData(row:Data):Data {return {trainingDate:row.trainingDate,slot:row.slot,sport:row.sport,title:row.title,trainingType:row.trainingType,targetDurationMin:row.targetDurationMin,targetDistanceM:row.targetDistanceM,targetIntensity:row.targetIntensity,notes:row.notes};}
+export async function readWeek(actor:Actor,week:string) {
+  return withScope(actor,(tx,s)=>tx.trainingSession.findMany({where:{athleteId:s.athleteId,trainingDate:range(week)},orderBy:order}));
+}
+export async function changeTraining(actor:Actor,form:FormData) {
+  const op=String(form.get("operation")??"");
+  if(!["create","edit","delete","copy","copyWeek"].includes(op))throw new DomainError("invalid");
+  return withScope(actor,async(tx,s)=>{
+    const now=today();
+    const ownership={athleteId:s.athleteId};
+    const audit={createdBy:s.actor.id,updatedBy:s.actor.id};
+    if(op==="create"){
+      const data=trainingInput(form);writable(data.trainingDate,now);
+      await tx.trainingSession.create({data:{...data,...ownership,...audit}});return;
+    }
+    if(op==="copyWeek"){
+      const from=dateISO.parse(form.get("source")),to=calendarDate(String(form.get("destination")??""),String(form.get("calendar")??""));
+      if(weekStart(from)!==from || weekStart(to)!==to)throw new DomainError("invalid");
+      if(from===to)throw new DomainError("same");
+      writable(asDate(to),now);
+      if(await tx.trainingSession.count({where:{...ownership,trainingDate:range(to)}}))throw new DomainError("nonempty");
+      const source=await tx.trainingSession.findMany({where:{...ownership,trainingDate:range(from)},orderBy:order});
+      if(!source.length)throw new DomainError("empty");
+      await tx.trainingSession.createMany({data:source.map(row=>({...cloneData(row),trainingDate:asDate(plus(to,diff(iso(row.trainingDate),from))),...ownership,...audit}))});return;
+    }
+    const id=uuid.parse(form.get("id")),expected=version.parse(form.get("version"));
+    const row=await tx.trainingSession.findFirst({where:{id,...ownership}});
+    if(!row)throw new DomainError("missing");
+    if(row.version!==expected)throw new DomainError("conflict");
+    if(op==="copy"){
+      const dest=asDate(calendarDate(String(form.get("destination")??""),String(form.get("calendar")??"")));
+      writable(dest,now);
+      await tx.trainingSession.create({data:{...cloneData(row),trainingDate:dest,slot:slot.parse(form.get("slot")),...ownership,...audit}});return;
+    }
+    writable(row.trainingDate,now);
+    if(op==="delete"){
+      if(form.get("confirmed")!=="yes")throw new DomainError("invalid");
+      const result=await tx.trainingSession.deleteMany({where:{id,...ownership,version:expected}});
+      if(result.count!==1)throw new DomainError("conflict");return;
+    }
+    const data=trainingInput(form);writable(data.trainingDate,now);
+    const result=await tx.trainingSession.updateMany({where:{id,...ownership,version:expected},data:{...data,updatedBy:s.actor.id,version:{increment:1}}});
+    if(result.count!==1)throw new DomainError("conflict");
+  });
+}
