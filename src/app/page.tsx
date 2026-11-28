@@ -1,3 +1,3 @@
-export default function Home() {
-  return <main className="mx-auto flex min-h-screen max-w-3xl items-center px-6 py-12"><section className="w-full rounded-2xl border border-[#39452c] bg-[#171c23] p-8 sm:p-12"><p dir="ltr" className="mb-8 text-right text-2xl font-bold tracking-tight text-[#d7f875]">ATHLETE OS</p><p className="mb-3 text-sm text-[#b1c590]">محیط آزمایشی</p><h1 className="mb-5 text-3xl font-bold leading-relaxed">شروع یک برنامه منظم</h1><p className="leading-8 text-[#bbc4d0]">زیرساخت اولیه برنامه در حال آماده‌سازی است. امکانات برنامه تمرینی، مسابقات و ورود کاربران در مراحل بعد اضافه می‌شوند.</p><p className="mt-8 border-t border-[#292f39] pt-5 text-sm leading-7 text-[#9ba6b4]">این صفحه فقط برای بررسی راه‌اندازی است و هنوز اطلاعات ورزشی ذخیره نمی‌کند.</p></section></main>;
-}
+import { AppShell } from "../components/app-shell";
+import { DashboardContent } from "../features/dashboard/dashboard-content";
+export default function Home() { return <AppShell><DashboardContent/></AppShell>; }
