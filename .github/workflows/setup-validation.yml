@@ -54,3 +54,13 @@ jobs:
           done
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/nonexistent)" = 404
           if ! node tests/auth-http.test.mjs; then docker logs athlete-check; exit 1; fi
+
+      - name: Verify staging operator tools in built image
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); try { await c.query("CREATE DATABASE athlete_os_operator_test"); } finally { await c.end(); }'
+          export DATABASE_URL=postgres://postgres@localhost:5432/athlete_os_operator_test
+          docker run --rm --network host -e DATABASE_URL athlete-os:check npm --prefix /app/operator run db:migrate
+          docker run --rm --network host -e DATABASE_URL athlete-os:check npm --prefix /app/operator run db:migrate
+          node --input-type=module -e 'import {randomBytes} from "node:crypto"; const account=(role)=>({email:role+"@example.invalid",displayName:"Synthetic "+role,password:randomBytes(24).toString("hex")}); process.stdout.write(JSON.stringify({athlete:account("athlete"),coach:account("coach")}))' | docker run --rm -i --network host -e DATABASE_URL athlete-os:check node /app/operator/scripts/provision-users.mjs
+          node --input-type=module -e 'import assert from "node:assert/strict"; import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); try { const r=await c.query("SELECT count(*)::int AS n FROM users WHERE must_change_password AND is_active"); assert.equal(r.rows[0].n,2); const a=await c.query("SELECT count(*)::int AS n FROM coach_assignments WHERE revoked_at IS NULL"); assert.equal(a.rows[0].n,1); } finally { await c.end(); }'
