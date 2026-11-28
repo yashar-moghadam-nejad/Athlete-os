@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ATHLETE
+  COACH
+}
+enum Slot {
+  AM
+  PM
+}
+enum Sport {
+  RUNNING
+  CYCLING
+  SWIMMING
+  STRENGTH
+  MOBILITY
+  RECOVERY
+  OTHER
+  REST
+}
+enum RaceType {
+  RUNNING
+  TRIATHLON
+  CYCLING
+  SWIMMING
+  OTHER
+}
+enum RegistrationStatus {
+  NOT_REGISTERED
+  REGISTERED
+  CLOSED
+}
+enum RaceStatus {
+  PLANNED
+  COMPLETED
+  CANCELLED
+  DNS
+  DNF
+}
+
+model User {
+  id                 String   @id @default(uuid()) @db.Uuid
+  email              String   @unique @db.VarChar(254)
+  displayName        String   @map("display_name") @db.VarChar(100)
+  passwordHash       String   @map("password_hash")
+  role               Role
+  isActive           Boolean  @default(true) @map("is_active")
+  mustChangePassword Boolean  @default(true) @map("must_change_password")
+  sessionVersion     Int      @default(0) @map("session_version")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  athleteProfile     AthleteProfile?
+  coachAssignments   CoachAssignment[]
+  createdTraining    TrainingSession[] @relation("TrainingCreator")
+  updatedTraining    TrainingSession[] @relation("TrainingUpdater")
+  createdRaces       Race[] @relation("RaceCreator")
+  updatedRaces       Race[] @relation("RaceUpdater")
+
+  @@map("users")
+}
+
+model AthleteProfile {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @map("user_id") @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  coaches     CoachAssignment[]
+  training    TrainingSession[]
+  races       Race[]
+
+  @@map("athlete_profiles")
+}
+
+model CoachAssignment {
+  id          String   @id @default(uuid()) @db.Uuid
+  athleteId   String   @map("athlete_id") @db.Uuid
+  coachUserId String   @map("coach_user_id") @db.Uuid
+  grantedAt   DateTime @default(now()) @map("granted_at") @db.Timestamptz(3)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+  athlete     AthleteProfile @relation(fields: [athleteId], references: [id], onDelete: Restrict)
+  coach       User @relation(fields: [coachUserId], references: [id], onDelete: Restrict)
+
+  @@index([coachUserId])
+  @@map("coach_assignments")
+}
+
+model TrainingSession {
+  id                String   @id @default(uuid()) @db.Uuid
+  athleteId         String   @map("athlete_id") @db.Uuid
+  trainingDate      DateTime @map("training_date") @db.Date
+  slot              Slot
+  sport             Sport
+  title             String   @db.VarChar(150)
+  trainingType      String?  @map("training_type") @db.VarChar(100)
+  targetDurationMin Int?     @map("target_duration_min")
+  targetDistanceM   Int?     @map("target_distance_m")
+  targetIntensity   String?  @map("target_intensity") @db.VarChar(100)
+  notes             String?  @db.VarChar(4000)
+  createdBy         String   @map("created_by") @db.Uuid
+  updatedBy         String   @map("updated_by") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  version           Int      @default(0)
+  athlete           AthleteProfile @relation(fields: [athleteId], references: [id], onDelete: Restrict)
+  creator           User @relation("TrainingCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  updater           User @relation("TrainingUpdater", fields: [updatedBy], references: [id], onDelete: Restrict)
+
+  @@index([athleteId, trainingDate, slot])
+  @@map("training_sessions")
+}
+
+model Race {
+  id                  String @id @default(uuid()) @db.Uuid
+  athleteId           String @map("athlete_id") @db.Uuid
+  name                String @db.VarChar(150)
+  raceType            RaceType @map("race_type")
+  raceDate            DateTime @map("race_date") @db.Date
+  location            String? @db.VarChar(200)
+  distanceM           Int? @map("distance_m")
+  distanceNotes       String? @map("distance_notes") @db.VarChar(300)
+  targetFinishSeconds Int? @map("target_finish_seconds")
+  registrationStatus  RegistrationStatus @default(NOT_REGISTERED) @map("registration_status")
+  raceStatus          RaceStatus @default(PLANNED) @map("race_status")
+  officialUrl         String? @map("official_url") @db.VarChar(2048)
+  notes               String? @db.VarChar(4000)
+  actualFinishSeconds Int? @map("actual_finish_seconds")
+  isPrimary           Boolean @default(false) @map("is_primary")
+  createdBy           String @map("created_by") @db.Uuid
+  updatedBy           String @map("updated_by") @db.Uuid
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  version             Int @default(0)
+  athlete             AthleteProfile @relation(fields: [athleteId], references: [id], onDelete: Restrict)
+  creator             User @relation("RaceCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  updater             User @relation("RaceUpdater", fields: [updatedBy], references: [id], onDelete: Restrict)
+
+  @@index([athleteId, raceDate])
+  @@map("races")
+}
+
+// Operational security table, not a business entity.
+model LoginThrottle {
+  key         String   @id @db.VarChar(80)
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  attempts    Int
+
+  @@map("login_throttle")
+}
