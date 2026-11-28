@@ -4,8 +4,12 @@ export type SessionIdentity = Readonly<{ userId: string; sessionVersion: number 
 export type SharedScope = Readonly<{ userId: string; athleteId: string; role: "ATHLETE" | "COACH" }>;
 export type AccessStatus = 401 | 403 | 404 | 409 | 422;
 export class AccessError extends Error {
-  constructor(public readonly status: AccessStatus, public readonly code: string, message: string) {
+  readonly status: AccessStatus;
+  readonly code: string;
+  constructor(status: AccessStatus, code: string, message: string) {
     super(message);
+    this.status = status;
+    this.code = code;
     this.name = "AccessError";
   }
 }
