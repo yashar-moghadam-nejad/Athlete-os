@@ -3,6 +3,7 @@ import { requireActiveUser } from "../../lib/session";
 import { changePassword } from "./actions";
 import { logout } from "../logout/actions";
 
+export const dynamic = "force-dynamic";
 export default async function ChangePasswordPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const user = await requireActiveUser(true);
   const { error } = await searchParams;
