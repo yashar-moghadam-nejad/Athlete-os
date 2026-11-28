@@ -86,7 +86,14 @@ try {
   await assertSession(coach.id,0);
   assert.equal((await request("/races")).status,200);
   await db.coachAssignment.update({where:{id:assignment.id},data:{revokedAt:new Date()}});
-  isRedirect(await request("/races"),"/settings");
+  assert.equal(await db.coachAssignment.count({where:{coachUserId:coach.id,revokedAt:null}}),0);
+  // The existing JWT remains valid for personal settings, but not shared data.
+  await assertSession(coach.id,0);
+  for (const path of ["/dashboard","/training","/races"]) {
+    const denied = await request(path);
+    isRedirect(denied,"/settings");
+    assert.equal(new URL(denied.headers.get("location"),origin).searchParams.get("access"),"denied");
+  }
   assert.equal((await request("/settings")).status,200);
   console.log("HTTP authentication smoke checks passed.");
 } finally { await db.$disconnect(); }
