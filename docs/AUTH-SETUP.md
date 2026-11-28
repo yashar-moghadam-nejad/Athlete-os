@@ -17,3 +17,6 @@ cd /app/operator
 npm run db:migrate
 ```
 Then run the provision script with operator-supplied JSON via stdin from a trusted terminal; never put passwords in command-line arguments, chat, source, or terminal history. Confirm /api/readiness returns 200, test both real accounts and password changes, then set app readiness to /api/readiness. The extra staging operator dependencies increase image size; for a future production release, use the runner build target and independent migration infrastructure.
+
+## Administrative password recovery
+A trusted operator can run `node /app/operator/scripts/reset-password.mjs` with a JSON object containing `email` and a newly generated temporary `password` (16–128 characters) provided via stdin. Never paste credentials into command history, GitHub, or chat; use a hidden prompt or trusted input mechanism. Existing sessions are invalidated and first-login password change is required again. The script updates only an active account and never prints its email or password.

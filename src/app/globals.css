@@ -10,3 +10,43 @@
 @media(max-width:1100px){.sidebar{width:180px}.week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.sidebar{display:none}.workspace{padding:16px 12px calc(88px + env(safe-area-inset-bottom))}.workspace-top{justify-content:space-between;gap:8px}.mobile-brand{display:inline-block;font-size:20px}.preview-tag{font-size:.68rem}.account-link{padding:6px 8px;font-size:.75rem}.mobile-nav{position:fixed;bottom:0;inset-inline:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:5px 4px max(5px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#151b23}.mobile-nav .nav-link{flex-direction:column;justify-content:center;gap:5px;padding:7px 2px;font-size:.72rem;text-align:center;min-height:55px}.two-columns,.week-grid{grid-template-columns:1fr}.week-day{display:grid;grid-template-columns:minmax(0,.8fr) repeat(2,minmax(0,1fr));gap:8px;align-items:start}.week-day h3{margin:4px 0;font-size:.8rem}.slot{min-height:52px;border-top:0;border-inline-start:1px solid var(--line);padding:0 7px}.hero{min-height:150px}}
 @media(max-width:360px){.preview-tag{display:none}}
+
+/* MVP forms and data displays */
+fieldset{min-width:0;border:0;margin:0;padding:0}
+fieldset[hidden]{display:none}
+.field select,.field textarea{width:100%;min-height:44px;padding:9px;border:1px solid #414b57;border-radius:8px;background:#11161c;color:var(--text)}
+.field textarea{min-height:90px;resize:vertical}
+.field input,.field select,.field textarea{min-width:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.date-field legend{font-weight:700;margin-top:10px;color:var(--text)}
+.feedback{border:1px solid #41505e;border-radius:9px;padding:10px 13px;margin:12px 0}
+.feedback.success{color:#d7f875;background:#27341f;border-color:#4a6238}
+.feedback.error{color:#ffb4a8;background:#321f22;border-color:#684148}
+.feedback.warning{color:#e9cd92;background:#2b261a;border-color:#655631}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start}
+.current-day{border-color:#839b43}
+.week-day header{margin-bottom:8px;min-width:0}
+.week-day header small{font-size:10px}
+.slot-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px;margin-bottom:6px}
+.slot-heading .button,.mini-actions .button{min-height:35px;padding:4px 7px;font-size:11px}
+.session-card{border-inline-start:3px solid #82969f;border-radius:7px;background:#222b35;padding:7px;margin:6px 0;min-width:0;overflow-wrap:anywhere}
+.session-card strong,.session-card small{display:block;font-size:12px}
+.session-card small{font-size:11px;color:var(--muted)}
+.session-card .sport-label{display:block;font-size:10px;margin:0}
+.session-notes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin-top:5px;color:var(--muted)}
+.mini-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:6px 0 12px}
+.button.danger{color:#ffb4a8;border-color:#6d4146}
+.race-card{border-bottom:1px solid var(--line);padding:14px 0}
+.race-card:last-child{border-bottom:0}
+.race-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0}
+.race-summary strong{font-size:16px}
+.race-summary .countdown-label{font-size:19px}
+.race-details{display:flex;gap:8px 18px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.race-details .session-notes{flex-basis:100%}
+.tag{display:inline-block;background:#29313a;color:#d2d9e2;border-radius:5px;padding:2px 7px;font-size:11px;margin:2px}
+.accent,.accent-tag{color:var(--accent)}
+.accent-tag{background:#344526}
+.dashboard-slot{border-bottom:1px solid var(--line);padding:10px 0}
+.dashboard-slot:last-of-type{border-bottom:0}
+@media(max-width:760px){.week-day{grid-template-columns:minmax(0,.75fr) repeat(2,minmax(0,1fr));gap:5px;padding:7px}.slot{padding:0 4px}.session-card{padding:5px}.mini-actions .button{padding:3px 5px;min-height:36px}.form-grid{gap:6px}}
+@media(max-width:390px){.week-day{grid-template-columns:repeat(2,minmax(0,1fr))}.week-day header{grid-column:1/-1}.slot{border-inline-start:0;border-top:1px solid var(--line)}}
