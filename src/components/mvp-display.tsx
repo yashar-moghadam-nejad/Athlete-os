@@ -5,7 +5,7 @@ import { raceStatuses,raceTypes,registration,sports,sportColors } from "../lib/o
 
 export function Feedback({result}:{result?:string}) {
   if(!result)return null;
-  return <p className={result==="ok"?"feedback success":"feedback error"} role={result==="ok"?"status":"alert"}>{result==="ok"?"تغییرات با موفقیت ثبت شد.":messages[result]??messages.failure}</p>;
+  return <p className={result==="ok"?"feedback success":"feedback error"} role={result==="ok"?"status":"alert"}>{result==="ok"?"تغییرات با موفقیت ثبت شد.":Object.hasOwn(messages,result)?messages[result]:messages.failure}</p>;
 }
 export function TrainingSummary({row,details=false}:{row:TrainingSession;details?:boolean}) {
   return <div className="session-card" style={{borderInlineStartColor:sportColors[row.sport]}}><span className="sport-label" style={{color:sportColors[row.sport]}}>{sports[row.sport]}</span><strong dir="auto">{row.title}</strong>{row.trainingType&&<small>{row.trainingType}</small>}{(row.targetDurationMin!==null||row.targetDistanceM!==null)&&<small>{[row.targetDurationMin===null?null:number(row.targetDurationMin)+" دقیقه",row.targetDistanceM===null?null:row.sport==="SWIMMING"?number(row.targetDistanceM)+" متر":number(row.targetDistanceM/1000)+" کیلومتر"].filter(Boolean).join(" · ")}</small>}{details&&row.targetIntensity&&<small>شدت: {row.targetIntensity}</small>}{details&&row.notes&&<p className="session-notes">{row.notes}</p>}</div>;
