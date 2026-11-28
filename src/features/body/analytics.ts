@@ -1,4 +1,4 @@
-import { metric,numeric,type Values } from "./fields.ts";
+import { metric,numeric,type Values } from "./fields";
 export type Entry={id:string;testDate:string;testTime:string|null;device:string;values:Values;version:number};
 export function deviceKey(row:Entry){return row.device.trim().toLowerCase()+"|"+String(row.values.deviceUnit??"").trim().toLowerCase();}
 export function change(a:number|null,b:number|null){return a===null||b===null?null:b-a;}
