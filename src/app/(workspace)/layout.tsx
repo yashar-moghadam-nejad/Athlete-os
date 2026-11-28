@@ -1,3 +1,8 @@
 import type { ReactNode } from "react";
 import { AppShell } from "../../components/app-shell";
-export default function WorkspaceLayout({ children }: { children: ReactNode }) { return <AppShell>{children}</AppShell>; }
+import { requireActiveUser } from "../../lib/session";
+export const dynamic = "force-dynamic";
+export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
+  const user = await requireActiveUser();
+  return <AppShell accountLabel={user.role === "ATHLETE" ? "ورزشکار" : "مربی"}>{children}</AppShell>;
+}

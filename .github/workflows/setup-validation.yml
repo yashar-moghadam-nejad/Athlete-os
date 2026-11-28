@@ -9,7 +9,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     services:
       postgres:
         image: postgres:16
@@ -20,31 +20,37 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgres://postgres@localhost:5432/athlete_os_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: npm ci
+      - run: npm run db:generate
+      - run: npm run db:migrate
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
       - run: npm run check:db
-        env:
-          DATABASE_URL: postgres://postgres@localhost:5432/athlete_os_test
+      - run: npm run test:auth-db
       - name: Build deployment image
         run: docker build -t athlete-os:check .
       - name: Smoke test container
         run: |
-          docker run -d --name athlete-check -p 3000:3000 athlete-os:check
+          export AUTH_SECRET="$(openssl rand -hex 32)"
+          docker run -d --name athlete-check --network host -e DATABASE_URL -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e AUTH_TRUST_HOST=true athlete-os:check
           trap 'docker rm -f athlete-check' EXIT
           for i in $(seq 1 30); do
             if curl --fail --silent http://localhost:3000/api/health; then break; fi
             sleep 2
           done
           curl --fail --silent http://localhost:3000/api/health | grep '"status":"ok"'
-          curl --fail --silent http://localhost:3000 | grep 'lang="fa"'
-          for route in dashboard training races settings login; do
-            curl --fail --silent "http://localhost:3000/$route" | grep 'dir="rtl"'
+          curl --fail --silent http://localhost:3000/api/readiness | grep '"status":"ok"'
+          curl --fail --silent http://localhost:3000/login | grep 'dir="rtl"'
+          for route in dashboard training races settings change-password; do
+            curl --silent --dump-header - --output /dev/null "http://localhost:3000/$route" | grep -Ei '^location: .*\/login'
           done
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/nonexistent)" = 404
+          if ! node tests/auth-http.test.mjs; then docker logs athlete-check; exit 1; fi

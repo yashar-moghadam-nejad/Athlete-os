@@ -1,3 +1,2 @@
-import { AppShell } from "../components/app-shell";
-import { DashboardContent } from "../features/dashboard/dashboard-content";
-export default function Home() { return <AppShell><DashboardContent/></AppShell>; }
+import { redirect } from "next/navigation";
+export default function Home() { redirect("/dashboard"); }
