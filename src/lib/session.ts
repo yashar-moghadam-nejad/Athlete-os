@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { auth } from "../auth";
 import { db } from "./db";
+import { AccessError } from "./access-control";
+import { sharedOperation } from "./shared-service";
 
 export async function getActiveUser() {
   if (!process.env.AUTH_SECRET || !process.env.DATABASE_URL) return null;
@@ -20,12 +22,13 @@ export async function requireActiveUser(allowTemporaryPassword = false) {
   return user;
 }
 export async function requireSharedUser() {
-  const user = await requireActiveUser();
-  const profile = user.role === "ATHLETE"
-    ? await db.athleteProfile.findUnique({ where: { userId: user.id }, select: { id: true } })
-    : await db.coachAssignment.findFirst({
-        where: { coachUserId: user.id, revokedAt: null }, select: { athleteId: true },
-      });
-  if (!profile) redirect("/settings?access=denied");
-  return user;
+  try {
+    return await sharedOperation(async (_tx, scope) => scope);
+  } catch (error) {
+    if (!(error instanceof AccessError)) throw error;
+    if (error.status === 401) redirect("/login");
+    if (error.code === "PASSWORD_CHANGE_REQUIRED") redirect("/change-password");
+    if (error.status === 403) redirect("/settings?access=denied");
+    throw error;
+  }
 }
