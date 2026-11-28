@@ -86,5 +86,42 @@ try {
   assert.equal(await db.trainingSession.count({where:{athleteId:aid,title:"Unauthorized"}}),0);
   const forged=await submit(c,settings,coachAction,{operation:"grant",coachId:coach.id,previousCoach:""});assert.equal(forged.searchParams.get("access"),"denied");
   result(await submit(a,settings,coachAction,{operation:"grant",coachId:coach.id,previousCoach:""}),"ok");assert.equal((await c("/races")).status,200);
-  console.log("MVP HTTP integration checks passed.");
+
+  // Body analysis: authenticated paper entry, report reads, and protected delete.
+  const bodyPath="/body?tab=new";
+  const bodyPage=await a(bodyPath);assert.equal(bodyPage.status,200);
+  const paper=await bodyPage.text();
+  assert.ok(paper.includes("Segmental S.L.M")&&paper.includes("Study Impedance"));
+  const paperForm=[...paper.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)].find(m=>m[0].includes('name="operation" value="create"'))?.[0];
+  assert.ok(paperForm);
+  const decode=s=>s.replace(/&quot;/g,'"').replace(/&#x27;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
+  const actionFields=new Map();
+  for(const tag of paperForm.matchAll(/<input\b[^>]*>/g)){
+    const name=tag[0].match(/\bname="([^"]*)"/)?.[1];
+    const value=tag[0].match(/\bvalue="([^"]*)"/)?.[1]??"";
+    if(name?.startsWith("$ACTION_"))actionFields.set(decode(name),decode(value));
+  }
+  assert.ok([...actionFields.keys()].some(k=>k.startsWith("$ACTION_REF_")||k.startsWith("$ACTION_ID_")));
+  async function savePaper(browser,fields){
+    const form=new FormData();for(const [k,v] of actionFields)form.set(k,v);
+    for(const [k,v] of Object.entries(fields))form.set(k,String(v));
+    return browser(bodyPath,{method:"POST",body:form});
+  }
+  const testBody={operation:"create",calendar:"gregorian",testDate:now,testTime:"08:30",device:"Synthetic BIA",weight:"80",mbf:"20",pbf:"25",smm:"32",mbfControl:"-5",slm_la:"3.2",slm_laMin:"2.5",slm_laMax:"3.8",slm_laStatus:"Well",imp_ra_250:"125"};
+  const created=await savePaper(a,testBody);
+  assert.ok([302,303,307,308].includes(created.status),"body create status "+created.status);
+  const body=await db.bodyAnalysis.findFirstOrThrow({where:{athleteId:aid}});
+  assert.equal(body.values.mbfControl,-5);assert.equal(body.values.imp_ra_250,125);assert.equal(body.values.slm_laStatus,"Well");assert.equal(body.values.bmr,undefined);
+  assert.equal(body.testTime,"08:30:00");
+  const invalid=await savePaper(a,{...testBody,pbf:"101"});assert.equal(invalid.status,200);
+  assert.equal(await db.bodyAnalysis.count({where:{athleteId:aid}}),1);
+  const coachWrite=await savePaper(c,{...testBody,weight:"81"});assert.equal(new URL(coachWrite.headers.get("location"),origin).searchParams.get("access"),"denied");
+  const older=await db.bodyAnalysis.create({data:{athleteId:aid,testDate:new Date(plus(now,-28)+"T00:00:00Z"),device:"Synthetic BIA",values:{weight:84,mbf:23,pbf:27.38,smm:32},createdBy:athlete.id,updatedBy:athlete.id}});
+  for(const tab of ["overview","history","trends","compare"]){const r=await c("/body?tab="+tab);assert.equal(r.status,200);assert.ok((await r.text()).includes("Synthetic BIA"));}
+  result(await submit(a,settings,coachAction,{operation:"revoke",coachId:coach.id,previousCoach:coach.id}),"ok");
+  const bodyDenied=await c("/body");assert.equal(new URL(bodyDenied.headers.get("location"),origin).searchParams.get("access"),"denied");
+  const deleteAction=await loadAction(a,"/body?tab=history",'name="operation" value="delete"');
+  result(await submit(a,"/body?tab=history",deleteAction,{operation:"delete",id:older.id,version:0,confirmed:"yes"}),"ok");
+  assert.equal(await db.bodyAnalysis.count({where:{athleteId:aid}}),1);
+  console.log("MVP and body analysis HTTP integration checks passed.");
 } finally {await db.$disconnect();}
