@@ -27,7 +27,7 @@ export function AppShell({ children, accountLabel }: { children: ReactNode; acco
       <Link href="/dashboard" className="brand" aria-label="Athlete OS، داشبورد">ATHLETE<span>OS</span></Link>
       <p className="muted brand-sub">سیستم مدیریت ورزشکار</p>
       {navigation(false)}
-      <p className="side-note">محیط آزمایشی · نسخه ۰.۱</p>
+      <p className="side-note">محیط آزمایشی · نسخه MVP</p>
     </aside>
     <main id="main-content" className="workspace" tabIndex={-1}>
       <div className="workspace-top">
@@ -36,7 +36,7 @@ export function AppShell({ children, accountLabel }: { children: ReactNode; acco
         <Link href="/settings" className="account-link">{accountLabel}</Link>
       </div>
       {children}
-      <footer className="workspace-foot">محیط آزمایشی · ماژول‌های تمرین و مسابقات در حال توسعه</footer>
+      <footer className="workspace-foot">Athlete OS · محیط آزمایشی</footer>
     </main>
     {navigation(true)}
   </div>;
