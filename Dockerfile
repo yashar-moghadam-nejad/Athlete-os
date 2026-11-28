@@ -23,3 +23,11 @@ COPY --from=builder --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
+
+# Staging-only operator toolkit: run explicitly from the trusted pod terminal.
+# The production image can target runner and omit the maintenance tooling.
+FROM runner AS staging
+COPY --from=builder --chown=node:node /app/package.json /app/package-lock.json /app/operator/
+COPY --from=builder --chown=node:node /app/node_modules /app/operator/node_modules
+COPY --from=builder --chown=node:node /app/prisma /app/operator/prisma
+COPY --from=builder --chown=node:node /app/scripts/provision-users.mjs /app/operator/scripts/provision-users.mjs
