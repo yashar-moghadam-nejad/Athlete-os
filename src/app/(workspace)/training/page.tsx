@@ -1,6 +1,7 @@
+import { requireSharedUser } from "../../../lib/session";
 import { EmptyState, PageHeading, Panel } from "../../../components/ui";
 const days = ["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"];
-export default function TrainingPage() {
+export default async function TrainingPage() { await requireSharedUser();
   return <>
     <PageHeading title="برنامه تمرینی" description="تقویم هفتگی · شنبه تا جمعه"/>
     <Panel title="ساختار برنامه هفته"><p className="muted">این نما فقط قالب تقویم است؛ ثبت و تغییر برنامه در مرحله توسعه ماژول فعال می‌شود.</p>
