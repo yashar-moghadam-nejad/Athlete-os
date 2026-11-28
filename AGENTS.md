@@ -4,7 +4,7 @@
 Read `docs/BRD.md` first, `docs/TECHNICAL-DESIGN.md` second, and inspect `docs/prototype.html` for approved UI. If they conflict, BRD governs product behavior; flag conflicts rather than inventing requirements. Keep the prototype a reference only: never use its browser storage as the production persistence layer.
 
 ## Scope
-One athlete and one coach; Persian RTL, mobile first. Shared weekly training plan, races and countdown, dashboard, authentication and settings only. No Garmin, body composition, nutrition, actual activity tracking, billing, public registration or AI features.
+One athlete and one coach; Persian RTL, mobile first. Shared weekly training plan, races and countdown, dashboard, authentication, settings and body composition (see docs/BODY-ANALYSIS.md). No Garmin, nutrition, actual activity tracking, billing, public registration or AI features.
 
 ## Required invariants
 - Tehran timezone, Saturday–Friday calendar, Persian date display and validated date-only Gregorian storage.
