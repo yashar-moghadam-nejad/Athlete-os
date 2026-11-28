@@ -12,7 +12,7 @@ export function trainingInput(form:FormData) {
     trainingDate, slot:slot.parse(f("slot")), sport:sportValue, title:z.string().trim().min(1).max(150).parse(f("title")),
     trainingType:sportValue==="REST"?null:optionalText(100).parse(f("trainingType")),
     targetDurationMin:sportValue==="REST"?null:optionalPositive(f("duration")),
-    targetDistanceM:sportValue==="REST"?null:optionalPositive(f("distance"),f("unit")==="km"?1000:1),
+    targetDistanceM:sportValue==="REST"?null:optionalPositive(f("distance"),z.enum(["km","m"]).parse(f("unit"))==="km"?1000:1),
     targetIntensity:sportValue==="REST"?null:optionalText(100).parse(f("intensity")),
     notes:optionalText(4000).parse(f("notes"))
   };
