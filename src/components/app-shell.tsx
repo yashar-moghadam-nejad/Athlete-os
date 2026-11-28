@@ -11,7 +11,7 @@ const items = [
   { href: "/settings", label: "تنظیمات", icon: "⚙" },
 ] as const;
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, accountLabel }: { children: ReactNode; accountLabel: string }) {
   const pathname = usePathname();
   const active = pathname === "/" ? "/dashboard" : pathname;
   function navigation(mobile: boolean) {
@@ -33,10 +33,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="workspace-top">
         <Link href="/dashboard" className="brand mobile-brand" aria-label="Athlete OS، داشبورد">ATHLETE<span>OS</span></Link>
         <span className="preview-tag">محیط آزمایشی</span>
-        <Link href="/login" className="account-link">حساب کاربری</Link>
+        <Link href="/settings" className="account-link">{accountLabel}</Link>
       </div>
       {children}
-      <footer className="workspace-foot">نسخه طراحی · هنوز به حساب کاربری یا داده‌های واقعی متصل نیست</footer>
+      <footer className="workspace-foot">محیط آزمایشی · ماژول‌های تمرین و مسابقات در حال توسعه</footer>
     </main>
     {navigation(true)}
   </div>;
