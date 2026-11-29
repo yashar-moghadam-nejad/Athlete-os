@@ -50,9 +50,11 @@ try {
   const training="/training?week="+week,races="/races";
   const ta=await loadAction(a,training,'name="operation" value="create"');
   const tc=await loadAction(c,training,'name="operation" value="create"');
-  const create={operation:"create",week,date:jalali(now),calendar:"persian",slot:"AM",sport:"RUNNING",trainingType:"Synthetic run",unit:"km",duration:"40",distance:"5.5"};
+  const create={operation:"create",week,date:jalali(now),calendar:"persian",slot:"AM",sport:"RUNNING",trainingType:"Synthetic run",unit:"km",duration:"40",distance:"5.5",notes:"Synthetic full detail note",intensity:"Synthetic target intensity"};
   result(await submit(a,training,ta,create),"ok");result(await submit(c,training,tc,{...create,trainingType:"Coach second run"}),"ok");
   const trainingHtml=await (await a(training)).text();assert.ok(!trainingHtml.includes('name="title"'));
+  const cards=[...trainingHtml.matchAll(/<button\b[^>]*class="session-card session-card-trigger"[^>]*>[\s\S]*?<\/button>/g)].map(m=>m[0]);
+  assert.equal(cards.length,2);assert.ok(cards.every(card=>card.includes('aria-haspopup="dialog"')&&!card.includes("Synthetic full detail note")&&!card.includes("Synthetic target intensity")));
   const rows=await db.trainingSession.findMany({where:{athleteId:aid},orderBy:{trainingType:"asc"}});
   assert.equal(rows.length,2);assert.ok(rows.every(x=>x.targetDistanceM===5500));
   assert.ok(rows.every(x=>x.title==="دویدن"));
@@ -80,6 +82,7 @@ try {
   assert.equal(await db.race.count({where:{athleteId:aid,isPrimary:true}}),0);
   assert.equal((await db.race.findUniqueOrThrow({where:{id:primary.id}})).actualFinishSeconds,6900);
   const dashboard=await c("/dashboard");assert.equal(dashboard.status,200);const html=await dashboard.text();assert.ok(html.includes("Synthetic race")&&html.includes("Edited"));
+  assert.ok(html.includes("session-card-trigger"));assert.ok(!html.includes("Synthetic full detail note</p>"));
   const settings="/settings",coachAction=await loadAction(a,settings,'name="operation" value="revoke"');
   const coachProfile=await loadAction(c,settings,'name="previousName"');
   result(await submit(c,settings,coachProfile,{previousName:coach.displayName,displayName:"Coach updated"}),"ok");
