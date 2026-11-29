@@ -5,7 +5,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 FROM dependencies AS builder
-ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_TELEMETRY_DISABLED=1 TOKIO_WORKER_THREADS=1 RAYON_NUM_THREADS=1
 COPY . .
 RUN npm run db:generate && npm run lint && npm run typecheck && npm run build
 
