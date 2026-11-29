@@ -1,5 +1,6 @@
 import { type Prisma } from "@prisma/client";
 import { z } from "zod";
+import { sports } from "../../lib/options";
 import { asDate, diff, iso, isPastWeek, plus, today, weekStart } from "../../lib/dates";
 import { DomainError, type Actor, withScope } from "../../lib/domain";
 import { calendarDate, dateISO, optionalPositive, optionalText, slot, sport, uuid, version } from "../../lib/validation";
@@ -9,7 +10,7 @@ export function trainingInput(form:FormData) {
   const trainingDate=asDate(calendarDate(f("date"),f("calendar")));
   const sportValue=sport.parse(f("sport"));
   return {
-    trainingDate, slot:slot.parse(f("slot")), sport:sportValue, title:z.string().trim().min(1).max(150).parse(f("title")),
+    trainingDate, slot:slot.parse(f("slot")), sport:sportValue,
     trainingType:sportValue==="REST"?null:optionalText(100).parse(f("trainingType")),
     targetDurationMin:sportValue==="REST"?null:optionalPositive(f("duration")),
     targetDistanceM:sportValue==="REST"?null:optionalPositive(f("distance"),z.enum(["km","m"]).parse(f("unit"))==="km"?1000:1),
@@ -18,10 +19,12 @@ export function trainingInput(form:FormData) {
   };
 }
 type Data=ReturnType<typeof trainingInput>;
+// Keep legacy titles in storage for historical records; new records have a generated compatibility value.
+function legacyTitle(sport:Data["sport"]){return sports[sport];}
 function writable(date:Date,now:string) {if(isPastWeek(iso(date),now))throw new DomainError("past");}
 function range(week:string) { return {gte:asDate(week),lte:asDate(plus(week,6))}; }
 const order:Prisma.TrainingSessionOrderByWithRelationInput[]=[{trainingDate:"asc"},{slot:"asc"},{createdAt:"asc"},{id:"asc"}];
-function cloneData(row:Data):Data {return {trainingDate:row.trainingDate,slot:row.slot,sport:row.sport,title:row.title,trainingType:row.trainingType,targetDurationMin:row.targetDurationMin,targetDistanceM:row.targetDistanceM,targetIntensity:row.targetIntensity,notes:row.notes};}
+function cloneData(row:Data & {title:string}):Data & {title:string} {return {trainingDate:row.trainingDate,slot:row.slot,sport:row.sport,title:row.title,trainingType:row.trainingType,targetDurationMin:row.targetDurationMin,targetDistanceM:row.targetDistanceM,targetIntensity:row.targetIntensity,notes:row.notes};}
 export async function readWeek(actor:Actor,week:string) {
   return withScope(actor,(tx,s)=>tx.trainingSession.findMany({where:{athleteId:s.athleteId,trainingDate:range(week)},orderBy:order}));
 }
@@ -34,7 +37,7 @@ export async function changeTraining(actor:Actor,form:FormData) {
     const audit={createdBy:s.actor.id,updatedBy:s.actor.id};
     if(op==="create"){
       const data=trainingInput(form);writable(data.trainingDate,now);
-      await tx.trainingSession.create({data:{...data,...ownership,...audit}});return;
+      await tx.trainingSession.create({data:{...data,title:legacyTitle(data.sport),...ownership,...audit}});return;
     }
     if(op==="copyWeek"){
       const from=dateISO.parse(form.get("source")),to=calendarDate(String(form.get("destination")??""),String(form.get("calendar")??""));

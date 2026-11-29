@@ -50,13 +50,16 @@ try {
   const training="/training?week="+week,races="/races";
   const ta=await loadAction(a,training,'name="operation" value="create"');
   const tc=await loadAction(c,training,'name="operation" value="create"');
-  const create={operation:"create",week,date:jalali(now),calendar:"persian",slot:"AM",sport:"RUNNING",title:"Synthetic run",unit:"km",duration:"40",distance:"5.5"};
-  result(await submit(a,training,ta,create),"ok");result(await submit(c,training,tc,{...create,title:"Coach second run"}),"ok");
-  const rows=await db.trainingSession.findMany({where:{athleteId:aid},orderBy:{title:"asc"}});
+  const create={operation:"create",week,date:jalali(now),calendar:"persian",slot:"AM",sport:"RUNNING",trainingType:"Synthetic run",unit:"km",duration:"40",distance:"5.5"};
+  result(await submit(a,training,ta,create),"ok");result(await submit(c,training,tc,{...create,trainingType:"Coach second run"}),"ok");
+  const trainingHtml=await (await a(training)).text();assert.ok(!trainingHtml.includes('name="title"'));
+  const rows=await db.trainingSession.findMany({where:{athleteId:aid},orderBy:{trainingType:"asc"}});
   assert.equal(rows.length,2);assert.ok(rows.every(x=>x.targetDistanceM===5500));
+  assert.ok(rows.every(x=>x.title==="دویدن"));
   const one=rows[0];
-  result(await submit(a,training,ta,{...create,operation:"edit",id:one.id,version:one.version,title:"Edited",slot:"PM"}),"ok");
-  result(await submit(c,training,tc,{...create,operation:"edit",id:one.id,version:one.version,title:"Stale"}),"conflict");
+  result(await submit(a,training,ta,{...create,operation:"edit",id:one.id,version:one.version,trainingType:"Edited",slot:"PM"}),"ok");
+  assert.equal((await db.trainingSession.findUniqueOrThrow({where:{id:one.id}})).title,one.title);
+  result(await submit(c,training,tc,{...create,operation:"edit",id:one.id,version:one.version,trainingType:"Stale"}),"conflict");
   result(await submit(a,training,ta,{...create,date:jalali(past)}),"past");
   const pastRow=await db.trainingSession.create({data:{athleteId:aid,trainingDate:new Date(past+"T00:00:00Z"),slot:"AM",sport:"REST",title:"Past rest",createdBy:athlete.id,updatedBy:athlete.id}});
   result(await submit(a,training,ta,{...create,operation:"delete",id:pastRow.id,version:0,confirmed:"yes"}),"past");
@@ -82,7 +85,7 @@ try {
   result(await submit(c,settings,coachProfile,{previousName:coach.displayName,displayName:"Coach updated"}),"ok");
   result(await submit(a,settings,coachAction,{operation:"revoke",coachId:coach.id,previousCoach:coach.id}),"ok");
   for(const path of ["/dashboard","/training","/races"]){const r=await c(path);assert.equal(new URL(r.headers.get("location"),origin).pathname,"/settings");}
-  const denied=await submit(c,training,tc,{...create,title:"Unauthorized"});assert.equal(denied.pathname,"/settings");assert.equal(denied.searchParams.get("access"),"denied");
+  const denied=await submit(c,training,tc,{...create,trainingType:"Unauthorized"});assert.equal(denied.pathname,"/settings");assert.equal(denied.searchParams.get("access"),"denied");
   assert.equal(await db.trainingSession.count({where:{athleteId:aid,title:"Unauthorized"}}),0);
   const forged=await submit(c,settings,coachAction,{operation:"grant",coachId:coach.id,previousCoach:""});assert.equal(forged.searchParams.get("access"),"denied");
   result(await submit(a,settings,coachAction,{operation:"grant",coachId:coach.id,previousCoach:""}),"ok");assert.equal((await c("/races")).status,200);

@@ -37,7 +37,7 @@ erDiagram
 | users | id, email (unique، نرمال‌شده), display_name, password_hash, role (ATHLETE/COACH), is_active, session_version, created_at, updated_at |
 | athlete_profiles | id, user_id (unique FK), created_at, updated_at |
 | coach_assignments | id, athlete_id, coach_user_id, granted_at, revoked_at (nullable); حداکثر یک مربی فعال برای ورزشکار؛ role مربی اعتبارسنجی شود |
-| training_sessions | id, athlete_id, training_date, slot (AM/PM), sport, title, training_type?, target_duration_min?, target_distance_m?, target_intensity?, notes?, created_by, updated_by, created_at, updated_at, version |
+| training_sessions | id, athlete_id, training_date, slot (AM/PM), sport, title (legacy storage only; server generated for new sessions), training_type?, target_duration_min?, target_distance_m?, target_intensity?, notes?, created_by, updated_by, created_at, updated_at, version |
 | races | id, athlete_id, name, race_type, race_date, location?, distance_m?, distance_notes?, target_finish_seconds?, registration_status, race_status, official_url?, notes?, actual_finish_seconds?, is_primary, created_by, updated_by, created_at, updated_at, version |
 
 `?` یعنی nullable؛ مقدار غایب با صفر جایگزین نشود. ایندکس تمرین روی `(athlete_id, training_date, slot)` و مسابقه روی `(athlete_id, race_date)`. ایندکس یکتای جزئی برای مربی فعال و برای مسابقه دارای `is_primary=true` به ازای ورزشکار (در صورت نیاز از migration SQL تکمیلی استفاده شود). هیچ محدودیت یکتایی برای تاریخ و نوبت تمرین وجود ندارد. ترتیب جلسات در هر نوبت به‌صورت پایدار بر اساس زمان ایجاد و شناسه؛ مرتب‌سازی دستی در MVP الزامی نیست. حذف رکورد با تأیید؛ حذف فیزیکی تمرین و مسابقه در MVP، بدون سطل بازیافت؛ حذف کاربران از UI نداریم.
