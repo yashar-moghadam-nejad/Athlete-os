@@ -1,0 +1,28 @@
+name: Dependency security audit
+on:
+  pull_request:
+    branches: [staging]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Audit exact lockfile (all and production)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for scope in all production; do
+            args=()
+            if [ "$scope" = production ]; then args+=(--omit=dev); fi
+            status=0
+            npm audit --package-lock-only "${args[@]}" --json > "audit-$scope.json" || status=$?
+            echo "=== $scope audit (exit $status) ==="
+            node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));if(!r.metadata||!r.vulnerabilities){console.error("Audit report unavailable",r.error?.code??"unknown");process.exit(2)};console.log(JSON.stringify(r,null,2))' "audit-$scope.json"
+          done
