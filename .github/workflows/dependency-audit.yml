@@ -26,3 +26,15 @@ jobs:
             echo "=== $scope audit (exit $status) ==="
             node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));if(!r.metadata||!r.vulnerabilities){console.error("Audit report unavailable",r.error?.code??"unknown");process.exit(2)};console.log(JSON.stringify(r,null,2))' "audit-$scope.json"
           done
+      - name: Resolve security update candidate without install scripts
+        if: github.head_ref == 'fix/dependency-security'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e 'const fs=require("node:fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.dependencies["next-auth"]="5.0.0-beta.32";p.dependencies.zod="4.6.7";p.overrides={...p.overrides,"@prisma/config":{"deepmerge-ts":"8.0.0","effect":">3.22.0 <4"}};fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          status=0
+          npm audit --package-lock-only --json > audit-candidate.json || status=$?
+          echo "CANDIDATE_AUDIT_EXIT=$status"
+          node -e 'const r=require("./audit-candidate.json");console.log("CANDIDATE_AUDIT="+JSON.stringify(r.metadata?.vulnerabilities??r.error));for(const [name,v] of Object.entries(r.vulnerabilities??{}))console.log("CANDIDATE_FINDING="+name+" "+v.severity);'
+          node -e 'const fs=require("node:fs");for(const name of ["package.json","package-lock.json"]){const data=fs.readFileSync(name).toString("base64");console.log("CANDIDATE_BEGIN="+name);for(let i=0;i<data.length;i+=1000)console.log("CANDIDATE_CHUNK="+data.slice(i,i+1000));console.log("CANDIDATE_END="+name)}'
