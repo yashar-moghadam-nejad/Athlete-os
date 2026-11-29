@@ -8,7 +8,6 @@ export function TrainingForm({week,date,slot="AM",row}:{week:string;date:string;
   const unit=row?.sport==="SWIMMING"?"m":"km";
   return <form action={trainingAction}><input type="hidden" name="week" value={week}/><input type="hidden" name="operation" value={row?"edit":"create"}/>{row&&<><input type="hidden" name="id" value={row.id}/><input type="hidden" name="version" value={row.version}/></>}
     <DateField value={jalali(row?iso(row.trainingDate):date)}/><label className="field">نوبت<select name="slot" defaultValue={row?.slot??slot}>{Object.entries(slots).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-    <label className="field">عنوان تمرین<input name="title" required maxLength={150} defaultValue={row?.title} dir="auto"/></label>
     <TrainingOptionalFields sport={row?.sport??"RUNNING"}>
       <label className="field">نوع تمرین<input name="trainingType" maxLength={100} defaultValue={row?.trainingType??""} placeholder="هوازی، اینتروال، لانگ‌ران…"/></label>
       <div className="form-grid"><label className="field">مدت (دقیقه)<input name="duration" inputMode="numeric" defaultValue={row?.targetDurationMin??""}/></label><label className="field">مسافت<input name="distance" inputMode="decimal" defaultValue={row?.targetDistanceM==null?"":unit==="m"?row.targetDistanceM:row.targetDistanceM/1000}/></label></div>
