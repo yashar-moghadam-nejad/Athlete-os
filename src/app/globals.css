@@ -124,3 +124,15 @@ fieldset[hidden]{display:none}
 .body-section-heading{margin:22px 0 10px}
 @media(max-width:1000px){.paper-columns{grid-template-columns:1fr}.paper-header{grid-template-columns:1fr}.paper{padding:14px}.paper-column{min-width:0}}
 @media(max-width:760px){.mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.mobile-nav .nav-link{font-size:.65rem}.paper{font-size:11px}.paper-table{font-size:10px}.paper input,.paper select{min-height:35px}.paper-table input,.paper-table select{font-size:10px}.paper-demographics{gap:3px}.body-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.body-chart-grid{grid-template-columns:1fr}.anatomy-grid{gap:7px;grid-template-columns:minmax(85px,.7fr) minmax(0,1.3fr)}.segment-line{gap:4px}.segment-line b{font-size:11px}.paper-header{gap:5px}.paper-section{margin-bottom:14px}}
+
+/* Compact, accessible training cards and full read-only activity details. */
+.session-card-trigger{display:block;width:100%;border-block:0;border-inline-end:0;text-align:start;color:var(--text);cursor:pointer;min-height:44px;line-height:1.65}
+.session-card-trigger:hover{background:#2d3945}
+.session-card-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.training-detail-heading{border-inline-start:3px solid;padding-inline-start:12px;margin-bottom:12px}
+.training-detail-list{margin:0}
+.training-detail-list>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.training-detail-list dt{color:var(--muted)}
+.training-detail-list dd{margin:0;text-align:end;overflow-wrap:anywhere}
+.training-detail-notes{margin-top:16px}
+.training-detail-notes p{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85}
