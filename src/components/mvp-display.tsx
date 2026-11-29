@@ -1,14 +1,16 @@
 import type { TrainingSession,Race } from "@prisma/client";
-import { countdown,iso,number,pretty } from "../lib/dates";
+import { countdown,iso,pretty } from "../lib/dates";
 import { messages } from "../lib/domain";
-import { raceStatuses,raceTypes,registration,sports,sportColors } from "../lib/options";
+import { TrainingCard } from "./training-card";
+import { raceStatuses,raceTypes,registration } from "../lib/options";
 
 export function Feedback({result}:{result?:string}) {
   if(!result)return null;
   return <p className={result==="ok"?"feedback success":"feedback error"} role={result==="ok"?"status":"alert"}>{result==="ok"?"تغییرات با موفقیت ثبت شد.":Object.hasOwn(messages,result)?messages[result]:messages.failure}</p>;
 }
-export function TrainingSummary({row,details=false}:{row:TrainingSession;details?:boolean}) {
-  return <div className="session-card" style={{borderInlineStartColor:sportColors[row.sport]}}><strong className="sport-label" style={{color:sportColors[row.sport]}}>{sports[row.sport]}</strong>{row.trainingType&&<strong dir="auto">{row.trainingType}</strong>}{(row.targetDurationMin!==null||row.targetDistanceM!==null)&&<small>{[row.targetDurationMin===null?null:number(row.targetDurationMin)+" دقیقه",row.targetDistanceM===null?null:row.sport==="SWIMMING"?number(row.targetDistanceM)+" متر":number(row.targetDistanceM/1000)+" کیلومتر"].filter(Boolean).join(" · ")}</small>}{details&&row.targetIntensity&&<small>شدت: {row.targetIntensity}</small>}{details&&row.notes&&<p className="session-notes">{row.notes}</p>}</div>;
+export function TrainingSummary({row}:{row:TrainingSession}) {
+  const {sport,slot,trainingType,targetDurationMin,targetDistanceM,targetIntensity,notes}=row;
+  return <TrainingCard row={{sport,slot,trainingType,targetDurationMin,targetDistanceM,targetIntensity,notes}} dateLabel={pretty(iso(row.trainingDate))}/>;
 }
 export function RaceSummary({race,now}:{race:Race;now:string}){
   const active=race.raceStatus==="PLANNED"&&iso(race.raceDate)>=now;
