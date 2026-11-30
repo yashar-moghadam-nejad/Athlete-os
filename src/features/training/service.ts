@@ -76,6 +76,7 @@ export async function changeTraining(actor:Actor,form:FormData) {
       if(result.count!==1)throw new DomainError("conflict");return;
     }
     const data=trainingInput(form,row);writable(data.trainingDate,now);
+    if(data.sport!==row.sport && await tx.workoutPlan.findUnique({where:{trainingSessionId:row.id},select:{id:true}}))throw new DomainError("planExists");
     const result=await tx.trainingSession.updateMany({where:{id,...ownership,version:expected},data:{...data,updatedBy:s.actor.id,version:{increment:1}}});
     if(result.count!==1)throw new DomainError("conflict");
   });
