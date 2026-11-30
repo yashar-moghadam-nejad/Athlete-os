@@ -149,3 +149,7 @@ Docker multi-stage، اجرای غیر root، پورت تنظیم‌شده، Pos
 ## ۱۰. شرط عبور به Project Setup
 
 تأیید استک و معماری، روش ساخت حساب‌های اولیه و بازیابی رمز؛ سپس ایجاد مخزن خصوصی، تهیه AGENTS.md و README، ایجاد پروژه و اجرای محلی با DB آزمایشی، قفل نسخه‌ها و CI. تا عبور تست‌های اولیه، هیچ سرویس production خریداری یا فعال نشود.
+
+
+### Workout Plan persistence
+Each TrainingSession may own one WorkoutPlan. The plan payload is stored as validated JSONB because the four sport-specific shapes evolve independently; all writes are server-validated against the session's immutable sport context, version checked, and scoped through the athlete lock. Only the assigned coach may mutate plans; athlete and coach can read. Copy operations deep-copy the plan JSON into a new plan row, and deleting a session cascades its plan. Workout plan JSON is not an executable instruction source and never controls authorization.
