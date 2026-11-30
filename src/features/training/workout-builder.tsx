@@ -21,7 +21,8 @@ function asInitial(content:unknown,sport:Sport):WorkoutContent|null{
 }
 export function WorkoutBuilder({sessionId,sport,week,plan,onCancel}:{sessionId:string;sport:Sport;week:string;plan:{version:number;content:unknown;notes:string|null}|null;onCancel:()=>void}){
   const initial=asInitial(plan?.content,sport);
-  const [run,setRun]=useState<RunRow[]>(()=>initial&&"blocks" in initial&&sport!=="SWIMMING"?initial.blocks.map((b,i)=>({key:"r"+i,name:b.name,durationMin:String(b.durationMin),speedKph:String(b.speedKph),repeatCount:String(b.repeatCount),restSeconds:b.restSeconds===null?"":String(b.restSeconds),intensity:b.intensity??""})): [emptyRun()]);
+  const runInitial=initial?.sport==="RUNNING"||initial?.sport==="CYCLING"?initial.blocks:null;
+  const [run,setRun]=useState<RunRow[]>(()=>runInitial?runInitial.map((b,i)=>({key:"r"+i,name:b.name,durationMin:String(b.durationMin),speedKph:String(b.speedKph),repeatCount:String(b.repeatCount),restSeconds:b.restSeconds===null?"":String(b.restSeconds),intensity:b.intensity??""})): [emptyRun()]);
   const [swim,setSwim]=useState<SwimRow[]>(()=>initial?.sport==="SWIMMING"?initial.blocks.map((b,i)=>({key:"s"+i,name:b.name,repeatCount:String(b.repeatCount),distanceM:String(b.distanceM),restSeconds:b.restSeconds===null?"":String(b.restSeconds),stroke:b.stroke??""})): [emptySwim()]);
   const [groups,setGroups]=useState<GroupRow[]>(()=>initial?.sport==="STRENGTH"?initial.groups.map((g,i)=>({key:"g"+i,sets:String(g.sets),restSeconds:g.restSeconds===null?"":String(g.restSeconds),exercises:g.exercises.map((e,j)=>({key:"e"+i+"-"+j,name:e.name,reps:e.reps}))})): [emptyGroup()]);
   const [notes,setNotes]=useState(plan?.notes??"");
@@ -38,7 +39,8 @@ export function WorkoutBuilder({sessionId,sport,week,plan,onCancel}:{sessionId:s
   const estimatedDistance=run.reduce((sum,r)=>sum+(Number(r.durationMin)||0)*(Number(r.speedKph)||0)/60*(Number(r.repeatCount)||1),0);
   const bikeDuration=run.reduce((sum,r)=>sum+(Number(r.durationMin)||0)*(Number(r.repeatCount)||1),0);
   const swimDistance=swim.reduce((sum,r)=>sum+(Number(r.repeatCount)||0)*(Number(r.distanceM)||0),0);
-  return <form action={workoutAction} className="workout-builder">
+  return <div className="workout-builder">
+    <form action={workoutAction}>
     <input type="hidden" name="operation" value="saveWorkout"/><input type="hidden" name="week" value={week}/><input type="hidden" name="sessionId" value={sessionId}/><input type="hidden" name="version" value={plan?String(plan.version):""}/><input type="hidden" name="content" value={JSON.stringify(content)}/>
     {(sport==="RUNNING"||sport==="CYCLING")&&<>
       <div className="workout-total"><div><small>مدت کل تقریبی</small><strong>{sport==="RUNNING"?duration:bikeDuration} دقیقه</strong></div>{sport==="RUNNING"&&<div><small>مسافت محاسباتی</small><strong>{estimatedDistance.toFixed(2)} km</strong></div>}</div>
@@ -68,6 +70,6 @@ export function WorkoutBuilder({sessionId,sport,week,plan,onCancel}:{sessionId:s
     </>}
     <label className="field workout-notes">توضیحات تکمیلی مربی<textarea name="notes" value={notes} onChange={e=>setNotes(e.target.value)} maxLength={4000} rows={2} placeholder="نکات مهم اجرای تمرین (اختیاری)"/></label>
     <div className="dialog-actions"><button type="button" className="button" onClick={onCancel}>بازگشت</button><Submit>ذخیره برنامه</Submit></div>
-    {plan&&<form action={workoutAction} className="workout-delete-form" onSubmit={e=>{if(!window.confirm("برنامه تمرینی این فعالیت حذف شود؟"))e.preventDefault();}}><input type="hidden" name="operation" value="deleteWorkout"/><input type="hidden" name="week" value={week}/><input type="hidden" name="sessionId" value={sessionId}/><input type="hidden" name="version" value={String(plan.version)}/><input type="hidden" name="confirmed" value="yes"/><button type="submit" className="button danger subtle">حذف برنامه تمرینی</button></form>}
-  </form>;
+    </form>
+    {plan&&<form action={workoutAction} className="workout-delete-form" onSubmit={e=>{if(!window.confirm("برنامه تمرینی این فعالیت حذف شود؟"))e.preventDefault();}}><input type="hidden" name="operation" value="deleteWorkout"/><input type="hidden" name="week" value={week}/><input type="hidden" name="sessionId" value={sessionId}/><input type="hidden" name="version" value={String(plan.version)}/><input type="hidden" name="confirmed" value="yes"/><button type="submit" className="button danger subtle">حذف برنامه تمرینی</button></form>}  </form>;
 }
