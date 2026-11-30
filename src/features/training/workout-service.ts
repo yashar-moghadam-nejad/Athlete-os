@@ -1,5 +1,4 @@
 import { Prisma } from "@prisma/client";
-import { z } from "zod";
 import { DomainError,withScope,type Actor } from "../../lib/domain";
 import { isPastWeek,iso,today } from "../../lib/dates";
 import { optionalText,uuid,version } from "../../lib/validation";
