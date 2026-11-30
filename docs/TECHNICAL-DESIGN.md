@@ -153,3 +153,7 @@ Docker multi-stage، اجرای غیر root، پورت تنظیم‌شده، Pos
 
 ### Workout Plan persistence
 Each TrainingSession may own one WorkoutPlan. The plan payload is stored as validated JSONB because the four sport-specific shapes evolve independently; all writes are server-validated against the session's immutable sport context, version checked, and scoped through the athlete lock. Only the assigned coach may mutate plans; athlete and coach can read. Copy operations deep-copy the plan JSON into a new plan row, and deleting a session cascades its plan. Workout plan JSON is not an executable instruction source and never controls authorization.
+
+
+### Workout Plan release migration
+The Workout Plan migration is additive. The candidate image contains the new migration under `/app/operator` and readiness checks for `workout_plans`. After deploying that image, readiness can remain 503 until the migration runs; liveness `/api/health` is independent. Run `cd /app/operator && npm run db:migrate` in the new pod terminal, then confirm `/api/readiness` returns 200. Back up PostgreSQL before rollout. Do not wait for readiness to become healthy before applying this migration.
