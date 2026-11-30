@@ -71,5 +71,6 @@ export function WorkoutBuilder({sessionId,sport,week,plan,onCancel}:{sessionId:s
     <label className="field workout-notes">توضیحات تکمیلی مربی<textarea name="notes" value={notes} onChange={e=>setNotes(e.target.value)} maxLength={4000} rows={2} placeholder="نکات مهم اجرای تمرین (اختیاری)"/></label>
     <div className="dialog-actions"><button type="button" className="button" onClick={onCancel}>بازگشت</button><Submit>ذخیره برنامه</Submit></div>
     </form>
-    {plan&&<form action={workoutAction} className="workout-delete-form" onSubmit={e=>{if(!window.confirm("برنامه تمرینی این فعالیت حذف شود؟"))e.preventDefault();}}><input type="hidden" name="operation" value="deleteWorkout"/><input type="hidden" name="week" value={week}/><input type="hidden" name="sessionId" value={sessionId}/><input type="hidden" name="version" value={String(plan.version)}/><input type="hidden" name="confirmed" value="yes"/><button type="submit" className="button danger subtle">حذف برنامه تمرینی</button></form>}  </form>;
+    {plan&&<form action={workoutAction} className="workout-delete-form" onSubmit={e=>{if(!window.confirm("برنامه تمرینی این فعالیت حذف شود؟"))e.preventDefault();}}><input type="hidden" name="operation" value="deleteWorkout"/><input type="hidden" name="week" value={week}/><input type="hidden" name="sessionId" value={sessionId}/><input type="hidden" name="version" value={String(plan.version)}/><input type="hidden" name="confirmed" value="yes"/><button type="submit" className="button danger subtle">حذف برنامه تمرینی</button></form>}
+  </div>;
 }
