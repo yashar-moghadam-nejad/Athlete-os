@@ -134,7 +134,15 @@ try {
   assert.equal(await db.race.count({where:{athleteId:aid,isPrimary:true}}),0);
   assert.equal((await db.race.findUniqueOrThrow({where:{id:primary.id}})).actualFinishSeconds,6900);
   const dashboard=await c("/dashboard");assert.equal(dashboard.status,200);const html=await dashboard.text();assert.ok(html.includes("Synthetic race")&&html.includes("Edited"));assert.ok(html.includes("برنامه مربی ثبت شده"));
-  assert.ok(html.includes("session-card-trigger"));assert.ok(!html.includes("Synthetic full detail note</p>"));
+  // Closed native dialogs are rendered in SSR for form discovery, but are not visible.
+  const dashboardCards=[...html.matchAll(/<button\b[^>]*class="session-card session-card-trigger"[^>]*>[\s\S]*?<\/button>/g)].map(m=>m[0]);
+  assert.ok(dashboardCards.length>0);
+  assert.ok(dashboardCards.every(card=>!card.includes("Synthetic full detail note")&&!card.includes("Synthetic target intensity")));
+  const dashboardDialogs=[...html.matchAll(/<dialog\b([^>]*)>([\s\S]*?)<\/dialog>/g)];
+  const detailDialogs=dashboardDialogs.filter(m=>m[2].includes("Synthetic full detail note</p>"));
+  assert.ok(detailDialogs.length>0,"activity notes must remain available in details");
+  assert.ok(detailDialogs.every(m=>!/(?:^|\s)open(?:\s|=|$)/i.test(m[1])),"activity details must be closed initially");
+  assert.ok(!html.replace(/<dialog\b[^>]*>[\s\S]*?<\/dialog>/g,"").split("<script")[0].includes("Synthetic full detail note"),"notes must not appear outside dialogs");
   const settings="/settings",coachAction=await loadAction(a,settings,'name="operation" value="revoke"');
   const coachProfile=await loadAction(c,settings,'name="previousName"');
   result(await submit(c,settings,coachProfile,{previousName:coach.displayName,displayName:"Coach updated"}),"ok");
