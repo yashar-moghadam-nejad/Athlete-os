@@ -7,3 +7,14 @@ This single PR consolidates Issues #4–#20 at the product owner's request, repl
 - Manual staging UAT: mobile/desktop browser keyboard and modal flow, Tehran date entry, create multiple training sessions, edit/move/delete, copy individual and whole week to empty and nonempty destinations, past-week restrictions, race create/edit/delete/registration/result, primary goal fallback and countdown, dashboard refresh in both accounts, revoke/regrant coach and password recovery. Verify /api/readiness before and after deployment. Do not rerun provisioning against existing users.
 - No bundled Vazirmatn binary yet; existing Tahoma fallback retained. Actual viewport/keyboard testing, verified backups/restore, and real two-account acceptance are release gates. No production release to main as part of this PR.
 - Rollback: redeploy prior staging image; database schema unchanged in this PR. New data remains in PostgreSQL.
+
+
+## Workout Builder acceptance
+- Coach can define and update one plan per running, cycling, swimming or strength session from the activity detail dialog; athlete can only read it.
+- Running and cycling steps accept duration, speed, repeat count, rest and optional intensity; running Pace is derived from km/h and is never separately editable.
+- Swimming steps accept repeat count, distance per repeat, rest and stroke.
+- Strength groups derive single/superset/triset/giant-set labels from exercise count; each exercise has reps/time, group has sets and rest, and no load/weight field is exposed.
+- One save persists the complete plan. Optimistic version checks reject stale writes; old weeks cannot be edited.
+- Copying one session or a whole week creates an independent copy of each associated plan. Deleting the session cascades its plan.
+- Changing the sport of a session with a plan is blocked until the plan is removed.
+- Verify mobile layout, keyboard operation, empty/invalid rows, and the coach-to-athlete visibility flow on staging.
