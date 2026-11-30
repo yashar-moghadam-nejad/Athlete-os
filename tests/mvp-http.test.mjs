@@ -110,6 +110,7 @@ try {
   const outcomes=await Promise.all([submit(a,training,ta,weekCopy),submit(c,training,tc,weekCopy)]);
   assert.deepEqual(outcomes.map(x=>x.searchParams.get("result")).sort(),["nonempty","ok"]);
   assert.equal(await db.trainingSession.count({where:{athleteId:aid,trainingDate:{gte:new Date(next+"T00:00:00Z"),lte:new Date(plus(next,6)+"T00:00:00Z")}}}),3);
+  const copiedWeekPlans=await db.workoutPlan.findMany({where:{trainingSession:{athleteId:aid,trainingDate:{gte:new Date(next+"T00:00:00Z"),lte:new Date(plus(next,6)+"T00:00:00Z")}}}});assert.equal(copiedWeekPlans.length,1);assert.equal(copiedWeekPlans[0].content.blocks[1].speedKph,8);
   const ra=await loadAction(a,races,'name="operation" value="create"'),rc=await loadAction(c,races,'name="operation" value="create"');
   const race={operation:"create",name:"Synthetic race A",type:"RUNNING",date:jalali(next),calendar:"persian",registration:"REGISTERED",status:"PLANNED",unit:"km",distance:"21",target:"02:00:00"};
   result(await submit(a,races,ra,race),"ok");result(await submit(c,races,rc,{...race,name:"Synthetic race B",date:plus(next,1),calendar:"gregorian"}),"ok");
