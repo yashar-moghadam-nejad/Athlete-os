@@ -65,6 +65,8 @@ model User {
 
   createdBody BodyAnalysis[] @relation("BodyCreator")
   updatedBody BodyAnalysis[] @relation("BodyUpdater")
+  createdWorkoutPlans WorkoutPlan[] @relation("WorkoutCreator")
+  updatedWorkoutPlans WorkoutPlan[] @relation("WorkoutUpdater")
 
   @@map("users")
 }
@@ -117,9 +119,26 @@ model TrainingSession {
   athlete           AthleteProfile @relation(fields: [athleteId], references: [id], onDelete: Restrict)
   creator           User @relation("TrainingCreator", fields: [createdBy], references: [id], onDelete: Restrict)
   updater           User @relation("TrainingUpdater", fields: [updatedBy], references: [id], onDelete: Restrict)
+  workoutPlan       WorkoutPlan?
 
   @@index([athleteId, trainingDate, slot])
   @@map("training_sessions")
+}
+
+model WorkoutPlan {
+  id                String @id @default(uuid()) @db.Uuid
+  trainingSessionId String @unique @map("training_session_id") @db.Uuid
+  content           Json
+  notes             String? @db.VarChar(4000)
+  createdBy         String @map("created_by") @db.Uuid
+  updatedBy         String @map("updated_by") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  version           Int @default(0)
+  trainingSession  TrainingSession @relation(fields: [trainingSessionId], references: [id], onDelete: Cascade)
+  creator           User @relation("WorkoutCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  updater           User @relation("WorkoutUpdater", fields: [updatedBy], references: [id], onDelete: Restrict)
+  @@map("workout_plans")
 }
 
 model Race {

@@ -14,6 +14,7 @@ export const messages:Record<string,string>={
   same:"هفته مبدأ و مقصد نباید یکسان باشند.",
   empty:"هفته مبدأ جلسه‌ای ندارد.",
   inactive:"فقط مسابقه برنامه‌ریزی‌شده امروز یا آینده می‌تواند هدف اصلی باشد.",
+  planExists:"ابتدا برنامه تمرینی این فعالیت را حذف کنید؛ سپس می‌توانید نوع ورزش را تغییر دهید.",
   failure:"عملیات انجام نشد. دوباره تلاش کنید.",
 };
 export type Actor={id:string;role:"ATHLETE"|"COACH";sessionVersion:number};
