@@ -51,6 +51,8 @@ try {
   const ta=await loadAction(a,training,'name="operation" value="create"');
   const tc=await loadAction(c,training,'name="operation" value="create"');
   const create={operation:"create",week,date:jalali(now),calendar:"persian",slot:"AM",sport:"RUNNING",trainingType:"Synthetic run",unit:"km",duration:"40",distance:"5.5",notes:"Synthetic full detail note",intensity:"Synthetic target intensity"};
+  result(await submit(a,training,ta,{...create,sport:""}),"invalid");
+  for(const oldSport of ["REST","OTHER","MOBILITY","RECOVERY"])result(await submit(a,training,ta,{...create,sport:oldSport}),"invalid");
   result(await submit(a,training,ta,create),"ok");result(await submit(c,training,tc,{...create,trainingType:"Coach second run"}),"ok");
   const trainingHtml=await (await a(training)).text();assert.ok(!trainingHtml.includes('name="title"'));
   const cards=[...trainingHtml.matchAll(/<button\b[^>]*class="session-card session-card-trigger"[^>]*>[\s\S]*?<\/button>/g)].map(m=>m[0]);
@@ -59,6 +61,13 @@ try {
   assert.equal(rows.length,2);assert.ok(rows.every(x=>x.targetDistanceM===5500));
   assert.ok(rows.every(x=>x.title==="دویدن"));
   const one=rows[0];
+  // Test discipline-specific fields without affecting the main week-copy fixture.
+  for(const [discipline,unit,distance,expected] of [["SWIMMING","km","500",500],["CYCLING","m","20",20000],["STRENGTH","km","999",null]]){
+    result(await submit(a,training,ta,{...create,sport:discipline,date:jalali(next),unit,distance}),"ok");
+    const extra=await db.trainingSession.findFirstOrThrow({where:{athleteId:aid,sport:discipline}});
+    assert.equal(extra.targetDistanceM,expected);
+    result(await submit(a,training,ta,{operation:"delete",week,id:extra.id,version:extra.version,confirmed:"yes"}),"ok");
+  }
   result(await submit(a,training,ta,{...create,operation:"edit",id:one.id,version:one.version,trainingType:"Edited",slot:"PM"}),"ok");
   assert.equal((await db.trainingSession.findUniqueOrThrow({where:{id:one.id}})).title,one.title);
   result(await submit(c,training,tc,{...create,operation:"edit",id:one.id,version:one.version,trainingType:"Stale"}),"conflict");
