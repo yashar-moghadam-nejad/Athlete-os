@@ -35,16 +35,16 @@ export function WorkoutBuilder({sessionId,sport,week,plan,onCancel}:{sessionId:s
   function changeSwim(index:number,field:keyof SwimRow,value:string){setSwim(old=>old.map((r,i)=>i===index?{...r,[field]:value}:r));}
   function changeExercise(gi:number,ei:number,field:keyof ExerciseRow,value:string){setGroups(old=>old.map((g,i)=>i===gi?{...g,exercises:g.exercises.map((e,j)=>j===ei?{...e,[field]:value}:e)}:g));}
   function move<T>(items:T[],index:number,direction:number,update:(next:T[])=>void){const next=[...items],to=index+direction;if(to<0||to>=next.length)return;[next[index],next[to]]=[next[to],next[index]];update(next);}
-  const duration=run.reduce((sum,r)=>sum+(Number(r.durationMin)||0)*(Number(r.repeatCount)||1),0);
+  const totalDuration=run.reduce((sum,r)=>{const repeats=Number(r.repeatCount)||1;return sum+(Number(r.durationMin)||0)*repeats+((Number(r.restSeconds)||0)/60)*Math.max(0,repeats-1);},0);
   const estimatedDistance=run.reduce((sum,r)=>sum+(Number(r.durationMin)||0)*(Number(r.speedKph)||0)/60*(Number(r.repeatCount)||1),0);
-  const bikeDuration=run.reduce((sum,r)=>sum+(Number(r.durationMin)||0)*(Number(r.repeatCount)||1),0);
+
   const bikeDistance=run.reduce((sum,r)=>sum+(Number(r.durationMin)||0)*(Number(r.speedKph)||0)/60*(Number(r.repeatCount)||1),0);
   const swimDistance=swim.reduce((sum,r)=>sum+(Number(r.repeatCount)||0)*(Number(r.distanceM)||0),0);
   return <div className="workout-builder">
     <form action={workoutAction}>
     <input type="hidden" name="operation" value="saveWorkout"/><input type="hidden" name="week" value={week}/><input type="hidden" name="sessionId" value={sessionId}/><input type="hidden" name="version" value={plan?String(plan.version):""}/><input type="hidden" name="content" value={JSON.stringify(content)}/>
     {(sport==="RUNNING"||sport==="CYCLING")&&<>
-      <div className="workout-total"><div><small>مدت کل تقریبی</small><strong>{sport==="RUNNING"?duration:bikeDuration} دقیقه</strong></div><div><small>مسافت محاسباتی</small><strong>{(sport==="RUNNING"?estimatedDistance:bikeDistance).toFixed(2)} km</strong></div></div>
+      <div className="workout-total"><div><small>مدت کل تقریبی</small><strong>{totalDuration} دقیقه</strong></div><div><small>مسافت محاسباتی</small><strong>{(sport==="RUNNING"?estimatedDistance:bikeDistance).toFixed(2)} km</strong></div></div>
       {run.map((r,i)=><section className="workout-step" key={r.key}>
         <header><strong>{i+1}. {r.name||"مرحله جدید"}</strong><div className="workout-row-actions"><button type="button" aria-label="انتقال به بالا" disabled={!i} onClick={()=>move(run,i,-1,setRun)}>↑</button><button type="button" aria-label="انتقال به پایین" disabled={i===run.length-1} onClick={()=>move(run,i,1,setRun)}>↓</button><button type="button" aria-label="حذف مرحله" disabled={run.length===1} onClick={()=>setRun(old=>old.filter((_,j)=>j!==i))}>×</button></div></header>
         <div className="workout-fields"><label>نام مرحله<input value={r.name} onChange={e=>changeRun(i,"name",e.target.value)} placeholder={sport==="RUNNING"?"Warm-up / Interval / Recovery":"Warm-up / Endurance / Recovery"} maxLength={100}/></label><label>مدت (دقیقه)<input type="number" min="1" max="1440" step="1" inputMode="numeric" value={r.durationMin} onChange={e=>changeRun(i,"durationMin",e.target.value)}/></label><label>سرعت (km/h)<input type="number" min="0.1" max={sport==="RUNNING"?"40":"100"} step="0.1" inputMode="decimal" value={r.speedKph} onChange={e=>changeRun(i,"speedKph",e.target.value)}/></label>{sport==="RUNNING"&&<label className="workout-pace">Pace (min/km)<output>{pace(r.speedKph)}</output></label>}</div>
