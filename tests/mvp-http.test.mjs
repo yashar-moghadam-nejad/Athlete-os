@@ -79,15 +79,17 @@ try {
   const deniedPlan=await submit(a,training,workoutId,planFields);
   assert.equal(deniedPlan.pathname,"/settings");assert.equal(deniedPlan.searchParams.get("access"),"denied");
   result(await submit(c,training,workoutId,{...planFields,version:"0",content:JSON.stringify({...runningPlan,blocks:[{...runningPlan.blocks[0],speedKph:0}]})}),"invalid");
-  result(await submit(c,training,workoutId,{...planFields,version:"0",content:JSON.stringify({...runningPlan,blocks:[{...runningPlan.blocks[0],speedKph:8}]})}),"ok");
-  assert.equal((await db.workoutPlan.findUniqueOrThrow({where:{trainingSessionId:one.id}})).version,1);
+  const updatedRunningPlan={...runningPlan,blocks:[{...runningPlan.blocks[0],speedKph:8}]};
+  result(await submit(c,training,workoutId,{...planFields,version:"0",content:JSON.stringify(updatedRunningPlan)}),"ok");
+  const updatedPlan=await db.workoutPlan.findUniqueOrThrow({where:{trainingSessionId:one.id}});
+  assert.equal(updatedPlan.version,1);assert.deepEqual(updatedPlan.content,updatedRunningPlan);
   result(await submit(c,training,workoutId,{...planFields,version:"0"}),"conflict");
   // Copying a session also creates an independent copy of its coach plan.
   const copiedDate=plus(next,14);
   result(await submit(a,training,ta,{operation:"copy",week,id:one.id,version:one.version,destination:jalali(copiedDate),calendar:"persian",slot:"PM"}),"ok");
   const copiedSession=await db.trainingSession.findFirstOrThrow({where:{athleteId:aid,trainingDate:new Date(copiedDate+"T00:00:00Z")}});
   const copiedPlan=await db.workoutPlan.findUniqueOrThrow({where:{trainingSessionId:copiedSession.id}});
-  assert.notEqual(copiedPlan.id,savedPlan.id);assert.equal(copiedPlan.content.sport,"RUNNING");
+  assert.notEqual(copiedPlan.id,savedPlan.id);assert.equal(copiedPlan.version,0);assert.deepEqual(copiedPlan.content,updatedRunningPlan);assert.equal(copiedPlan.notes,updatedPlan.notes);
   result(await submit(a,training,ta,{operation:"delete",week,id:copiedSession.id,version:copiedSession.version,confirmed:"yes"}),"ok");
   assert.equal(await db.workoutPlan.count({where:{trainingSessionId:copiedSession.id}}),0);
   // A session with a plan cannot silently change sport and orphan mismatched instructions.
@@ -119,7 +121,7 @@ try {
   const outcomes=await Promise.all([submit(a,training,ta,weekCopy),submit(c,training,tc,weekCopy)]);
   assert.deepEqual(outcomes.map(x=>x.searchParams.get("result")).sort(),["nonempty","ok"]);
   assert.equal(await db.trainingSession.count({where:{athleteId:aid,trainingDate:{gte:new Date(next+"T00:00:00Z"),lte:new Date(plus(next,6)+"T00:00:00Z")}}}),3);
-  const copiedWeekPlans=await db.workoutPlan.findMany({where:{trainingSession:{athleteId:aid,trainingDate:{gte:new Date(next+"T00:00:00Z"),lte:new Date(plus(next,6)+"T00:00:00Z")}}}});assert.equal(copiedWeekPlans.length,1);assert.equal(copiedWeekPlans[0].content.blocks[1].speedKph,8);
+  const copiedWeekPlans=await db.workoutPlan.findMany({where:{trainingSession:{athleteId:aid,trainingDate:{gte:new Date(next+"T00:00:00Z"),lte:new Date(plus(next,6)+"T00:00:00Z")}}}});assert.equal(copiedWeekPlans.length,1);assert.notEqual(copiedWeekPlans[0].id,savedPlan.id);assert.equal(copiedWeekPlans[0].version,0);assert.deepEqual(copiedWeekPlans[0].content,updatedRunningPlan);assert.equal(copiedWeekPlans[0].notes,updatedPlan.notes);
   const ra=await loadAction(a,races,'name="operation" value="create"'),rc=await loadAction(c,races,'name="operation" value="create"');
   const race={operation:"create",name:"Synthetic race A",type:"RUNNING",date:jalali(next),calendar:"persian",registration:"REGISTERED",status:"PLANNED",unit:"km",distance:"21",target:"02:00:00"};
   result(await submit(a,races,ra,race),"ok");result(await submit(c,races,rc,{...race,name:"Synthetic race B",date:plus(next,1),calendar:"gregorian"}),"ok");
