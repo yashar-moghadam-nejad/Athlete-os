@@ -93,11 +93,20 @@ try {
   // A session with a plan cannot silently change sport and orphan mismatched instructions.
   result(await submit(a,training,ta,{...create,operation:"edit",id:one.id,version:one.version,sport:"CYCLING"}),"planExists");
   // Test discipline-specific fields without affecting the main week-copy fixture.
-  for(const [discipline,unit,distance,expected] of [["SWIMMING","km","500",500],["CYCLING","m","20",20000],["STRENGTH","km","999",null]]){
+  for(const [discipline,unit,distance,expected,content] of [
+    ["SWIMMING","km","500",500,{sport:"SWIMMING",blocks:[{name:"Freestyle",repeatCount:8,distanceM:100,restSeconds:30,stroke:"Freestyle"}]}],
+    ["CYCLING","m","20",20000,{sport:"CYCLING",blocks:[{name:"Endurance",durationMin:60,speedKph:25,repeatCount:1,restSeconds:null,intensity:"Zone 2"}]}],
+    ["STRENGTH","km","999",null,{sport:"STRENGTH",groups:[{sets:3,restSeconds:60,exercises:[{name:"Squat",reps:"10"},{name:"RDL",reps:"12"},{name:"Calf Raise",reps:"15"}]}]}]
+  ]){
     result(await submit(a,training,ta,{...create,sport:discipline,date:jalali(next),unit,distance}),"ok");
     const extra=await db.trainingSession.findFirstOrThrow({where:{athleteId:aid,sport:discipline}});
     assert.equal(extra.targetDistanceM,expected);
+    result(await submit(c,training,workoutId,{operation:"saveWorkout",week,sessionId:extra.id,version:"",content:JSON.stringify(content),notes:"Discipline test"}),"ok");
+    const extraPlan=await db.workoutPlan.findUniqueOrThrow({where:{trainingSessionId:extra.id}});
+    assert.equal(extraPlan.content.sport,discipline);
+    if(discipline==="STRENGTH")assert.equal(extraPlan.content.groups[0].exercises.length,3);
     result(await submit(a,training,ta,{operation:"delete",week,id:extra.id,version:extra.version,confirmed:"yes"}),"ok");
+    assert.equal(await db.workoutPlan.count({where:{trainingSessionId:extra.id}}),0);
   }
   result(await submit(a,training,ta,{...create,operation:"edit",id:one.id,version:one.version,trainingType:"Edited",slot:"PM"}),"ok");
   assert.equal((await db.trainingSession.findUniqueOrThrow({where:{id:one.id}})).title,one.title);
