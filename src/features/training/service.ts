@@ -1,11 +1,11 @@
-import { type Prisma } from "@prisma/client";
+import { type Prisma,type Sport } from "@prisma/client";
 import { z } from "zod";
 import { sports,isActivitySport } from "../../lib/options";
 import { asDate, diff, iso, isPastWeek, plus, today, weekStart } from "../../lib/dates";
 import { DomainError, type Actor, withScope } from "../../lib/domain";
 import { calendarDate, dateISO, optionalPositive, optionalText, slot, sport, uuid, version } from "../../lib/validation";
 
-export function trainingInput(form:FormData,existing?:{sport:Prisma.TrainingSessionGetPayload<object>["sport"];targetDistanceM:number|null}) {
+export function trainingInput(form:FormData,existing?:{sport:Sport;targetDistanceM:number|null}) {
   const f=(k:string)=>String(form.get(k)??"");
   const trainingDate=asDate(calendarDate(f("date"),f("calendar")));
   const sportValue=sport.parse(f("sport"));
