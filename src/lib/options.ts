@@ -4,3 +4,8 @@ export const slots={AM:"صبح",PM:"عصر"} as const;
 export const raceTypes={RUNNING:"دویدن",TRIATHLON:"تریاتلون",CYCLING:"دوچرخه‌سواری",SWIMMING:"شنا",OTHER:"سایر"} as const;
 export const registration={NOT_REGISTERED:"ثبت‌نام نشده",REGISTERED:"ثبت‌نام شده",CLOSED:"ثبت‌نام بسته شده"} as const;
 export const raceStatuses={PLANNED:"برنامه‌ریزی‌شده",COMPLETED:"تکمیل‌شده",CANCELLED:"لغوشده",DNS:"عدم شروع",DNF:"عدم اتمام"} as const;
+
+// Active selection list; legacy enum values remain readable for existing records.
+export const activitySports=["STRENGTH","SWIMMING","CYCLING","RUNNING"] as const;
+export type ActivitySport=typeof activitySports[number];
+export function isActivitySport(value:string):value is ActivitySport{return activitySports.some(key=>key===value);}

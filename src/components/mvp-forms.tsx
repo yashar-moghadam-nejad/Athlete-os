@@ -25,11 +25,6 @@ export function DateField({label="تاریخ",value, name="date",required=true}:
   }
   return <fieldset className="date-field"><legend>{label}</legend><label className="field">نوع تقویم<select name="calendar" value={calendar} onChange={e=>toggle(e.target.value)}><option value="persian">شمسی</option><option value="gregorian">میلادی</option></select></label><label className="field">{calendar==="persian"?"تاریخ شمسی (سال/ماه/روز)":"تاریخ میلادی"}<input name={name} dir="ltr" value={date} onChange={e=>setDate(e.target.value)} required={required} placeholder={calendar==="persian"?"1405/09/07":"2026-11-28"} maxLength={10}/></label></fieldset>;
 }
-export function TrainingOptionalFields({sport:initial,children}:{sport:string;children:ReactNode}) {
-  const [sport,setSport]=useState(initial);
-  const choices=[["RUNNING","دویدن"],["CYCLING","دوچرخه‌سواری"],["SWIMMING","شنا"],["STRENGTH","بدنسازی"],["MOBILITY","موبیلیتی"],["RECOVERY","ریکاوری"],["OTHER","سایر"],["REST","استراحت"]];
-  return <><label className="field">ورزش<select name="sport" value={sport} onChange={e=>setSport(e.target.value)}>{choices.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><fieldset disabled={sport==="REST"} hidden={sport==="REST"}>{children}</fieldset></>;
-}
 export function RaceStatusFields({status:initial,actual}:{status:string;actual:string}){
   const [status,setStatus]=useState(initial);
   const [finish,setFinish]=useState(actual);

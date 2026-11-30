@@ -1,19 +1,20 @@
-import { type Prisma } from "@prisma/client";
+import { type Prisma,type Sport } from "@prisma/client";
 import { z } from "zod";
-import { sports } from "../../lib/options";
+import { sports,isActivitySport } from "../../lib/options";
 import { asDate, diff, iso, isPastWeek, plus, today, weekStart } from "../../lib/dates";
 import { DomainError, type Actor, withScope } from "../../lib/domain";
 import { calendarDate, dateISO, optionalPositive, optionalText, slot, sport, uuid, version } from "../../lib/validation";
 
-export function trainingInput(form:FormData) {
+export function trainingInput(form:FormData,existing?:{sport:Sport;targetDistanceM:number|null}) {
   const f=(k:string)=>String(form.get(k)??"");
   const trainingDate=asDate(calendarDate(f("date"),f("calendar")));
   const sportValue=sport.parse(f("sport"));
+  if(!isActivitySport(sportValue)&&sportValue!==existing?.sport)throw new DomainError("invalid");
   return {
     trainingDate, slot:slot.parse(f("slot")), sport:sportValue,
     trainingType:sportValue==="REST"?null:optionalText(100).parse(f("trainingType")),
     targetDurationMin:sportValue==="REST"?null:optionalPositive(f("duration")),
-    targetDistanceM:sportValue==="REST"?null:optionalPositive(f("distance"),z.enum(["km","m"]).parse(f("unit"))==="km"?1000:1),
+    targetDistanceM:sportValue==="REST"?null:sportValue==="STRENGTH"?(existing?.sport==="STRENGTH"?existing.targetDistanceM:null):optionalPositive(f("distance"),sportValue==="SWIMMING"?1:isActivitySport(sportValue)?1000:z.enum(["km","m"]).parse(f("unit"))==="km"?1000:1),
     targetIntensity:sportValue==="REST"?null:optionalText(100).parse(f("intensity")),
     notes:optionalText(4000).parse(f("notes"))
   };
@@ -64,7 +65,7 @@ export async function changeTraining(actor:Actor,form:FormData) {
       const result=await tx.trainingSession.deleteMany({where:{id,...ownership,version:expected}});
       if(result.count!==1)throw new DomainError("conflict");return;
     }
-    const data=trainingInput(form);writable(data.trainingDate,now);
+    const data=trainingInput(form,row);writable(data.trainingDate,now);
     const result=await tx.trainingSession.updateMany({where:{id,...ownership,version:expected},data:{...data,updatedBy:s.actor.id,version:{increment:1}}});
     if(result.count!==1)throw new DomainError("conflict");
   });
