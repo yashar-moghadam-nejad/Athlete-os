@@ -18,6 +18,7 @@ const errors: Record<string, string> = {
   fit_decode: "فایل اصلی ذخیره شد؛ رمزگشایی کامل نشد.", no_fit: "فایل FIT در پاسخ موجود نبود.",
   invalid_shape: "ساختار پاسخ نیاز به بررسی دارد؛ پاسخ اصلی بایگانی شد.",
   fit_archive: "ساختار فایل فشرده نیاز به بررسی دارد.",
+  pagination_stalled: "گارمین صفحه تکراری برگرداند؛ تاریخچه در همین نقطه متوقف شد.",
 };
 const feedback: Record<string, string> = {
   queued: "درخواست در صف ثبت شد.", disabled: "همگام‌سازی متوقف شد.", enabled: "همگام‌سازی فعال شد.",
@@ -33,7 +34,7 @@ export async function GarminSettings({ athleteId, result }: { athleteId: string;
       _min: { date: true }, _max: { date: true } }),
   ]);
   const interval = process.env.GARMIN_SYNC_INTERVAL_MINUTES || "60";
-  const configured = Boolean(process.env.GARMIN_SYNC_CONFIGURED || process.env.GARMIN_PERSONAL_API_KEY);
+  const configured = process.env.GARMIN_SYNC_CONFIGURED === "true" || Boolean(process.env.GARMIN_PERSONAL_API_KEY);
   return <Panel title="اتصال Garmin Connect">
     {result && feedback[result] && <p role="status">{feedback[result]}</p>}
     <p>{!connection ? "اتصال اعتبارسنجی نشده است." : !connection.enabled ? "همگام‌سازی غیرفعال است." :

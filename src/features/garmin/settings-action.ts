@@ -24,10 +24,12 @@ export async function syncAction(form: FormData) {
     if (operation !== "retry" && operation !== "history" && operation !== "sync") return "invalid";
     await tx.garminJob.updateMany({ where: {
       athleteId, OR: [{ leaseUntil: null }, { leaseUntil: { lte: now } }],
-      ...(operation === "retry" ? { lastError: { not: null } } : operation === "history" ? { subject: "history" } :
-        { subject: "", lastError: null }),
-      // Honor an existing future retry deadline, including Garmin Retry-After.
-      ...(operation === "retry" ? { dueAt: { gte: new Date("9999-12-31T00:00:00Z") } } : {}),
+      ...(
+        operation === "retry" ? { lastError: { not: null }, dueAt: { gte: new Date("9999-12-31T00:00:00Z") } } :
+        operation === "history" ? { subject: "history", AND: [{ OR: [
+          { lastError: null }, { dueAt: { lte: now } }, { dueAt: { gte: new Date("9999-12-31T00:00:00Z") } },
+        ] }] } : { subject: "", lastError: null }
+      ),
     }, data: { dueAt: now, attempts: 0, fence: { increment: 1 }, leaseUntil: null } });
     return "queued";
   });

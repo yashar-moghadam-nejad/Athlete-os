@@ -22,7 +22,7 @@ Rollback: disable the scheduler and Garmin ingestion. The additive migration can
 | `GARMIN_OVERLAP_DAYS` | Seven trailing days by default plus current date and a one-day forward allowance for travel. Supported app setting 1–90. |
 | `GARMIN_SYNC_CONFIGURED` | Optional web-only `true` indicator that a worker is configured. The Settings connection date reflects an actual successful API ownership probe independently. |
 
-Activity search uses a fixed local end date while paging ascending, then a recurring full sweep every 30 days. Garmin exposes an offset over a mutable result set. Edits/new arrivals can move records during a pass. Overlap and subsequent reconciliation re-read records, but a single changing snapshot cannot guarantee a complete point-in-time enumeration. No record is removed because it is absent from a search page. Health and activity checkpoints advance after successful writes and survive restart. Missing record responses do not erase prior data.
+Activity search uses a fixed local end date while paging ascending, then a recurring full sweep every 30 days. Garmin exposes an offset over a mutable result set. Edits/new arrivals can move records during a pass. Overlap and subsequent reconciliation re-read records, but a single changing snapshot cannot guarantee a complete point-in-time enumeration. No record is removed because it is absent from a search page. Health and activity checkpoints advance after successful writes and survive restart. Incremental passes start before the overlap boundary when needed to catch up after a longer outage. Missing record responses do not erase prior data.
 
 ### Disconnect, rotation and retention
 
@@ -60,3 +60,5 @@ Unknown sports and unsupported details render using original fields. Several adv
 | `node tests/auth-http.test.mjs`, `node tests/mvp-http.test.mjs`, `node tests/garmin-http.test.mjs` | Passed against the standalone app and isolated fixtures. Local readiness returned 200. |
 | Chromium layout | Eight routes passed RTL and overflow assertions at 320, 360, 768 and 1440 CSS pixels. To reproduce, set `GARMIN_PLAYWRIGHT_MODULE` to your installed playwright-core module path, set `GARMIN_CHROMIUM_PATH` to Chromium, and run `node tests/garmin-http.test.mjs` against the local standalone app and `athlete_os_test`. |
 | Live Garmin and Darkube | Pending trusted staging credentials, account terms confirmation and deployment authorization. |
+
+The PR's dependency audit flagged the inherited `cross-spawn` 7.0.6 transitive pin. The lockfile now resolves 7.1.2. The normal local Docker build failed on the Cloud npm proxy certificate, and a CA-mounted retry reached the registry but ran out of local disk during installation. Hosted CI validates the staging image separately.

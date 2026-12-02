@@ -58,21 +58,25 @@ async function fenced(db, job, callback) {
 
 function initialCursor(job, config) {
   const end = shift(config.today, 1); // include accounts already on tomorrow's local date
+  const overlapStart = shift(config.today, -config.overlap);
+  const completed = date(job.cursor?.through) ? job.cursor.through : null;
+  const catchUp = completed ? shift(completed, 1) : overlapStart;
+  const incrementalStart = catchUp < overlapStart ? catchUp : overlapStart;
   if (job.dataset === "activity") {
-    return { offset: 0, end, ...(online(job.subject) ? { start: shift(config.today, -config.overlap) } : {}) };
+    return { offset: 0, end, ...(online(job.subject) ? { start: incrementalStart } : {}) };
   }
   if (dailyDatasets.includes(job.dataset)) {
-    const start = online(job.subject) ? shift(config.today, -config.overlap) : config.historyStart;
+    const start = online(job.subject) ? incrementalStart : config.historyStart;
     if (!date(start) || start > end) throw new GarminError("history_configuration");
     return { day: start, end };
   }
   return {};
 }
 
-function progress(job, cursor, count, config) {
+function progress(job, cursor, count, config, hash) {
   const next = new Date(Date.now() + config.interval * 60_000);
   if (job.dataset === "activity" && count > 0) {
-    return { cursor: { ...cursor, offset: cursor.offset + count }, dueAt: new Date() };
+    return { cursor: { ...cursor, offset: cursor.offset + count, pageHash: hash }, dueAt: new Date() };
   }
   if (cursor.day && cursor.day < cursor.end) {
     return { cursor: { ...cursor, day: shift(cursor.day, 1) }, dueAt: new Date() };
@@ -80,7 +84,8 @@ function progress(job, cursor, count, config) {
   const recurring = job.subject === "history"
     ? job.dataset === "activity" ? new Date(Date.now() + 30 * 86_400_000) : parked
     : ["fit", "detail"].includes(job.dataset) ? parked : next;
-  return { cursor: Prisma.DbNull, dueAt: recurring };
+  const completed = online(job.subject) && cursor.end ? { through: cursor.end } : Prisma.DbNull;
+  return { cursor: completed, dueAt: recurring };
 }
 
 const incompleteSeries = new Set(["heartRateValues", "hrvReadings", "dailyNapDTOS", "splitSummaries"]);
@@ -173,7 +178,12 @@ function archiveKey(job, cursor) {
 
 export async function processJob(db, job, client, config) {
   try {
-    const cursor = job.cursor ?? initialCursor(job, config);
+    const cursor = job.cursor && !job.cursor.through ? job.cursor : initialCursor(job, config);
+    if (!job.cursor || job.cursor.through) {
+      // Persist the starting range before I/O so a crash or date rollover retries the same window.
+      await fenced(db, job, tx => tx.garminJob.update({ where: { athleteId_dataset_subject: taskKey(job) },
+        data: { cursor } }));
+    }
     const observedAt = new Date();
     let bytes;
     try {
@@ -218,6 +228,9 @@ export async function processJob(db, job, client, config) {
     } else if (bytes) {
       if (payload === undefined) throw new GarminError("invalid_shape");
       records = normalize(job.dataset, job.subject, cursor, payload);
+      if (job.dataset === "activity" && records.length && cursor.pageHash === hash) {
+        throw new GarminError("pagination_stalled");
+      }
     }
     return fenced(db, job, async tx => {
       const counts = { inserted: 0, updated: 0, unchanged: 0 };
@@ -234,7 +247,7 @@ export async function processJob(db, job, client, config) {
       const error = binary && bytes ? fitError ?? await saveFiles(tx, job, files, hash, observedAt) : null;
       await tx.garminRun.create({ data: { athleteId: job.athleteId, dataset: job.dataset, ...counts, error } });
       await tx.garminJob.update({ where: { athleteId_dataset_subject: taskKey(job) }, data: {
-        ...progress(job, cursor, records.length, config),
+        ...progress(job, cursor, records.length, config, hash),
         attempts: 0, leaseUntil: null, lastError: error,
         ...(error ? {} : { lastSuccess: observedAt }),
       } });

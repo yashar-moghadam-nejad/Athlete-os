@@ -73,6 +73,9 @@ test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry 
     assert.equal((await claimAndRun(get(activities))).inserted, 2);
     const stored = await db.garminJob.findFirst({ where: { athleteId, dataset: "activity" } });
     assert.equal(stored.cursor.offset, 2);
+    await db.garminJob.deleteMany({ where: { athleteId, dataset: { in: ["detail", "fit"] } } });
+    assert.equal((await claimAndRun(get(activities))).error, "pagination_stalled");
+    assert.equal((await db.garminJob.findFirst({ where: { athleteId, dataset: "activity" } })).cursor.offset, 2);
     assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "activity", parentId: null } }), 1);
     await db.garminJob.deleteMany({ where: only });
     await makeJob("detail", "100");
@@ -102,6 +105,16 @@ test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry 
     assert.equal(links[2].status, "decode_failed");
     assert.equal(await reprocessFit(db, athleteId, "100"), 1);
     assert.equal(await db.garminSample.count({ where: { athleteId, dataset: "fit", series: "recordMesgs" } }), 2);
+    await makeJob("health");
+    await db.garminJob.updateMany({ where: { athleteId, dataset: "health" },
+      data: { cursor: { through: "2024-02-20" } } });
+    assert.equal((await claimAndRun({ get: async path => {
+      assert.match(path, /calendarDate=2024-02-21$/);
+      return Buffer.from('{"calendarDate":"2024-02-21","userProfileId":123,"totalSteps":1}');
+    } })).inserted, 1);
+    const catchUp = await db.garminJob.findFirst({ where: { athleteId, dataset: "health" } });
+    assert.equal(catchUp.cursor.day, "2024-02-22");
+    await db.garminJob.deleteMany({ where: { athleteId, dataset: "health" } });
     await makeJob("catalog");
     assert.equal((await claimAndRun({ get: async () => { throw new GarminError("quota", new Date(Date.now() + 120_000)); } })).error, "quota");
     assert.equal(await claim(db, athleteId), null);
