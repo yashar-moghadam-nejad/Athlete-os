@@ -63,6 +63,7 @@ model AthleteProfile {
   races       Race[]
 
   bodyAnalyses BodyAnalysis[]
+  garminConnection GarminConnection?
 
   @@map("athlete_profiles")
 }
@@ -135,4 +136,128 @@ model BodyAnalysis {
   updater User @relation("BodyUpdater", fields: [updatedBy], references: [id], onDelete: Restrict)
   @@index([athleteId,testDate])
   @@map("body_analyses")
+}
+
+model GarminConnection {
+  athleteId  String @id @db.Uuid
+  athlete    AthleteProfile @relation(fields: [athleteId], references: [id], onDelete: Restrict)
+  enabled    Boolean @default(true)
+  providerId String? @unique
+  validatedAt DateTime? @db.Timestamptz(3)
+  retryAt    DateTime? @db.Timestamptz(3)
+  lastError  String?
+  jobs       GarminJob[]
+  records    GarminRecord[]
+  archives   GarminArchive[]
+  files      GarminFileLink[]
+  runs       GarminRun[]
+
+  @@map("garmin_connections")
+}
+
+model GarminJob {
+  athleteId String @db.Uuid
+  connection GarminConnection @relation(fields: [athleteId], references: [athleteId], onDelete: Cascade)
+  dataset   String
+  subject   String @default("")
+  cursor    Json?
+  dueAt     DateTime @default(now()) @db.Timestamptz(3)
+  leaseUntil DateTime? @db.Timestamptz(3)
+  fence     Int @default(0)
+  attempts  Int @default(0)
+  lastError String?
+  lastSuccess DateTime? @db.Timestamptz(3)
+  @@id([athleteId, dataset, subject])
+  @@index([athleteId, dueAt])
+  @@map("garmin_jobs")
+}
+
+model GarminRun {
+  id String @id @default(uuid()) @db.Uuid
+  athleteId String @db.Uuid
+  connection GarminConnection @relation(fields: [athleteId], references: [athleteId], onDelete: Cascade)
+  dataset String
+  at DateTime @default(now()) @db.Timestamptz(3)
+  inserted Int @default(0)
+  updated Int @default(0)
+  unchanged Int @default(0)
+  error String?
+  @@index([athleteId, at])
+  @@map("garmin_runs")
+}
+
+model GarminArchive {
+  athleteId String @db.Uuid
+  connection GarminConnection @relation(fields: [athleteId], references: [athleteId], onDelete: Cascade)
+  dataset String
+  sourceKey String
+  hash String @db.Char(64)
+  fetchedAt DateTime @default(now()) @db.Timestamptz(3)
+  bytes Bytes
+  payload Json?
+  parserVersion Int @default(1)
+  @@id([athleteId, dataset, sourceKey, hash])
+  @@map("garmin_archives")
+}
+
+model GarminRecord {
+  athleteId String @db.Uuid
+  connection GarminConnection @relation(fields: [athleteId], references: [athleteId], onDelete: Cascade)
+  dataset String
+  sourceKey String
+  date DateTime? @db.Date
+  occurredAt DateTime? @db.Timestamptz(3)
+  observedAt DateTime @db.Timestamptz(3)
+  providerVersion DateTime? @db.Timestamptz(3)
+  sourceHash String @db.Char(64)
+  parentId String?
+  typeKey String?
+  groupKey String?
+  duration Float?
+  calories Float?
+  distance Float?
+  data Json
+  samples GarminSample[]
+  @@id([athleteId, dataset, sourceKey])
+  @@index([athleteId, dataset, date])
+  @@index([athleteId, dataset, parentId, occurredAt])
+  @@index([athleteId, dataset, typeKey, date])
+  @@map("garmin_records")
+}
+
+model GarminFile {
+  hash String @id @db.Char(64)
+  bytes Bytes
+  length Int
+  links GarminFileLink[]
+  @@map("garmin_files")
+}
+
+model GarminFileLink {
+  athleteId String @db.Uuid
+  connection GarminConnection @relation(fields: [athleteId], references: [athleteId], onDelete: Cascade)
+  activityId String
+  hash String @db.Char(64)
+  file GarminFile @relation(fields: [hash], references: [hash], onDelete: Restrict)
+  fetchedAt DateTime @default(now()) @db.Timestamptz(3)
+  parserVersion String
+  status String
+  @@id([athleteId, activityId, hash])
+  @@index([hash])
+  @@map("garmin_file_links")
+}
+
+model GarminSample {
+  athleteId String @db.Uuid
+  dataset String
+  sourceKey String
+  record GarminRecord @relation(fields: [athleteId, dataset, sourceKey], references: [athleteId, dataset, sourceKey], onDelete: Cascade)
+  series String
+  ordinal Int
+  occurredAt DateTime? @db.Timestamptz(3)
+  value Float?
+  attributes Json
+  @@id([athleteId, dataset, sourceKey, series, ordinal])
+  @@index([athleteId, dataset, sourceKey, series, occurredAt])
+  @@map("garmin_samples")
 }

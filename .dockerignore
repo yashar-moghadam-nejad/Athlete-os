@@ -9,3 +9,7 @@ node_modules
 *.tsbuildinfo
 docs
 compose.yaml
+*.fit
+*.FIT
+*.dump
+*.sql.gz
