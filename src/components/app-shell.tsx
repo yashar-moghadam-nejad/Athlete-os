@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 
 const items = [
   { href: "/dashboard", label: "داشبورد", icon: "◈" },
-  { href: "/training", label: "برنامه تمرینی", icon: "▦" },
   { href: "/races", label: "مسابقات", icon: "⚑" },
   { href: "/body", label: "آنالیز بدنی", icon: "◎" },
   { href: "/settings", label: "تنظیمات", icon: "⚙" },

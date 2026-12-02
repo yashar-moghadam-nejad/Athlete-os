@@ -11,20 +11,6 @@ enum Role {
   ATHLETE
   COACH
 }
-enum Slot {
-  AM
-  PM
-}
-enum Sport {
-  RUNNING
-  CYCLING
-  SWIMMING
-  STRENGTH
-  MOBILITY
-  RECOVERY
-  OTHER
-  REST
-}
 enum RaceType {
   RUNNING
   TRIATHLON
@@ -58,15 +44,11 @@ model User {
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   athleteProfile     AthleteProfile?
   coachAssignments   CoachAssignment[]
-  createdTraining    TrainingSession[] @relation("TrainingCreator")
-  updatedTraining    TrainingSession[] @relation("TrainingUpdater")
   createdRaces       Race[] @relation("RaceCreator")
   updatedRaces       Race[] @relation("RaceUpdater")
 
   createdBody BodyAnalysis[] @relation("BodyCreator")
   updatedBody BodyAnalysis[] @relation("BodyUpdater")
-  createdWorkoutPlans WorkoutPlan[] @relation("WorkoutCreator")
-  updatedWorkoutPlans WorkoutPlan[] @relation("WorkoutUpdater")
 
   @@map("users")
 }
@@ -78,7 +60,6 @@ model AthleteProfile {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   coaches     CoachAssignment[]
-  training    TrainingSession[]
   races       Race[]
 
   bodyAnalyses BodyAnalysis[]
@@ -97,48 +78,6 @@ model CoachAssignment {
 
   @@index([coachUserId])
   @@map("coach_assignments")
-}
-
-model TrainingSession {
-  id                String   @id @default(uuid()) @db.Uuid
-  athleteId         String   @map("athlete_id") @db.Uuid
-  trainingDate      DateTime @map("training_date") @db.Date
-  slot              Slot
-  sport             Sport
-  title             String   @db.VarChar(150)
-  trainingType      String?  @map("training_type") @db.VarChar(100)
-  targetDurationMin Int?     @map("target_duration_min")
-  targetDistanceM   Int?     @map("target_distance_m")
-  targetIntensity   String?  @map("target_intensity") @db.VarChar(100)
-  notes             String?  @db.VarChar(4000)
-  createdBy         String   @map("created_by") @db.Uuid
-  updatedBy         String   @map("updated_by") @db.Uuid
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  version           Int      @default(0)
-  athlete           AthleteProfile @relation(fields: [athleteId], references: [id], onDelete: Restrict)
-  creator           User @relation("TrainingCreator", fields: [createdBy], references: [id], onDelete: Restrict)
-  updater           User @relation("TrainingUpdater", fields: [updatedBy], references: [id], onDelete: Restrict)
-  workoutPlan       WorkoutPlan?
-
-  @@index([athleteId, trainingDate, slot])
-  @@map("training_sessions")
-}
-
-model WorkoutPlan {
-  id                String @id @default(uuid()) @db.Uuid
-  trainingSessionId String @unique @map("training_session_id") @db.Uuid
-  content           Json
-  notes             String? @db.VarChar(4000)
-  createdBy         String @map("created_by") @db.Uuid
-  updatedBy         String @map("updated_by") @db.Uuid
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  version           Int @default(0)
-  trainingSession  TrainingSession @relation(fields: [trainingSessionId], references: [id], onDelete: Cascade)
-  creator           User @relation("WorkoutCreator", fields: [createdBy], references: [id], onDelete: Restrict)
-  updater           User @relation("WorkoutUpdater", fields: [updatedBy], references: [id], onDelete: Restrict)
-  @@map("workout_plans")
 }
 
 model Race {

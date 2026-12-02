@@ -89,7 +89,7 @@ try {
   assert.equal(await db.coachAssignment.count({where:{coachUserId:coach.id,revokedAt:null}}),0);
   // The existing JWT remains valid for personal settings, but not shared data.
   await assertSession(coach.id,0);
-  for (const path of ["/dashboard","/training","/races"]) {
+  for (const path of ["/dashboard","/races","/body"]) {
     const denied = await request(path);
     isRedirect(denied,"/settings");
     assert.equal(new URL(denied.headers.get("location"),origin).searchParams.get("access"),"denied");

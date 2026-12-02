@@ -1,5 +1,7 @@
 # Athlete OS — Business Requirements Document (BRD)
 
+> Historical requirements: the [2026-12-02 scope override](SCOPE-20261202.md) supersedes every weekly training and Workout Builder requirement below. Do not implement or expose those features in the current release.
+
 | مشخصه | مقدار |
 |---|---|
 | نسخه سند | 1.0 |
