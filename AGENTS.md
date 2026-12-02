@@ -1,15 +1,14 @@
 # Athlete OS — Development instructions
 
 ## Product authority
-Read `docs/BRD.md` first, `docs/TECHNICAL-DESIGN.md` second, and inspect `docs/prototype.html` for approved UI. If they conflict, BRD governs product behavior; flag conflicts rather than inventing requirements. Keep the prototype a reference only: never use its browser storage as the production persistence layer.
+Read the current scope override in `docs/SCOPE-20261202.md` first, then `docs/BRD.md`, `docs/TECHNICAL-DESIGN.md` second, and inspect `docs/prototype.html` for approved UI. If they conflict, the latest scope override governs product behavior; flag conflicts rather than inventing requirements. Keep the prototype a reference only: never use its browser storage as the production persistence layer.
 
 ## Scope
-One athlete and one coach; Persian RTL, mobile first. Shared weekly training plan, races and countdown, dashboard, authentication, settings and body composition (see docs/BODY-ANALYSIS.md). No Garmin, nutrition, actual activity tracking, billing, public registration or AI features.
+One athlete and one coach; Persian RTL, mobile first. Races and countdown, dashboard, authentication, settings and body composition (see docs/BODY-ANALYSIS.md). Garmin integration is a separate future phase; no nutrition, actual activity tracking, billing, public registration or AI features.
 
 ## Required invariants
 - Tehran timezone, Saturday–Friday calendar, Persian date display and validated date-only Gregorian storage.
-- Athlete and authorized coach can manage both training and races; only athlete grants/revokes coach access. Enforce authorization server-side on every protected operation.
-- Unlimited sessions per AM/PM slot. Past weeks read-only (including direct API requests); copying from past is permitted. No copying to any nonempty destination week; atomic all-or-nothing.
+- Athlete and authorized coach can manage races; only athlete grants/revokes coach access. Enforce authorization server-side on every protected operation.
 - Only one valid primary race per athlete; no negative countdown. Follow race status rules in technical design.
 - Enforce concurrency/version and transaction rules in technical design. Never silently overwrite a concurrent edit.
 - Never commit secrets, actual user data, passwords, or database dumps. No hard-coded credentials or fake successful integrations. Do not provision production services without approval.

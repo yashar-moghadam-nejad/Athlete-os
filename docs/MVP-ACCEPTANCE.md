@@ -8,6 +8,8 @@ This single PR consolidates Issues #4–#20 at the product owner's request, repl
 - No bundled Vazirmatn binary yet; existing Tahoma fallback retained. Actual viewport/keyboard testing, verified backups/restore, and real two-account acceptance are release gates. No production release to main as part of this PR.
 - Rollback: redeploy prior staging image; database schema unchanged in this PR. New data remains in PostgreSQL.
 
+> Historical release acceptance. Training checks below are superseded by [2026-12-02 scope override](SCOPE-20261202.md); current CI verifies their removal and retains race/body/auth checks.
+
 
 ## Workout Builder acceptance
 - Coach can define and update one plan per running, cycling, swimming or strength session from the activity detail dialog; athlete can only read it.

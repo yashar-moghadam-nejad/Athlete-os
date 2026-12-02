@@ -1,16 +1,11 @@
-import type { TrainingSession,WorkoutPlan,Race } from "@prisma/client";
+import type { Race } from "@prisma/client";
 import { countdown,iso,pretty } from "../lib/dates";
 import { messages } from "../lib/domain";
-import { TrainingCard } from "./training-card";
 import { raceStatuses,raceTypes,registration } from "../lib/options";
 
 export function Feedback({result}:{result?:string}) {
   if(!result)return null;
   return <p className={result==="ok"?"feedback success":"feedback error"} role={result==="ok"?"status":"alert"}>{result==="ok"?"تغییرات با موفقیت ثبت شد.":Object.hasOwn(messages,result)?messages[result]:messages.failure}</p>;
-}
-export function TrainingSummary({row,week,canEditWorkout}:{row:TrainingSession & {workoutPlan?:WorkoutPlan|null};week:string;canEditWorkout:boolean}) {
-  const {sport,slot,trainingType,targetDurationMin,targetDistanceM,targetIntensity,notes}=row;
-  return <TrainingCard row={{id:row.id,sport,slot,trainingType,targetDurationMin,targetDistanceM,targetIntensity,notes}} dateLabel={pretty(iso(row.trainingDate))} week={week} plan={row.workoutPlan??null} canEditWorkout={canEditWorkout}/>;
 }
 export function RaceSummary({race,now}:{race:Race;now:string}){
   const active=race.raceStatus==="PLANNED"&&iso(race.raceDate)>=now;

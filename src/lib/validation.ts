@@ -4,8 +4,6 @@ import { DomainError } from "./domain";
 export const uuid=z.string().uuid();
 export const version=z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(0).max(2147483646));
 export const dateISO=z.string().refine(validISO);
-export const slot=z.enum(["AM","PM"]);
-export const sport=z.enum(["RUNNING","CYCLING","SWIMMING","STRENGTH","MOBILITY","RECOVERY","OTHER","REST"]);
 export const raceType=z.enum(["RUNNING","TRIATHLON","CYCLING","SWIMMING","OTHER"]);
 export const registration=z.enum(["NOT_REGISTERED","REGISTERED","CLOSED"]);
 export const raceStatus=z.enum(["PLANNED","COMPLETED","CANCELLED","DNS","DNF"]);

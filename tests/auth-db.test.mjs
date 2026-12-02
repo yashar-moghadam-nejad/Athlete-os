@@ -22,11 +22,8 @@ test("PostgreSQL migration, password hashing and uniqueness constraints", async 
     assert.equal(athlete.mustChangePassword,true);
     await db.coachAssignment.create({data:{athleteId:profile,coachUserId:coach.id}});
     await assert.rejects(db.coachAssignment.create({data:{athleteId:profile,coachUserId:coach.id}}));
-    const training={athleteId:profile,trainingDate:new Date("2030-01-01T00:00:00Z"),slot:"AM",sport:"RUNNING",title:"Synthetic test",createdBy:athlete.id,updatedBy:athlete.id};
-    await db.trainingSession.create({data:training});
-    await db.trainingSession.create({data:training});
-    assert.equal(await db.trainingSession.count({where:{athleteId:profile}}),2);
-    await assert.rejects(db.trainingSession.create({data:{...training,targetDurationMin:0}}));
+    const [schema] = await db.$queryRaw`SELECT to_regclass('training_sessions') IS NULL AND to_regclass('workout_plans') IS NULL AND to_regtype('"Slot"') IS NULL AND to_regtype('"Sport"') IS NULL AS removed`;
+    assert.equal(schema.removed,true);
     const race={athleteId:profile,raceDate:new Date("2030-02-01T00:00:00Z"),raceType:"RUNNING",name:"Synthetic race",createdBy:athlete.id,updatedBy:athlete.id,isPrimary:true};
     await db.race.create({data:race});
     await assert.rejects(db.race.create({data:race}));

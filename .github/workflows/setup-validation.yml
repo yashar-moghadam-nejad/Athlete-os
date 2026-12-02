@@ -50,10 +50,11 @@ jobs:
           curl --fail --silent http://localhost:3000/api/health | grep '"status":"ok"'
           curl --fail --silent http://localhost:3000/api/readiness | grep '"status":"ok"'
           curl --fail --silent http://localhost:3000/login | grep 'dir="rtl"'
-          for route in dashboard training races body settings change-password; do
+          for route in dashboard races body settings change-password; do
             curl --silent --dump-header - --output /dev/null "http://localhost:3000/$route" | grep -Ei '^location: .*\/login'
           done
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/nonexistent)" = 404
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/training)" = 404
           if ! node tests/auth-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/mvp-http.test.mjs; then docker logs athlete-check; exit 1; fi
 

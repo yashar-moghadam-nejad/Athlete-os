@@ -13,6 +13,6 @@ export async function perform(path:string,fn:()=>Promise<void>) {
   }
   if(result==="login") redirect("/login");
   if(result==="denied") redirect("/settings?access=denied");
-  if(result==="ok") { for(const p of ["/dashboard","/training","/races","/settings"]) revalidatePath(p); }
+  if(result==="ok") { for(const p of ["/dashboard","/races","/body","/settings"]) revalidatePath(p); }
   redirect(path+(path.includes("?")?"&":"?")+"result="+result);
 }

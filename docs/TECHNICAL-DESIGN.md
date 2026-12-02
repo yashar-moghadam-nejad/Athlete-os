@@ -1,5 +1,7 @@
 # Athlete OS — Technical Design v1.0
 
+> Historical design: see [2026-12-02 scope override](SCOPE-20261202.md). TrainingSession, WorkoutPlan and their routes are retired. Older migration files remain immutable.
+
 وضعیت: پیشنهادی برای تأیید مالک محصول | مبنا: AthleteOS-BRD-v1.0-Final.md و AthleteOS-Prototype.html
 
 ## ۱. دامنه و معماری
