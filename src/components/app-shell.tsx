@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { garminPages } from "../features/garmin/navigation";
 
 const items = [
   { href: "/dashboard", label: "داشبورد", icon: "◈" },
@@ -11,14 +12,21 @@ const items = [
   { href: "/settings", label: "تنظیمات", icon: "⚙" },
 ] as const;
 
-export function AppShell({ children, accountLabel }: { children: ReactNode; accountLabel: string }) {
+export function AppShell({ children, accountLabel, garmin }: { children: ReactNode; accountLabel: string; garmin: boolean }) {
   const pathname = usePathname();
   const active = pathname === "/" ? "/dashboard" : pathname;
   function navigation(mobile: boolean) {
-    return <nav className={mobile ? "mobile-nav" : "side-nav"} aria-label={mobile ? "منوی موبایل" : "منوی اصلی"}>
+    return <nav className={mobile ? "mobile-nav" + (garmin ? " mobile-nav-garmin" : "") : "side-nav"} aria-label={mobile ? "منوی موبایل" : "منوی اصلی"}>
       {items.map(item => <Link key={item.href} href={item.href} aria-current={active === item.href ? "page" : undefined} className="nav-link">
         <span className="nav-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span>
       </Link>)}
+      {garmin && (mobile ? <Link className="nav-link" href="/garmin/health" aria-current={active.startsWith("/garmin/") ? "page" : undefined}>
+        <span className="nav-icon" aria-hidden="true">⌁</span><span>گارمین</span>
+      </Link> : <details className="garmin-sidebar" open={active.startsWith("/garmin/") || undefined}>
+        <summary className="nav-link">گارمین</summary>
+        {garminPages.map(([id, title]) => <Link className="nav-link" key={id} href={"/garmin/" + id}
+          aria-current={active.startsWith("/garmin/" + id) ? "page" : undefined}>{title}</Link>)}
+      </details>)}
     </nav>;
   }
   return <div className="app-shell">

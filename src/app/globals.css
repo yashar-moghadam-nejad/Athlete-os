@@ -124,3 +124,45 @@ fieldset[hidden]{display:none}
 .body-section-heading{margin:22px 0 10px}
 @media(max-width:1000px){.paper-columns{grid-template-columns:1fr}.paper-header{grid-template-columns:1fr}.paper{padding:14px}.paper-column{min-width:0}}
 @media(max-width:760px){.mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.mobile-nav .nav-link{font-size:.65rem}.paper{font-size:11px}.paper-table{font-size:10px}.paper input,.paper select{min-height:35px}.paper-table input,.paper-table select{font-size:10px}.paper-demographics{gap:3px}.body-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.body-chart-grid{grid-template-columns:1fr}.anatomy-grid{gap:7px;grid-template-columns:minmax(85px,.7fr) minmax(0,1.3fr)}.segment-line{gap:4px}.segment-line b{font-size:11px}.paper-header{gap:5px}.paper-section{margin-bottom:14px}}
+
+/* Garmin uses the workspace palette and keeps charts and tables within each card. */
+.garmin-tabs, .garmin-filter { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; margin-block: .75rem; }
+.garmin-tabs .button, .garmin-filter .button { min-height: 44px; }
+.garmin-tabs [aria-current="page"] { border-color: var(--accent); color: var(--accent); }
+.garmin-filter .field { flex: 1 1 9rem; min-width: 0; margin: 0; }
+.garmin-filter input, .garmin-filter select { max-width: 100%; }
+.garmin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; }
+.garmin-grid > * { min-width: 0; }
+.garmin-metric p { margin-block: .35rem; }
+.garmin-value { font-size: 1.15rem; font-weight: 650; color: var(--accent); overflow-wrap: anywhere; }
+.garmin-activity { display: flex; gap: .8rem; align-items: start; margin-block: .5rem; }
+.garmin-activity div { min-width: 0; overflow-wrap: anywhere; }
+.garmin-sport { color: var(--accent); min-width: 1.25rem; text-align: center; }
+.sport-running { color: #7eabfa; }
+.sport-cycling { color: #fbbc60; }
+.sport-swimming, .sport-water { color: #74d4e5; }
+.sport-gym { color: #c4a0fa; }
+.garmin-table { overflow: auto; max-width: 100%; max-height: 26rem; }
+.garmin-table table { width: 100%; border-collapse: collapse; }
+.garmin-table th, .garmin-table td { border-bottom: 1px solid var(--line); padding: .5rem; text-align: start; }
+.garmin-series svg, .garmin-track { width: 100%; color: var(--accent); display: block; }
+.garmin-series circle, .garmin-series rect { fill: currentColor; }
+.garmin-raw { overflow-wrap: anywhere; min-width: 0; }
+.garmin-raw > div { padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.garmin-raw dt small { color: var(--muted); }
+.garmin-raw dd { margin-inline-start: .65rem; }
+.garmin-raw summary { cursor: pointer; }
+.garmin-stack { display: flex; height: 1rem; border-radius: .5rem; overflow: hidden; margin-block: .75rem; }
+.garmin-donut { inline-size: 7rem; aspect-ratio: 1; border-radius: 50%; margin: .75rem auto; mask-image: radial-gradient(transparent 46%, black 47%); }
+.garmin-legend { padding: 0; list-style: none; }
+.garmin-legend li { display: flex; align-items: center; gap: .5rem; }
+.garmin-legend li span { width: .75rem; height: .75rem; border-radius: .2rem; }
+.garmin-sidebar .nav-link { cursor: pointer; }
+.garmin-sidebar > a { margin-inline-start: .8rem; }
+.mobile-nav.mobile-nav-garmin { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mobile-nav-garmin .nav-link { min-width: 0; font-size: .73rem; }
+
+.garmin-filter select { width: 100%; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+.garmin-activity { color: var(--text); }
+.garmin-grid a { color: var(--text); }
+.garmin-stack-chart { display: block; width: 100%; max-height: 200px; }

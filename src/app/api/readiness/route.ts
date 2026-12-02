@@ -6,6 +6,7 @@ export async function GET() {
     await db.$queryRaw`SELECT 1 FROM users LIMIT 1`;
     await db.$queryRaw`SELECT 1 FROM body_analyses LIMIT 1`;
     await db.$queryRaw`SELECT 1 FROM races LIMIT 1`;
+    await db.$queryRaw`SELECT 1 FROM garmin_connections LIMIT 1`;
     const [legacy] = await db.$queryRaw<{removed:boolean}[]>`SELECT to_regclass('training_sessions') IS NULL AND to_regclass('workout_plans') IS NULL AS removed`;
     if (!legacy?.removed) throw new Error();
     return Response.json({ status: "ok" }, { headers: { "Cache-Control": "no-store" } });
