@@ -15,7 +15,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:provision": "node scripts/provision-users.mjs",
-    "test:auth-db": "node --test tests/auth-db.test.mjs"
+    "test:auth-db": "node --test tests/auth-db.test.mjs",
+    "garmin:sync": "node scripts/garmin-sync.mjs",
+    "test:garmin": "node --test tests/garmin.test.mjs tests/garmin-db.test.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -25,7 +27,9 @@
     "@prisma/client": "6.19.0",
     "next-auth": "5.0.0-beta.32",
     "argon2": "0.44.0",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@garmin/fitsdk": "21.223.0",
+    "fflate": "0.8.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

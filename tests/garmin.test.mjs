@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Encoder, Profile } from "@garmin/fitsdk";
+import { zipSync } from "fflate";
+import { GarminClient } from "../src/features/garmin/client.mjs";
+import { canonicalJson, decodeFit, decodeJson, extractFit, group, normalize, requestFor, sampleRows, shift, sportGroups } from "../src/features/garmin/adapters.mjs";
+import { aggregate, health } from "../src/features/garmin/metrics.ts";
+
+const token = sign => "fixture." + Buffer.from(JSON.stringify({ exp: Date.now() / 1000 + 300 })).toString("base64url") + "." + sign;
+test("official JWT exchange, shared token renewal and retry-after", async () => {
+  let exchanges = 0, requests = 0;
+  const client = new GarminClient("synthetic-key", async (url, init) => {
+    assert.equal(new URL(url).origin, "https://personal.connectapi.garmin.com");
+    assert.equal(init.redirect, "error");
+    if (init.method === "POST") {
+      assert.match(url, /personalapitoken-service\/personal-api\/personal-api-key\/token$/);
+      assert.equal(init.headers.Authorization, "ApiKey synthetic-key");
+      return new Response(token(++exchanges));
+    }
+    requests++;
+    if (init.headers.Authorization.endsWith(".1")) return new Response("sensitive value", { status: 401 });
+    if (url.endsWith("/quota")) return new Response("sensitive value", { status: 429, headers: { "Retry-After": "30" } });
+    return new Response("{}");
+  });
+  await Promise.all([client.get("/fixture"), client.get("/fixture")]);
+  assert.equal(exchanges, 2);
+  assert.equal(requests, 4);
+  await assert.rejects(client.get("/quota"), error => error.message === "quota" && +error.retryAt > Date.now() + 20_000);
+});
+test("authentication, upstream and timeout errors stay redacted", async () => {
+  const cases = [
+    [async () => new Response("private", { status: 403 }), "key_rejected"],
+    [async () => new Response("private"), "token_contract"],
+    [async () => { throw new DOMException("private", "TimeoutError"); }, "network"],
+    [async (_url, init) => init.method === "POST" ? new Response(token("test")) : new Response("private", { status: 503 }), "upstream"],
+  ];
+  for (const [fetcher, code] of cases) await assert.rejects(new GarminClient("synthetic-key", fetcher).get("/test"), { message: code });
+  let calls = 0;
+  const denied = new GarminClient("synthetic-key", async (_url, init) => {
+    calls++;
+    return init.method === "POST" ? new Response(token(String(calls))) : new Response(null, { status: 401 });
+  });
+  await assert.rejects(denied.get("/test"), { message: "unauthorized" });
+  assert.equal(calls, 4);
+});
+test("canonical revisions ignore key order and number spelling but preserve large identities and high precision", () => {
+  const first = Buffer.from('{"id":9007199254740993,"foo":{"x":1.00,"y":[null,0]}}');
+  const second = Buffer.from('{"foo":{"y":[null,-0],"x":1e0},"id":9007199254740993}');
+  assert.equal(canonicalJson(first), canonicalJson(second));
+  assert.equal(decodeJson(first).id, "9007199254740993");
+  assert.notEqual(canonicalJson(first), canonicalJson(Buffer.from(first.toString().replace("993", "994"))));
+  assert.notEqual(canonicalJson(Buffer.from("0.10000000000000001")), canonicalJson(Buffer.from("0.1")));
+  assert.notEqual(canonicalJson(Buffer.from("9007199254740993")), canonicalJson(Buffer.from('"9007199254740993"')));
+});
+test("calendar dates, zero values, recorded VO₂ occurrences, sport groups and parent IDs", () => {
+  const day = "2024-02-29";
+  assert.equal(shift("2024-02-28", 1), day);
+  assert.match(requestFor("activity", "", { offset: 99, end: day }), /start=99.*excludeChildren=false/);
+  const sports = ["trail_running", "road_biking", "open_water", "triathlon", "strength_training",
+    "golf", "snowboarding", "rowing", "apnea", "basketball", "pickleball", "motorsports"];
+  assert.deepEqual(sports.map(type => group(type)), sportGroups.map(([key]) => key));
+  assert.equal(group("future_custom"), "other");
+  const [record] = normalize("activity", "", {}, [{
+    activityId: "9007199254740993", parentId: 7, activityType: { typeKey: "future_custom" },
+    startTimeLocal: "2024-02-29 01:00:00", startTimeGMT: "2024-02-28 16:00:00", calories: 0,
+    newMetric: { unknown: [0, true] },
+  }]);
+  assert.equal(record.parentId, "7");
+  assert.equal(record.calories, 0);
+  assert.equal(record.distance, null);
+  assert.equal(record.date.toISOString(), day + "T00:00:00.000Z");
+  assert.equal(record.occurredAt.toISOString(), "2024-02-28T16:00:00.000Z");
+  assert.deepEqual(record.data.newMetric, { unknown: [0,true] });
+  assert.deepEqual(normalize("fitness", "", { day }, [{ generic: { calendarDate: "2024-02-26", vo2MaxValue: 48 } }])
+    .map(row => row.sourceKey), ["generic:2024-02-26"]);
+  assert.equal(aggregate(health.totalKilocalories, [0, 100, null]), 100);
+  assert.equal(aggregate(health.restingHeartRate, [0, 60, null]), 30);
+  assert.equal(aggregate(health.minHeartRate, [null, 44, 51]), 44);
+  assert.equal(aggregate(health.maxHeartRate, [null, 44, 51]), 51);
+  assert.equal(aggregate(health.totalSteps, [null]), null);
+});
+test("lossless samples preserve coincident timestamps and nulls; FIT uses official SDK", () => {
+  assert.deepEqual(sampleRows("heart", { heartRateValueDescriptors: [
+    { key: "heartrate", index: 0 }, { key: "timestamp", index: 1 },
+  ], heartRateValues: [[0, 1709164800000], [null, 1709164800000]] }).map(({ ordinal, value }) => [ordinal, value]), [[0,0],[1,null]]);
+  const encoder = new Encoder();
+  const timestamp = new Date("2024-02-29T12:00:00Z");
+  encoder.onMesg(Profile.MesgNum.FILE_ID, { type: "activity", manufacturer: "development", timeCreated: timestamp });
+  encoder.onMesg(Profile.MesgNum.RECORD, { timestamp, heartRate: 123, positionLat: 100, positionLong: 1000 });
+  encoder.onMesg(Profile.MesgNum.LAP, { messageIndex: 0, timestamp, totalTimerTime: 50 });
+  const fit = encoder.close();
+  const [original] = extractFit(zipSync({ "fixture.fit": fit }));
+  assert.deepEqual(original.bytes, fit);
+  assert.equal(decodeFit(fit).recordMesgs[0].heartRate, 123);
+  assert.equal(decodeFit(fit).lapMesgs.length, 1);
+  assert.throws(() => decodeFit(fit.slice(0, -1)));
+});

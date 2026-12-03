@@ -4,7 +4,7 @@
 Read the current scope override in `docs/SCOPE-20261202.md` first, then `docs/BRD.md`, `docs/TECHNICAL-DESIGN.md` second, and inspect `docs/prototype.html` for approved UI. If they conflict, the latest scope override governs product behavior; flag conflicts rather than inventing requirements. Keep the prototype a reference only: never use its browser storage as the production persistence layer.
 
 ## Scope
-One athlete and one coach; Persian RTL, mobile first. Races and countdown, dashboard, authentication, settings and body composition (see docs/BODY-ANALYSIS.md). Garmin integration is a separate future phase; no nutrition, actual activity tracking, billing, public registration or AI features.
+One athlete and one coach; Persian RTL, mobile first. Races and countdown, dashboard, authentication, settings and body composition (see docs/BODY-ANALYSIS.md). Garmin Phase 2 is governed by docs/GARMIN-INTEGRATION.md; the weekly planner and Workout Builder are retired; no nutrition, billing, public registration or AI features.
 
 ## Required invariants
 - Tehran timezone, Saturday–Friday calendar, Persian date display and validated date-only Gregorian storage.
