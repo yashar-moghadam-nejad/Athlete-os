@@ -3,7 +3,7 @@ import { useActionState,useState,type ReactNode } from "react";
 import { saveBody } from "../../app/(workspace)/body/actions";
 import { Submit } from "../../components/mvp-forms";
 import { jalali,parseCalendar } from "../../lib/dates";
-import { allFields,specs,segments,frequencies,refKeys,type Values } from "./fields";
+import { allFields,specs,segments,frequencies,refKeys } from "./fields";
 import type { Entry } from "./analytics";
 
 const errors:Record<string,string>={invalid:"مقادیر واردشده، تاریخ یا محدوده‌های مرجع را بررسی کنید. وزن و مدل دستگاه الزامی هستند.",conflict:"این آنالیز تغییر کرده است؛ صفحه را بازخوانی کنید.",missing:"آنالیز پیدا نشد.",failure:"ثبت انجام نشد. دوباره تلاش کنید."};

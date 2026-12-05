@@ -1,4 +1,4 @@
-import type { Race } from "@prisma/client";
+import type { Prisma, Race } from "@prisma/client";
 import { z } from "zod";
 import { asDate,iso,today } from "../../lib/dates";
 import { type Actor,DomainError,withScope } from "../../lib/domain";
@@ -16,6 +16,14 @@ function input(form:FormData) {
   if(status!=="COMPLETED"&&actual!==null)throw new DomainError("invalid");
   return {name:z.string().trim().min(1).max(150).parse(f("name")),raceType:raceType.parse(f("type")),raceDate:asDate(calendarDate(f("date"),f("calendar"))),location:optionalText(200).parse(f("location")),distanceM:optionalPositive(f("distance"),z.enum(["km","m"]).parse(f("unit"))==="km"?1000:1),distanceNotes:optionalText(300).parse(f("distanceNotes")),targetFinishSeconds:durationSeconds(f("target")),registrationStatus:registration.parse(f("registration")),raceStatus:status,officialUrl:optionalURL.parse(f("url")),notes:optionalText(4000).parse(f("notes")),actualFinishSeconds:actual};
 }
+export function featuredRace(tx: Prisma.TransactionClient, athleteId: string, now: string) {
+  return tx.race.findFirst({
+    where: { athleteId, raceStatus: "PLANNED", raceDate: { gte: asDate(now) } },
+    orderBy: [{ isPrimary: "desc" }, { raceDate: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+    select: { name: true, raceDate: true, isPrimary: true },
+  });
+}
+
 export async function readRaces(actor:Actor) {
   return withScope(actor,(tx,s)=>tx.race.findMany({where:{athleteId:s.athleteId},orderBy:[{raceDate:"asc"},{createdAt:"asc"},{id:"asc"}]}),false,"shareRaces");
 }

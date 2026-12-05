@@ -7,7 +7,7 @@ import type { RangeQuery } from "../../../lib/analytics-range";
 import { SportCards } from "../../../features/workspace/progress";
 import { BodySummary } from "../../../features/workspace/body";
 import { SectionHeading } from "../../../features/workspace/cards";
-import { readBody } from "../../../features/body/service";
+import { readBodyPreview } from "../../../features/body/service";
 import { sharedPage } from "../../../lib/read-shared";
 
 export default async function ProgressPage({ searchParams }: { searchParams: Promise<RangeQuery> }) {
@@ -18,7 +18,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
     if (!access.activities) notFound();
     return <WellnessPage access={access} section="fitness" query={query}/>;
   }
-  const body = access.body ? await sharedPage(readBody) : null;
+  const body = access.body ? await sharedPage(readBodyPreview) : null;
   return <><PageHeading title="پیشرفت" description="عملکرد ورزشی و ترکیب بدن"/>
     <nav className="garmin-tabs v3-chips" aria-label="بخش‌های پیشرفت">
       {access.activities && <Link className="button" href="#sports-progress">عملکرد ورزشی</Link>}
@@ -29,7 +29,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
       <SportCards access={access}/>
     </section>}
     {body && <section><SectionHeading title="آنالیز بدنی" href="/body"/>
-      <BodySummary rows={body.rows.slice(0, 2)}/>
+      <BodySummary rows={body.rows}/>
       {body.canEdit && <ActionLink href="/body?tab=new">ثبت تست</ActionLink>}
     </section>}
   </>;
