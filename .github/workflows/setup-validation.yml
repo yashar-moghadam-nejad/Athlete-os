@@ -36,7 +36,7 @@ jobs:
       - run: npm run check:db
       - run: npm run test:auth-db
       - run: npm run test:garmin
-      - run: node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs
+      - run: node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs
       - name: Build deployment image
         run: docker build -t athlete-os:check .
       - name: Smoke test container
@@ -60,6 +60,7 @@ jobs:
           if ! node tests/auth-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/mvp-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/garmin-http.test.mjs; then docker logs athlete-check; exit 1; fi
+          if ! node tests/viewer-http.test.mjs; then docker logs athlete-check; exit 1; fi
 
       - name: Smoke test enabled in-container Garmin scheduler
         run: |

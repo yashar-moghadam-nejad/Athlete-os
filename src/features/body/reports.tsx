@@ -41,7 +41,7 @@ export function TrendsReport({rows}:{rows:Entry[]}){
     {q?<div className="body-kpi-grid">{qualityCards.map(([label,v,u])=><div className="panel body-kpi" key={label}><p>{label}</p><strong dir="ltr">{unitLabel(v,u)}</strong></div>)}</div>:<p className="feedback warning">برای KPIهای تغییر حداقل دو تست از یک دستگاه لازم است.</p>}
     {latest&&<section className="panel"><h2>عدم تقارن بخشی (اختلاف مطلق چپ و راست)</h2><div className="body-kpi-grid">{(["slm","mbf"] as const).flatMap(t=>(["arm","leg"] as const).map(p=><div className="body-kpi" key={t+p}><p>{t.toUpperCase()} · {p==="arm"?"بازو":"پا"}</p><strong dir="ltr">{unitLabel(asymmetry(latest.values,t,p),"kg")}</strong></div>))}</div></section>}
     {base&&latest&&base.id!==latest.id&&<section className="panel"><h2>مقایسه عددی</h2><ComparisonTable a={base} b={latest}/></section>}
-    <h2 className="body-section-heading">روند شاخص‌ها</h2><div className="body-chart-grid">{kpis.map(([k,l,u])=><TrendChart key={k} rows={ordered} keyName={k} label={l} unit={u}/>)}</div>
-    <h2 className="body-section-heading">روند بخشی</h2><div className="body-chart-grid">{(["slm","mbf"] as const).flatMap(t=>segments.map(([k,l])=><TrendChart key={t+k} rows={ordered} keyName={t+"_"+k} label={l+" "+t.toUpperCase()} unit="kg"/>))}</div>
+    <h2 className="body-section-heading">روند شاخص‌ها</h2><div className="body-chart-grid">{kpis.filter(([key])=>ordered.some(r=>metric(r.values,key)!==null)).map(([k,l,u])=><TrendChart key={k} rows={ordered} keyName={k} label={l} unit={u}/>)}</div>
+    <h2 className="body-section-heading">روند بخشی</h2><div className="body-chart-grid">{(["slm","mbf"] as const).flatMap(t=>segments.filter(([k])=>ordered.some(r=>metric(r.values,t+"_"+k)!==null)).map(([k,l])=><TrendChart key={t+k} rows={ordered} keyName={t+"_"+k} label={l+" "+t.toUpperCase()} unit="kg"/>))}</div>
   </>;
 }

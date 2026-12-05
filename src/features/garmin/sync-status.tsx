@@ -11,5 +11,8 @@ export async function SyncStatus({athleteId}:{athleteId:string}) {
   const waiting=connection?.retryAt && connection.retryAt>new Date();
   const stale=latest && staleAt(latest);
   const label=!connection?"اتصال ثبت نشده":!connection.enabled?"دریافت غیرفعال":waiting?"در انتظار مجوز دریافت مجدد":!connection.validatedAt?"در انتظار اعتبارسنجی":busy?"در حال دریافت داده":jobs.some(j=>j.lastError)?"بخشی از دریافت نیاز به بررسی دارد":stale?"داده‌ها ممکن است قدیمی باشند":latest?"آخرین دریافت موفق":"اتصال معتبر؛ در انتظار داده";
-  return <aside className="notice" aria-label="وضعیت دریافت داده"><div className="toolbar"><span>{label}</span>{latest&&<small>{timeLabel(latest)}</small>}<Link href="/settings#garmin">مدیریت اتصال</Link></div>{pending&&<p className="metric-note">دریافت تاریخچه کامل نشده است؛ روندها و جمع تمرین ممکن است بخشی از سابقه را نشان دهند.</p>}</aside>;
+  return <Link className="v3-sync" aria-label="وضعیت دریافت داده" href="/settings#garmin" prefetch={false}>
+    <span className="v3-sync-dot" data-ready={Boolean(latest && !stale && !busy && !waiting && connection?.enabled && !jobs.some(j=>j.lastError))}/>
+    <span>گارمین · {label}{latest && <small>{timeLabel(latest)}</small>}{pending && <small>تاریخچه در حال تکمیل</small>}</span>
+  </Link>;
 }

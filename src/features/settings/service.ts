@@ -4,6 +4,7 @@ import { assertActor,DomainError,type Actor,withScope } from "../../lib/domain";
 import { uuid } from "../../lib/validation";
 
 export async function updateName(actor:Actor,form:FormData){
+  if(actor.role==="VIEWER") throw new DomainError("denied");
   const displayName=z.string().trim().min(1).max(100).parse(form.get("displayName"));
   const old=z.string().trim().min(1).max(100).parse(form.get("previousName"));
   await db.$transaction(async tx=>{

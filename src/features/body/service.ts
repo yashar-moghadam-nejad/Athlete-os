@@ -40,7 +40,7 @@ function parse(form:FormData){
   return {testDate:asDate(date),testTime:time?time.length===5?time+":00":time:null,device,values};
 }
 export async function readBody(actor:Actor){
-  return withScope(actor,async(tx,s)=>({canEdit:s.actor.role==="ATHLETE",rows:(await tx.bodyAnalysis.findMany({where:{athleteId:s.athleteId},orderBy:[{testDate:"desc"},{testTime:{sort:"desc",nulls:"last"}},{createdAt:"desc"},{id:"desc"}]})).map(serialize)}));
+  return withScope(actor,async(tx,s)=>({canEdit:s.actor.role==="ATHLETE",rows:(await tx.bodyAnalysis.findMany({where:{athleteId:s.athleteId},orderBy:[{testDate:"desc"},{testTime:{sort:"desc",nulls:"last"}},{createdAt:"desc"},{id:"desc"}]})).map(serialize)}),false,"shareBody");
 }
 export async function changeBody(actor:Actor,form:FormData){
   return withScope(actor,async(tx,s)=>{
