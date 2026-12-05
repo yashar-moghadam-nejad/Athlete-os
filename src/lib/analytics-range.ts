@@ -1,18 +1,18 @@
 import { diff, jalali, parseCalendar, plus, today, validISO, weekStart } from "./dates.ts";
 export type RangeQuery = Record<string, string | string[] | undefined>;
-const scalar = (q: RangeQuery, k: string) => typeof q[k] === "string" ? q[k] : undefined;
+export const param = (q: RangeQuery, k: string) => typeof q[k] === "string" ? q[k] : undefined;
 export function monthStart(date: string, offset = 0) {
   const [year, month] = jalali(date).split("-").map(Number);
   const index = year * 12 + month - 1 + offset;
   return parseCalendar(`${Math.floor(index / 12)}-${index % 12 + 1}-1`, "persian")!;
 }
 export function resolveAnalyticsRange(query: RangeQuery, section: string, current = today()) {
-  const raw = scalar(query, "range") ?? (section === "fitness" ? "half" : section === "health" ? "day" : section === "activities" ? "month" : "week");
+  const raw = param(query, "range") ?? (section === "fitness" ? "half" : section === "health" ? "day" : section === "activities" ? "month" : "week");
   const range = ["day", "week", "month", "quarter", "half", "year", "custom"].includes(raw) ? raw : "day";
-  const calendar = scalar(query, "calendar") ?? "gregorian";
-  const input = (key: string) => { const raw = scalar(query, key); return raw ? parseCalendar(raw, calendar) : null; };
+  const calendar = param(query, "calendar") ?? "gregorian";
+  const input = (key: string) => { const raw = param(query, key); return raw ? parseCalendar(raw, calendar) : null; };
   const inputFrom = input("from"), inputTo = input("to");
-  const invalid = ["from", "to"].some(k => scalar(query, k) && !input(k));
+  const invalid = ["from", "to"].some(k => param(query, k) && !input(k));
   const anchor = inputFrom && inputFrom >= "1980-01-01" && inputFrom <= current ? inputFrom : current;
   let from = anchor, end = anchor;
   if (range === "week") { from = weekStart(anchor); end = plus(from, 6); }

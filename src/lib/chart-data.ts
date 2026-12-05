@@ -1,9 +1,9 @@
 export type Sample = {x:number;label:string;y:number|null};
 // Bounded visual sampling only. Preserve extrema and conservatively break paths in buckets containing gaps.
 // Callers must provide an explicit route to the complete, paginated original samples.
-export function visualSamples(points:Sample[],limit=1000):Sample[]{
+export function visualSamples<T extends Pick<Sample, "x" | "y">>(points:T[],limit=1000):T[]{
  if(points.length<=limit)return points;
- const size=Math.ceil(points.length/Math.max(1,Math.floor(limit/6))),out:Sample[]=[];
+ const size=Math.ceil(points.length/Math.max(1,Math.floor(limit/6))),out:T[]=[];
  for(let i=0;i<points.length;i+=size){
   const bucket=points.slice(i,i+size),valid=bucket.filter(p=>p.y!==null),gap=bucket.find(p=>p.y===null);
   if(!valid.length){out.push(bucket[0]);continue;}

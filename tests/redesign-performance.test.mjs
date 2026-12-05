@@ -36,6 +36,7 @@ try{
  const csrf=await page.request.get(origin+'/api/auth/csrf').then(r=>r.json());
  const login = await page.request.post(origin+'/api/auth/callback/credentials',{form:{csrfToken:csrf.csrfToken,email:user.email,password,callbackUrl:origin+'/dashboard'},maxRedirects:0});
  assert.equal(new URL(login.headers().location, origin).pathname, '/dashboard', 'isolated performance account must sign in');
+ const publicRequest=await browser.newContext();
  const routes=['/login','/dashboard','/activities?range=year','/activities/999',
   '/health','/recovery?tab=hrv&range=year','/body','/races','/activities/999?tab=samples'];
  const http=[];
@@ -43,7 +44,7 @@ try{
   const times=[];
   let bytes=0;
   for(let i=0;i<6;i++){
-   const start=performance.now(),response=await page.request.get(origin+path);
+   const start=performance.now(),response=await (path==='/login'?publicRequest.request:page.request).get(origin+path);
    assert.equal(response.status(),200,path);
    bytes=(await response.body()).length;
    if(i>0)times.push(performance.now()-start);
@@ -51,6 +52,7 @@ try{
   http.push({path,medianMs:Math.round(times.sort((a,b)=>a-b)[2]),decodedBytes:bytes});
  }
  console.log('Warm HTTP medians:',JSON.stringify(http));
+ await publicRequest.close();
  const measurements=[];
  for(const path of ['/recovery?tab=hrv&range=year','/activities/999?tab=charts']){
   const start=performance.now();await page.goto(origin+path);await page.locator('.garmin-series').first().waitFor();

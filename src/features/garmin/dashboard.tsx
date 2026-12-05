@@ -1,47 +1,38 @@
 import Link from "next/link";
 import { Icon } from "../../components/icon";
-import { asDate, number, weekStart } from "../../lib/dates";
-import { db } from "../../lib/db";
+import { number } from "../../lib/dates";
 import { SectionHeading } from "../workspace/cards";
 import { ConditionCards } from "../workspace/health";
 import { SportCards } from "../workspace/progress";
 import { ActivityLink } from "./activities";
-import type { analyticsAccess } from "./access";
+import type { AnalyticsAccess } from "./access";
 import { duration, sportName } from "./format";
-import { trainingSummary } from "./training-summary";
+import { readActivityBriefing } from "./activity-read";
 
 export async function GarminDashboard({ access, today }: {
-  access: NonNullable<Awaited<ReturnType<typeof analyticsAccess>>>; today: string;
+  access: AnalyticsAccess; today: string;
 }) {
-  const { athleteId } = access;
-  const [week, latest] = access.activities ? await Promise.all([
-    db.garminRecord.findMany({ where: { athleteId, dataset: "activity", parentId: null,
-      date: { gte: asDate(weekStart(today)), lte: asDate(today) } },
-      select: { parentId: true, duration: true, distance: true, groupKey: true } }),
-    db.garminRecord.findFirst({ where: { athleteId, dataset: "activity", parentId: null },
-      orderBy: [{ occurredAt: { sort: "desc", nulls: "last" } }, { date: { sort: "desc", nulls: "last" } }, { sourceKey: "desc" }] }),
-  ]) : [[], null];
-  const summary = trainingSummary(week);
+  const briefing = access.activities ? await readActivityBriefing(access, today) : null;
   return <>
     {(access.health || access.recovery) && <section><SectionHeading title="سلامت و ریکاوری" href="/health"/>
       <ConditionCards access={access} briefing/>
     </section>}
-    {access.activities && <>
+    {briefing && <>
       <div className="v3-today-columns">
         <section><SectionHeading title="تمرینات این هفته" href={"/activities?range=week"} label="همه تمرینات"/>
           <div className="panel v3-today-total">
-            <strong><bdi>{duration(summary.duration)}</bdi></strong>
-            <p className="muted">{summary.count ? number(summary.count) + " جلسه مستقل ثبت‌شده · گارمین" : "جلسه‌ای در این هفته ثبت نشده است."}</p>
-            {summary.sports.map(s => <div key={s.group} className="v3-sport-row">
+            <strong><bdi>{duration(briefing.summary.duration)}</bdi></strong>
+            <p className="muted">{briefing.summary.count ? number(briefing.summary.count) + " جلسه مستقل ثبت‌شده · گارمین" : "جلسه‌ای در این هفته ثبت نشده است."}</p>
+            {briefing.summary.sports.map(s => <div key={s.group} className="v3-sport-row">
               <Icon name={s.group}/><span className="v3-grow">{sportName(s.group)}</span><bdi>{duration(s.duration)}</bdi>
             </div>)}
           </div>
         </section>
         <section><SectionHeading title="آخرین فعالیت" href="/activities" label="همه فعالیت‌ها"/>
-          {latest ? <ActivityLink row={latest}/> : <Link className="panel v3-link-card" href="/activities">هنوز فعالیتی ثبت نشده است.</Link>}
+          {briefing.latest ? <ActivityLink row={briefing.latest}/> : <Link className="panel v3-link-card" href="/activities">هنوز فعالیتی ثبت نشده است.</Link>}
         </section>
       </div>
-      <section><SectionHeading title="پیشرفت ورزشی" href="/performance"/><SportCards athleteId={athleteId} briefing/></section>
+      <section><SectionHeading title="پیشرفت ورزشی" href="/performance"/><SportCards access={access} briefing/></section>
     </>}
   </>;
 }
