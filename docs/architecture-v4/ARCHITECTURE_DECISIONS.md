@@ -1,3 +1,6 @@
 # Architecture decisions
 
-Evidence pending AR-04. See [checkpoints](CHECKPOINTS.md).
+- [Current architecture](../ARCHITECTURE.md)
+- [ADR 0001 — Authorized read services](../adr/0001-authorized-modular-monolith.md)
+- [ADR 0002 — PostgreSQL and Garmin worker](../adr/0002-postgres-and-garmin-worker.md)
+- [MCP readiness and external contracts](../MCP_READINESS.md)
