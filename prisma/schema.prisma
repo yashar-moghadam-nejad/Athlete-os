@@ -69,6 +69,10 @@ model AthleteProfile {
 }
 
 model CoachAssignment {
+  shareActivities Boolean @default(false) @map("share_activities")
+  shareRecovery Boolean @default(false) @map("share_recovery")
+  shareHealth Boolean @default(false) @map("share_health")
+  sharingVersion Int @default(0) @map("sharing_version")
   id          String   @id @default(uuid()) @db.Uuid
   athleteId   String   @map("athlete_id") @db.Uuid
   coachUserId String   @map("coach_user_id") @db.Uuid

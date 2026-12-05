@@ -19,3 +19,5 @@ export function Button({ className = "", ...props }: ComponentPropsWithoutRef<"b
 export function TextField({ label, id, error, ...props }: ComponentPropsWithoutRef<"input"> & { label: string; id: string; error?: string }) {
   return <div className="field"><label htmlFor={id}>{label}</label><input {...props} id={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : props["aria-describedby"]}/>{error && <p id={`${id}-error`} className="field-error">{error}</p>}</div>;
 }
+
+export function LoadingSkeleton(){return <section role="status" aria-label="در حال بارگیری"><p>در حال بارگیری…</p><div className="loading-grid">{[1,2,3,4].map(n=><div key={n} className="skeleton"/>)}</div></section>;}

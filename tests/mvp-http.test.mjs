@@ -52,7 +52,7 @@ try {
     assert.equal((await request("/training")).status,404);
     assert.equal((await request("/training?week="+now)).status,404);
     const page=await request("/dashboard");assert.equal(page.status,200);
-    const markup=await page.text();assert.ok(!markup.includes('href="/training')&&!markup.includes("تمرینات امروز")&&!markup.includes("هفته جاری"));
+    const markup=await page.text();assert.ok(!markup.includes('href="/training')&&!markup.includes("تمرینات امروز")&&!markup.includes("Workout Builder"));
   }
   const ra=await loadAction(a,races,'name="operation" value="create"'),rc=await loadAction(c,races,'name="operation" value="create"');
   const race={operation:"create",name:"Synthetic race A",type:"RUNNING",date:jalali(next),calendar:"persian",registration:"REGISTERED",status:"PLANNED",unit:"km",distance:"21",target:"02:00:00"};
