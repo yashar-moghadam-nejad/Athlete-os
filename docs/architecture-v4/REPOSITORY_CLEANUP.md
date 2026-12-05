@@ -1,3 +1,37 @@
-# Repository cleanup
+# GitHub and repository cleanup
 
-Evidence pending AR-14. See [checkpoints](CHECKPOINTS.md).
+## Issues
+
+Reviewed all 33 open issues returned by paginated GitHub REST after opening V4. All had zero comments at inspection. The table records the staging evidence and actual dispositions. Each closure has an evidence comment posted before changing issue state.
+
+| Issues | Disposition | Evidence |
+|---|---|---|
+| [#2](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/2), [#3](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/3), [#4](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/4) | Completed and closed | Merged [shell #22](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/22), [DB/auth #23](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/23), [MVP #25](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/25). Current staging passed RTL, migration, auth, role denial and transaction tests. |
+| [#12](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/12), [#20](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/20) | Completed and closed | #25 plus staging calendar/Tehran and Coach revoke, forged grant rejection and regrant assertions. |
+| [#40](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/40), [#41](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/41), [#42](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/42), [#43](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/43), [#44](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/44), [#45](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/45), [#46](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/46), [#47](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/47), [#49](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/49) | Completed and closed | [#51](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/51), [V3 results](../redesign-v3/VALIDATION.md) and rerun against `5b676e5`. |
+| [#5](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/5), [#6](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/6), [#7](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/7), [#8](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/8), [#9](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/9), [#10](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/10), [#16](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/16), [#17](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/17) | Superseded and closed | [Retirement PR #34](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/34), [scope override](../archive/SCOPE-20261202.md), verified legacy training route 404 on staging. |
+| [#18](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/18) | Superseded and closed | #51 and #41 use one featured competition with navigation to the full upcoming list. |
+| [#1](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/1) | Blocked for closure | [#21](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/21) merged. The [staging record](../archive/STAGING-SETUP.md) explicitly requires hosted acceptance. |
+| [#11](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/11), [#13](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/13), [#14](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/14) | Partially verified, left open | #25 and current race service implement CRUD, primary, registration and history. Evidence covers creation by both roles, date inputs, DB concurrency and completion/actual time. Full delete, stale update, clear/change-to-past and status/result-reload acceptance has gaps. |
+| [#15](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/15) | Needs clarification | #25 and #51 support primary/countdown and fallback. Original direct race creation in Today’s empty state differs from the accepted V3 route to Competitions. Preserve the approved UI. |
+| [#19](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/19) | Partially verified, left open | #23/#25 and password rotation, Coach own-profile and revocation tests passed. The original requirement predates Viewer and full settings/reset acceptance on hosted accounts was unavailable. |
+| [#35](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/35) | Partially completed | [#36](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/36), [#37](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/37) and [#38](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/38) merged. Live API terms, access and account-dependent sync acceptance remain open. |
+| [#48](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/48), [#50](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/50) | Partially verified, left open | #51 implemented the PWA and Chromium verified installability/privacy. Physical iOS/Android installation is still unverified, so the PWA issue and parent epic stay open. |
+| [#52](https://github.com/yashar-moghadam-nejad/Athlete-os/issues/52) | In progress | New tracking issue. [PR #53](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/53) awaits owner review and acceptance. |
+
+23 closed (14 completed, 9 superseded). 10 remain open, including #52. No confirmed duplicates. The actionable unresolved work maps to existing issues.
+
+## PRs, branches and metadata
+
+Zero unrelated open pull requests at initialization; V3 already merged. PR #53 is the V4 review vehicle. Git reported these feature heads fully reachable from staging and eligible for deletion after owner verification of release/retention needs:
+
+- `chore/dependency-security-audit`
+- `feature/athlete-os-v3`, `feature/body-analysis`, `feature/cloud-setup`, `feature/garmin-container-scheduler`, `feature/garmin-integration`, `feature/issue-2-ui-shell`, `feature/issue-3-db-auth`, `feature/mvp-completion`
+- `feature/remove-training-title`, `feature/remove-weekly-training`, `feature/setup`, `feature/sport-specific-activity`, `feature/staging-db-operator`, `feature/training-detail-modal`, `feature/ui-ux-redesign-v2`, `feature/workout-builder`
+- `fix/darkube-build-workers`, `fix/dependency-security`, `fix/garmin-historical-sync`
+
+Retain `main` (default), `staging`, V4, and the unmerged approved V3 design branch, which holds immutable reference assets. Unmerged `feature/issue-4-access-control` needs owner review of its unique commits. GitHub’s branch endpoint reported `protected: false`; its rulesets endpoint returned 403 because private-repo rulesets require a different plan. No tags or GitHub releases were found. Existing labels suffice for the audited issue set. Repository description and topics were empty. Updating the description was rejected with HTTP 403 `Resource not accessible by integration`. The owner can set “Private Persian RTL workspace for Garmin activity, health, recovery, body composition and competitions.” No repository metadata or branches were changed by this review.
+
+## Repository files
+
+Removed the unreferenced Garmin navigation module, empty `GarminNav`, unused date label and planner-era week helper exports. Checked static import and reference searches across runtime, tests, scripts, docs and workflow. A TypeScript relative-import graph covering 96 source files found no cycles in the final tree. Cleaned two lint warnings. No dependency changes, schema changes or migration removals. [Archived documents](../archive/README.md) keep historical scope and deployment evidence. The V2/V3 validation directories and approved design references are preserved.
