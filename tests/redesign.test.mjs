@@ -23,3 +23,12 @@ test('Presentation retains zero, missingness and unit-specific pace',()=>{
   assert.equal(duration(null),'—');assert.equal(duration(0),'00:00:00');assert.equal(duration(3661),'01:01:01');
   assert.equal(pace(0),null);assert.equal(pace(null),null);assert.equal(pace(1000/300),'5:00');assert.equal(pace(1,100),'1:40');
 });
+
+import {trainingSummary} from '../src/features/garmin/training-summary.ts';
+test('Training totals exclude children, retain recorded zero, and separate sports',()=>{
+ const row={parentId:null,duration:null,distance:null,groupKey:'running'};
+ assert.equal(trainingSummary([row]).duration,null);
+ assert.equal(trainingSummary([{...row,duration:0}]).duration,0);
+ const result=trainingSummary([{...row,duration:100,distance:1000},{...row,parentId:'parent',duration:80,distance:900},{...row,groupKey:'swimming',duration:50,distance:100}]);
+ assert.equal(result.count,2);assert.equal(result.duration,150);assert.deepEqual(result.sports.map(s=>s.distance),[1000,100]);
+});

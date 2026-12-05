@@ -46,7 +46,7 @@ export function ActivityLink({ row }: { row: GarminRecord }) {
   </Link>;
 }
 
-export async function ActivitiesPage({ athleteId, query }: { athleteId: string; query: Search }) {
+export async function ActivitiesPage({ athleteId, query, allowRaw = true }: { athleteId: string; query: Search; allowRaw?: boolean }) {
   const {from,to} = resolveAnalyticsRange(query,"activities");
   const search = param(query,"q")?.trim().slice(0,100);
   const type = param(query, "type")?.slice(0, 100), group = param(query, "group");
@@ -89,7 +89,7 @@ export async function ActivitiesPage({ athleteId, query }: { athleteId: string; 
   ));
   const options = [...new Set([...catalog.map(row => row.sourceKey), ...foundTypes.flatMap(row => row.typeKey ? [row.typeKey] : [])])].sort();
   return <><PageHeading title="تمام فعالیت‌های ورزشی" description="تاریخچه تمرین و جزئیات هر جلسه"/><GarminNav/>
-    {!connection?.validatedAt && <p className="muted">اتصال گارمین هنوز اعتبارسنجی نشده است.</p>}
+    {allowRaw && !connection?.validatedAt && <p className="muted">اتصال گارمین هنوز اعتبارسنجی نشده است.</p>}
     <DateRangeSelector query={query} section="activities"/>
     <nav className="garmin-tabs" aria-label="فیلتر سریع ورزش">{[["","همه"],["running","دویدن"],["cycling","دوچرخه‌سواری"],["swimming","شنا"],["gym","بدنسازی"]].map(([key,label])=><Link className="button" aria-current={(group??"")===key?"page":undefined} key={key} href={"?"+new URLSearchParams({from,to,range:"custom",group:key})}><Icon name={key}/>{label}</Link>)}</nav>
     <form className="panel garmin-filter"><input type="hidden" name="from" value={from}/><input type="hidden" name="to" value={to}/><input type="hidden" name="range" value="custom"/>
@@ -156,7 +156,7 @@ function LocalTrack({ records }: { records: Value[] }) {
 function SetTable({ values }: { values: Value[] }) {
   if (!values.length) return null;
   const cell = (value: Value, unit: string) => num(value) === null ? "—" : <bdi>{number(num(value)!)} {unit}</bdi>;
-  return <section><h3>ست‌ها به ترتیب ثبت</h3><div className="garmin-table">
+  return <section><h3>ست‌ها به ترتیب ثبت</h3><div className="garmin-table" tabIndex={0} role="region" aria-label="جدول داده‌ها">
     <table><thead><tr><th>ترتیب</th><th>نوع و گروه حرکت <bdi>(Set Type / Exercise Category)</bdi></th>
       <th>تکرار <bdi>(Repetitions)</bdi></th><th>وزنه <bdi>(Weight)</bdi></th><th>مدت اجرای ست یا استراحت <bdi>(Duration)</bdi></th>
     </tr></thead><tbody>{values.map((row, index) => <tr key={index}>
@@ -178,7 +178,7 @@ function FitZoneTable({ data }: { data: Value }) {
     const times = list(at(value, duration)), upper = list(at(value, boundary));
     if (!times.length && !upper.length) return null;
     return <details key={duration}><summary>{title} · زون‌های ثبت‌شده در فایل FIT</summary>
-      <div className="garmin-table"><table><thead><tr><th>شاخص منبع</th><th>زمان حضور <bdi>(Time in Zone / s)</bdi></th>
+      <div className="garmin-table" tabIndex={0} role="region" aria-label="جدول داده‌ها"><table><thead><tr><th>شاخص منبع</th><th>زمان حضور <bdi>(Time in Zone / s)</bdi></th>
         <th>مرز بالای ثبت‌شده <bdi>(Upper Boundary / {unit})</bdi></th></tr></thead>
         <tbody>{Array.from({ length: Math.max(times.length, upper.length) }, (_, index) =>
           <tr key={index}><td>{number(index)}</td>
@@ -256,14 +256,22 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
           <p key={key}><Link href={"/activities/" + key}>بخش <bdi>{key}</bdi></Link></p>)}
       </Panel>}
     </>}
-    {tab === "charts" && (actual.length ? <><LocalTrack records={actual}/><div className="garmin-grid">
-      {Object.entries(fitMetrics).map(([key, metric]) => <Series key={key} metric={metric} points={activitySeries(actual, key)}/>)}
+    {tab === "charts" && (actual.length ? <>{allowRaw&&<LocalTrack records={actual}/>}<div className="garmin-grid">
+      {Object.entries(fitMetrics).map(([key, metric]) => {
+        const speed = key === "speed" || key === "enhancedSpeed", paced = row.groupKey === "running" || row.groupKey === "swimming";
+        const shown: Metric = speed ? [paced?"ریتم":"سرعت",metric[1],"تبدیل سرعت ثبت‌شده بر حسب متر بر ثانیه",paced?row.groupKey==="swimming"?"min/100m":"min/km":"km/h"] : metric;
+        const points=activitySeries(actual,key).map(p=>({...p,y:!speed||p.y===null?p.y:paced?p.y>0?(row.groupKey==="swimming"?100:1000)/p.y/60:null:p.y*3.6}));
+        return <Series key={key} metric={shown} points={points}/>;
+      })}
     </div></> : <p className="panel">نمونه‌های زمانی FIT در دسترس نیستند.</p>)}
     {tab === "laps" && <Panel title="جلسه‌ها، دورها، ست‌ها و رویدادها">
       <SetTable values={list(at(decoded?.data, "setMesgs"))}/>
-      {list(at(detail?.data, "splitSummaries")).length > 0 && <details><summary>خلاصه بخش‌ها</summary>
+      <LapTable values={list(at(decoded?.data,"lapMesgs"))} title="دورهای ثبت‌شده"/>
+      <LapTable values={list(at(decoded?.data,"lengthMesgs"))} title="طول‌های شنا"/>
+      <LapTable values={list(at(decoded?.data,"sessionMesgs"))} title="بخش‌ها و انتقال‌ها"/>
+      {allowRaw && list(at(detail?.data, "splitSummaries")).length > 0 && <details><summary>خلاصه بخش‌ها</summary>
         <RawFields data={at(detail?.data, "splitSummaries")} known={activity}/></details>}
-      {[["sessionMesgs", "جلسه‌ها و انتقال‌ها"], ["lapMesgs", "دورها"], ["setMesgs", "ست‌ها"],
+      {allowRaw && [["sessionMesgs", "جلسه‌ها و انتقال‌ها"], ["lapMesgs", "دورها"], ["setMesgs", "ست‌ها"],
         ["lengthMesgs", "طول‌های شنا"], ["eventMesgs", "رویدادها"]].map(([key, label]) => {
         const values = list(at(decoded?.data, key));
         return values.length ? <details key={key}><summary>{label} · {number(values.length)}</summary>
@@ -313,4 +321,9 @@ function sportSections(group: string | null): [string, (keyof typeof activity)[]
   if(group === "swimming") return [["کارایی و طول‌های شنا",["averageSWOLF","poolLength","numberOfActiveLengths","totalNumberOfStrokes","averageSwimCadence"]],...shared];
   if(group === "gym") return [["ست‌ها و تکرارها",["totalSets","totalReps","calories"]],...shared];
   return shared;
+}
+
+function LapTable({values,title}:{values:Value[];title:string}) {
+  if(!values.length)return null;
+  return <section><h3>{title}</h3><div className="garmin-table" tabIndex={0} role="region" aria-label="جدول داده‌ها"><table><thead><tr><th>ترتیب</th><th>مدت</th><th>مسافت (m)</th><th>ضربان (bpm)</th><th>تعداد حرکت</th><th>نوع ثبت‌شده</th></tr></thead><tbody>{values.map((row,i)=><tr key={i}><td>{number(i+1)}</td><td><bdi>{duration(num(at(row,"totalTimerTime")))}</bdi></td><td>{num(at(row,"totalDistance"))??"—"}</td><td>{num(at(row,"avgHeartRate"))??"—"}</td><td>{num(at(row,"totalStrokes"))??"—"}</td><td>{String(at(row,"swimStroke")??at(row,"sport")??"—")}</td></tr>)}</tbody></table></div></section>;
 }

@@ -15,8 +15,8 @@ export async function updateName(actor:Actor,form:FormData){
 export async function listCoaches(actor:Actor){
   return withScope(actor,async(tx,s)=>{
     const coaches=await tx.user.findMany({where:{role:"COACH"},select:{id:true,displayName:true,email:true,isActive:true},orderBy:{displayName:"asc"}});
-    const active=await tx.coachAssignment.findFirst({where:{athleteId:s.athleteId,revokedAt:null},select:{coachUserId:true}});
-    return {coaches,active:active?.coachUserId??null};
+    const active=await tx.coachAssignment.findFirst({where:{athleteId:s.athleteId,revokedAt:null},select:{id:true,coachUserId:true,shareActivities:true,shareRecovery:true,shareHealth:true,sharingVersion:true}});
+    return {coaches,active:active?.coachUserId??null,sharing:active};
   },true);
 }
 export async function changeCoach(actor:Actor,form:FormData){
@@ -33,5 +33,14 @@ export async function changeCoach(actor:Actor,form:FormData){
     if(active?.coachUserId===id)return;
     if(active)await tx.coachAssignment.update({where:{id:active.id},data:{revokedAt:new Date()}});
     await tx.coachAssignment.create({data:{athleteId:s.athleteId,coachUserId:id}});
+  },true);
+}
+
+export async function changeAnalyticsSharing(actor:Actor,form:FormData) {
+  const assignmentId=uuid.parse(form.get("assignmentId"));
+  const version=z.coerce.number().int().min(0).parse(form.get("version"));
+  return withScope(actor,async(tx,s)=>{
+    const result=await tx.coachAssignment.updateMany({where:{id:assignmentId,athleteId:s.athleteId,revokedAt:null,sharingVersion:version},data:{shareActivities:form.get("activities")==="on",shareRecovery:form.get("recovery")==="on",shareHealth:form.get("health")==="on",sharingVersion:{increment:1}}});
+    if(result.count!==1)throw new DomainError("conflict");
   },true);
 }

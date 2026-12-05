@@ -10,7 +10,7 @@ export function Series({ metric, points, bars = false, overlay }: { metric: Metr
   const [page, setPage] = useState(0);
   const present = [...points, ...(overlay ? [...overlay.weekly,...overlay.lower,...overlay.upper] : [])].filter(p=>p.y!==null && Number.isFinite(p.y));
   if (!present.length || !points.length) return null;
-  const min = Math.min(0,...present.map(p=>p.y!)), max = Math.max(1,...present.map(p=>p.y!))*1.05;
+  const min = present.reduce((n,p)=>Math.min(n,p.y!),0), max = present.reduce((n,p)=>Math.max(n,p.y!),1)*1.05;
   const start = points[0].x, end = points.at(-1)!.x;
   const x = (p:Point) => 64 + 512*(p.x-start)/(end-start||1);
   const y = (v:number) => 190 - 164*(v-min)/(max-min||1);
@@ -42,6 +42,6 @@ export function Series({ metric, points, bars = false, overlay }: { metric: Metr
     <label className="field">بررسی نقطه<input aria-label={"بررسی نقاط " + metric[0]} type="range" min={0} max={points.length-1} value={selected??0} onChange={e=>setSelected(+e.target.value)} dir="ltr"/></label>
     <p role="status" className="metric-note">{point?`${point.label} · ${format(point.y,metric[3])} ${unit}`:"برای مشاهده مقدار، نمودار را لمس کنید یا از کنترل نقطه استفاده کنید."}</p>
     {overlay&&<p className="metric-note">پیوسته: شبانه · خط‌چین: میانگین هفت‌روزه · نوار: محدوده پایه شخصی گارمین</p>}
-    <details><summary>داده‌های اصلی و توضیح شاخص</summary><p className="muted">{metric[2]}</p><div className="garmin-table"><table><thead><tr><th>زمان</th><th>{metric[0]} ({unit})</th>{overlay&&<><th>میانگین هفت‌روزه</th><th>حد پایین</th><th>حد بالا</th></>}</tr></thead><tbody>{points.slice(page*100,(page+1)*100).map((p,i)=><tr key={i}><td>{p.label}</td><td><bdi>{format(p.y,metric[3])}</bdi></td>{overlay&&[overlay.weekly,overlay.lower,overlay.upper].map((s,k)=><td key={k}>{format(s[page*100+i]?.y??null,metric[3])}</td>)}</tr>)}</tbody></table></div><div className="toolbar"><button className="button" disabled={page===0} onClick={()=>setPage(page-1)}>قبلی</button><span>{page+1} / {Math.ceil(points.length/100)}</span><button className="button" disabled={(page+1)*100>=points.length} onClick={()=>setPage(page+1)}>بعدی</button></div></details>
+    <details><summary>داده‌های اصلی و توضیح شاخص</summary><p className="muted">{metric[2]}</p><div className="garmin-table" tabIndex={0} role="region" aria-label="جدول داده‌ها"><table><thead><tr><th>زمان</th><th>{metric[0]} ({unit})</th>{overlay&&<><th>میانگین هفت‌روزه</th><th>حد پایین</th><th>حد بالا</th></>}</tr></thead><tbody>{points.slice(page*100,(page+1)*100).map((p,i)=><tr key={i}><td>{p.label}</td><td><bdi>{format(p.y,metric[3])}</bdi></td>{overlay&&[overlay.weekly,overlay.lower,overlay.upper].map((s,k)=><td key={k}>{format(s[page*100+i]?.y??null,metric[3])}</td>)}</tr>)}</tbody></table></div><div className="toolbar"><button className="button" disabled={page===0} onClick={()=>setPage(page-1)}>قبلی</button><span>{page+1} / {Math.ceil(points.length/100)}</span><button className="button" disabled={(page+1)*100>=points.length} onClick={()=>setPage(page+1)}>بعدی</button></div></details>
   </section>;
 }

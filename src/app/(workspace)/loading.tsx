@@ -1,1 +1,0 @@
-export default function Loading(){return <section role="status" aria-label="در حال بارگیری"><h1>در حال بارگیری…</h1><div className="loading-grid">{[1,2,3,4].map(n=><div key={n} className="skeleton"/>)}</div></section>;}

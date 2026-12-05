@@ -8,12 +8,12 @@ const items = [
   ["dashboard", "داشبورد"], ["activities", "فعالیت‌ها"], ["performance", "عملکرد ورزشی"],
   ["recovery", "ریکاوری"], ["health", "سلامت"], ["body", "آنالیز بدنی"], ["races", "مسابقات"], ["settings", "تنظیمات"],
 ];
-export function AppShell({ children, accountLabel }: { children: ReactNode; accountLabel: string; garmin?: boolean }) {
+export function AppShell({ children, accountLabel, permissions = {} }: { children: ReactNode; accountLabel: string; permissions?: Record<string,boolean> }) {
   const pathname = usePathname();
   const active = pathname.replace("/garmin/fitness", "/performance").replace("/garmin/", "/");
   const [more, setMore] = useState(false);
   const selected = (id: string) => active === "/" + id || active.startsWith("/" + id + "/");
-  const link = ([id, title]: string[]) => <Link key={id} href={"/" + id} className="nav-link" aria-current={selected(id) ? "page" : undefined} onClick={() => setMore(false)}><Icon name={id}/><span>{title}</span></Link>;
+  const link = ([id, title]: string[]) => permissions[id] === false ? <span key={id} className="nav-link" aria-disabled="true" title="ورزشکار هنوز این بخش را به اشتراک نگذاشته است"><Icon name={id}/><span>{title}</span></span> : <Link key={id} href={"/" + id} className="nav-link" aria-current={selected(id) ? "page" : undefined} onClick={() => setMore(false)}><Icon name={id}/><span>{title}</span></Link>;
   return <div className="app-shell">
     <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
     <aside className="sidebar"><Link href="/dashboard" className="brand">ATHLETE<span>OS</span></Link><p className="muted brand-sub">مسیر پیشرفت شما</p>

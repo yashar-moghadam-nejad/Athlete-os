@@ -1,3 +1,5 @@
+import { duration } from "./format";
+import { TrainingOverview } from "./training";
 import { DateRangeSelector } from "../../components/date-range";
 import { resolveAnalyticsRange } from "../../lib/analytics-range";
 import Link from "next/link";
@@ -51,12 +53,12 @@ function Distribution({ title, items, donut = false }: { title: string; items: [
     const start = present.slice(0, index).reduce((n, [, v]) => n + v, 0) / (sum || 1) * 100;
     return { metric, value, start, end: start + value / (sum || 1) * 100, color: colors[index % colors.length] };
   });
-  return <section className="panel"><h3>{title}</h3>
+  return <section className="panel"><h3>{title}</h3>{present.length<items.length&&<p className="metric-note">توزیع فقط از اجزای ثبت‌شده است؛ بعضی اجزا در دسترس نیستند.</p>}
     {sum > 0 && (donut ? <div className="garmin-donut" aria-hidden="true" style={{
       background: "conic-gradient(" + segments.map(s => s.color + " " + s.start + "% " + s.end + "%").join(",") + ")",
     }}/> : <div className="garmin-stack" aria-hidden="true">{segments.map(s =>
       <span key={s.metric[1]} style={{ width: (s.end - s.start) + "%", background: s.color }}/>)}</div>)}
-    <ul className="garmin-legend">{segments.map(s => <li key={s.metric[1]}><span style={{ background: s.color }}/>{s.metric[0]} <bdi>{number(s.value)} {s.metric[3]}</bdi></li>)}</ul>
+    <ul className="garmin-legend">{segments.map(s => <li key={s.metric[1]}><span style={{ background: s.color }}/>{s.metric[0]} <bdi>{s.metric[3] === "s" ? duration(s.value) : number(s.value)} {s.metric[3] === "s" ? "hh:mm:ss" : s.metric[3]}</bdi></li>)}</ul>
   </section>;
 }
 
@@ -75,7 +77,7 @@ async function dataStatus(athleteId: string, datasets: string[]) {
   return (latest ? "آخرین دریافت بخش " + timeLabel(latest) : "هنوز داده‌ای دریافت نشده است.") + stale + errors;
 }
 
-export async function WellnessPage({ athleteId, section, query }: { athleteId: string; section: "health" | "recovery" | "fitness"; query: Search }) {
+export async function WellnessPage({ athleteId, section, query, allowRaw = true }: { athleteId: string; section: "health" | "recovery" | "fitness"; query: Search; allowRaw?: boolean }) {
   const { from, to, range } = resolveRange(query, section);
   const hrvTab = param(query, "tab") === "hrv";
   const primary = section === "recovery" ? hrvTab ? "hrv" : "sleep" : section;
@@ -88,7 +90,7 @@ export async function WellnessPage({ athleteId, section, query }: { athleteId: s
         } }] } : {}) },
       orderBy: [{ date: "asc" }, { occurredAt: "asc" }, { sourceKey: "asc" }],
     }),
-    dataStatus(athleteId, [primary]),
+    allowRaw ? dataStatus(athleteId, [primary]) : Promise.resolve("نمای خواندنی اشتراک‌گذاری‌شده"),
   ]);
   const title = section === "health" ? "سلامت روزانه" : section === "fitness" ? "عملکرد ورزشی" : "خواب و ریکاوری";
   return <><PageHeading title={title} description="روندهای ثبت‌شده و تصویر روشن‌تری از وضعیت بدن"/><GarminNav/>
@@ -101,8 +103,8 @@ export async function WellnessPage({ athleteId, section, query }: { athleteId: s
     {section === "health" && to === today() && <p className="muted">روز جاری هنوز کامل نشده است.</p>}
     {!rows.length && <p className="panel">در بازه انتخاب‌شده داده‌ای ثبت نشده است.</p>}
     {section === "health" && <HealthView rows={rows} from={from} to={to}/>}
-    {section === "recovery" && (hrvTab ? <HrvView rows={rows} from={from} to={to}/> : <SleepView rows={rows} from={from} to={to}/>)}
-    {section === "fitness" && <FitnessView rows={rows}/>}
+    {section === "recovery" && (hrvTab ? <HrvView rows={rows} from={from} to={to}/> : <SleepView rows={rows} from={from} to={to} allowRaw={allowRaw}/>)}
+    {section === "fitness" && <><FitnessView rows={rows}/><TrainingOverview athleteId={athleteId} from={from} to={to}/></>}
   </>;
 }
 
@@ -126,15 +128,15 @@ function HealthView({ rows, from, to }: { rows: GarminRecord[]; from: string; to
     metrics.filter(({ key }) => match.test(key)).map(({ metric, value }) => [metric, value]);
   const stacks = (pattern: RegExp) => metrics.filter(({ key }) => pattern.test(key))
     .map(({ metric, data }) => ({ metric, points: pointsByDay(from, to, data) }));
-  return <><div className="garmin-grid">{metrics.filter(({value, key}) => value !== null && !/StressDuration$|^(activeKilocalories|bmrKilocalories)$/.test(key)).map(({ key, metric, value, coverage }) =>
-    <MetricCard key={key} metric={metric} value={value}
-      note={number(coverage) + " از " + number(diff(to, from) + 1) + " روز · " +
-        (from === to ? "تاریخ منبع" : metric[4] === "sum" ? "جمع روزهای دارای داده" : metric[4] === "min" ? "کمینه روزها" :
-          metric[4] === "max" ? "بیشینه روزها" : "میانگین روزهای دارای داده")}/>)}</div>
-    <div className="garmin-grid">
-      <Distribution title="ترکیب انرژی مصرف‌شده" items={distribution(/^(activeKilocalories|bmrKilocalories)$/)} donut/>
-      <Distribution title="مدت سطوح استرس" items={distribution(/StressDuration$/)}/>
-    </div>
+  const groups: [string,RegExp][] = [["انرژی",/Kilocalories$/],["ضربان قلب",/HeartRate$/],["استرس",/Stress/],["تحرک روزانه",/totalSteps/],["تنفس",/Respiration/]];
+  return <>{groups.map(([title,pattern])=>{
+    const present=metrics.filter(({key,value})=>pattern.test(key)&&value!==null);
+    if(!present.length)return null;
+    return <section key={title}><h2 className="section-header">{title}</h2><div className="garmin-grid">{present.filter(({key})=>!/StressDuration$|^(activeKilocalories|bmrKilocalories)$/.test(key)).map(({key,metric,value,coverage})=><MetricCard key={key} metric={metric} value={value} note={number(coverage)+" از "+number(diff(to,from)+1)+" روز · "+(metric[4]==="sum"?"جمع روزهای موجود":"شاخص روزهای موجود")}/>)}</div>
+      {title==="انرژی"&&<Distribution title="فعالیت و استراحت" items={distribution(/^(activeKilocalories|bmrKilocalories)$/)} donut/>}
+      {title==="استرس"&&<Distribution title="زمان سطوح استرس" items={distribution(/StressDuration$/)}/>}
+    </section>;
+  })}
     {from === to ? <Series metric={["روند ضربان قلب", "Heart Rate Timeline", "تغییرات ضربان قلب در ساعات شبانه‌روز", "bpm"]} points={seriesByDate.get(from) ?? []}/> :
       <><div className="garmin-grid">
         <StackedSeries title="ترکیب روزانه انرژی" series={stacks(/^(activeKilocalories|bmrKilocalories)$/)}/>
@@ -145,7 +147,7 @@ function HealthView({ rows, from, to }: { rows: GarminRecord[]; from: string; to
   </>;
 }
 
-function SleepView({ rows, from, to }: { rows: GarminRecord[]; from: string; to: string }) {
+function SleepView({ rows, from, to, allowRaw }: { rows: GarminRecord[]; from: string; to: string; allowRaw:boolean }) {
   const latest = rows.at(-1);
   const stage = Object.entries(sleep).filter(([key]) => /^(deep|light|rem|awake|unmeasurable)SleepSeconds$/.test(key));
   return <>{latest && <p className="muted">آخرین شب در بازه · {latest.date && <DayLabel value={iso(latest.date)}/>}</p>}
@@ -163,7 +165,7 @@ function SleepView({ rows, from, to }: { rows: GarminRecord[]; from: string; to:
       {Object.entries(sleep).filter(([key]) => /^(sleepTimeSeconds|napTimeSeconds|avgHeartRate|averageRespirationValue)$|^sleepScores/.test(key)).map(([key, metric]) =>
         <Series key={key} metric={metric} points={pointsByDay(from, to, localValues(rows, key))} bars={key.endsWith("Seconds")}/>)}
     </div>}
-    {rows.length > 0 && <details className="panel"><summary>اطلاعات کامل شب‌ها</summary>{rows.map(row =>
+    {allowRaw && rows.length > 0 && <details className="panel"><summary>اطلاعات کامل شب‌ها</summary>{rows.map(row =>
       <details key={row.sourceKey}><summary>{row.date && <DayLabel value={iso(row.date)}/>}</summary>
         <RawFields data={row.data} known={sleep}/>
       </details>)}</details>}

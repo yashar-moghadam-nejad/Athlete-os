@@ -1,3 +1,4 @@
+import { SyncStatus } from "./sync-status";
 import { Panel } from "../../components/ui";
 import { db } from "../../lib/db";
 import { iso, number } from "../../lib/dates";
@@ -37,14 +38,14 @@ export async function GarminSettings({ athleteId, result }: { athleteId: string;
   ]);
   const interval = process.env.GARMIN_SYNC_INTERVAL_MINUTES || "60";
   const configured = process.env.GARMIN_SYNC_CONFIGURED === "true" || Boolean(process.env.GARMIN_PERSONAL_API_KEY);
-  return <Panel title="اتصال Garmin Connect">
+  return <div id="garmin"><Panel title="اتصال Garmin Connect"><SyncStatus athleteId={athleteId}/>
     {result && feedback[result] && <p role="status">{feedback[result]}</p>}
     <p>{!connection ? "اتصال اعتبارسنجی نشده است." : !connection.enabled ? "همگام‌سازی غیرفعال است." :
       connection.validatedAt ? "آخرین اعتبارسنجی موفق " + timeLabel(connection.validatedAt) : "اتصال در انتظار اعتبارسنجی است."}</p>
     {connection?.lastError && <p role="status">{errors[connection.lastError] ?? "اعتبارسنجی نیاز به بررسی دارد."}</p>}
-    <p className="muted">{configured ? "پیکربندی اجرا اعلام شده است." : "پیکربندی سرویس اجرا در این محیط اعلام نشده است."}
+    <details><summary>اطلاعات فنی اتصال</summary><p className="muted">{configured ? "پیکربندی اجرا اعلام شده است." : "پیکربندی سرویس اجرا در این محیط اعلام نشده است."}
       {" · "}فاصله هدف دریافت خودکار <bdi>{interval} min</bdi></p>
-    <p className="muted">مدیر سامانه کلید شخصی گارمین را در تنظیمات محرمانه اجرای زمان‌بندی‌شده ثبت یا تعویض می‌کند.</p>
+    <p className="muted">مدیر سامانه کلید شخصی گارمین را در تنظیمات محرمانه اجرای زمان‌بندی‌شده ثبت یا تعویض می‌کند.</p></details>
     <form className="garmin-tabs" action={syncAction}>
       <button className="button" name="operation" value={connection?.enabled === false ? "enable" : "disable"}>
         {connection?.enabled === false ? "فعال‌کردن دریافت" : "توقف دریافت"}
@@ -53,23 +54,23 @@ export async function GarminSettings({ athleteId, result }: { athleteId: string;
       <button className="button" name="operation" value="retry" disabled={!connection?.enabled}>تلاش مجدد</button>
       <button className="button" name="operation" value="history" disabled={!connection?.enabled}>ادامه دریافت تاریخچه</button>
     </form>
-    {jobs.length > 0 && <details><summary>پوشش و وضعیت مجموعه‌ها</summary>
-      <div className="garmin-table"><table><thead><tr><th>مجموعه</th><th>آخرین دریافت</th><th>پوشش</th><th>وضعیت</th></tr></thead>
+    {jobs.length > 0 && <section><h3>پوشش و وضعیت مجموعه‌ها</h3><p className="metric-note">بازه زیر اولین و آخرین رکورد موجود است، نه تضمین پوشش پیوسته یا درصد تکمیل. نبود داده منبع با خطای دریافت تفاوت دارد.</p>
+      <div className="garmin-table" tabIndex={0} role="region" aria-label="جدول داده‌ها"><table><thead><tr><th>مجموعه</th><th>آخرین دریافت</th><th>بازه رکوردهای موجود</th><th>وضعیت</th></tr></thead>
         <tbody>{jobs.map(job => {
           const period = coverage.find(row => row.dataset === job.dataset);
           return <tr key={job.dataset + job.subject}><th>{labels[job.dataset] ?? job.dataset}{job.subject ? " · تاریخچه" : ""}</th>
             <td>{job.lastSuccess ? timeLabel(job.lastSuccess) : "—"}</td>
             <td>{period?._min.date && period._max.date ? <><DayLabel value={iso(period._min.date)}/> تا <DayLabel value={iso(period._max.date)}/></> : "—"}</td>
             <td>{job.lastError ? errors[job.lastError] ?? "نیاز به بررسی اجرا" :
-              job.leaseUntil && job.leaseUntil > new Date() ? "در حال اجرا" : job.dueAt.getUTCFullYear() === 9999 ? "در انتظار درخواست" : "زمان‌بندی شده"}</td>
+              job.leaseUntil && job.leaseUntil > new Date() ? "در حال اجرا" : job.subject === "history" && !job.cursor && job.lastSuccess ? "دوره پردازش شده؛ وجود داده تضمین نمی‌شود" : job.dueAt.getUTCFullYear() === 9999 ? "در انتظار درخواست" : "زمان‌بندی شده"}</td>
           </tr>;
         })}</tbody></table></div>
-    </details>}
+    </section>}
     {runs.length > 0 && <details><summary>آخرین اجراها</summary>
-      <div className="garmin-table"><table><thead><tr><th>زمان</th><th>مجموعه</th><th>افزوده</th><th>اصلاح شده</th><th>بدون تغییر</th><th>نتیجه</th></tr></thead>
+      <div className="garmin-table" tabIndex={0} role="region" aria-label="جدول داده‌ها"><table><thead><tr><th>زمان</th><th>مجموعه</th><th>افزوده</th><th>اصلاح شده</th><th>بدون تغییر</th><th>نتیجه</th></tr></thead>
         <tbody>{runs.map(run => <tr key={run.id}><td>{timeLabel(run.at)}</td><td>{labels[run.dataset] ?? run.dataset}</td>
           <td>{number(run.inserted)}</td><td>{number(run.updated)}</td><td>{number(run.unchanged)}</td>
           <td>{run.error ? errors[run.error] ?? "نیاز به بررسی اجرا" : "موفق"}</td></tr>)}</tbody></table></div>
     </details>}
-  </Panel>;
+  </Panel></div>;
 }
