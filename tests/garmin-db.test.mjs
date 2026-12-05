@@ -4,8 +4,9 @@ import { randomUUID } from "node:crypto";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { Encoder, Profile } from "@garmin/fitsdk";
 import { zipSync } from "fflate";
+import { canonicalJson, sha, shift } from "../src/features/garmin/adapters.mjs";
 import { GarminError } from "../src/features/garmin/client.mjs";
-import { claim, processJob, reprocessFit } from "../src/features/garmin/worker.mjs";
+import { claim, processJob, reprocessFit, retryParseFailures } from "../src/features/garmin/worker.mjs";
 
 test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry and shared FIT content", async () => {
   assert.equal(new URL(process.env.DATABASE_URL ?? "").pathname, "/athlete_os_test");
@@ -36,7 +37,8 @@ test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry 
     const job = await claim(db, athleteId);
     assert.ok(job.fence > stale.fence);
     const daily = { calendarDate: "2024-02-29", userProfileId: 123, totalKilocalories: 850, totalSteps: 0, future: { anything: true } };
-    assert.deepEqual(await processJob(db, job, get(daily), config), { inserted: 1, updated: 0, unchanged: 0, error: null });
+    assert.deepEqual(await processJob(db, job, get(daily), config),
+      { inserted: 1, updated: 0, unchanged: 0, error: null, status: "succeeded" });
     assert.equal((await processJob(db, stale, get({ ...daily, totalKilocalories: 10 }), config)).error, "lease_lost");
     await db.garminJob.deleteMany({ where: only });
     for (const value of [850, 850, 1620, 2840]) {
@@ -62,6 +64,8 @@ test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry 
     assert.equal(await db.garminSample.count({ where: only }), 2);
     await db.garminJob.deleteMany({ where: only });
     await makeJob("sleep", "history");
+    await db.garminJob.updateMany({ where: { athleteId, dataset: "sleep" },
+      data: { cursor: { day: "2024-02-29", end: "2024-02-29" } } });
     assert.equal((await claimAndRun(get({ unexpected: true }))).error, "invalid_shape");
     assert.equal(await db.garminArchive.count({ where: { athleteId, dataset: "sleep" } }), 1);
     await makeJob("catalog");
@@ -122,6 +126,212 @@ test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry 
     await db.garminConnection.delete({ where: only });
     await db.athleteProfile.delete({ where: { id: athleteId } });
     await db.user.delete({ where: { id: who.id } });
+    await db.$disconnect();
+  }
+});
+
+test("Garmin recovers legacy cursors and isolates individual failed days without losing stored data", async () => {
+  assert.equal(new URL(process.env.DATABASE_URL ?? "").pathname, "/athlete_os_test");
+  const db = new PrismaClient();
+  const profiles = [];
+  const parked = new Date("9999-12-31T00:00:00Z");
+  const config = { today: "2026-03-03", historyStart: "2026-01-01", overlap: 7, interval: 60, profileId: "123" };
+  const makeProfile = async providerId => {
+    const user = await db.user.create({ data: {
+      email: randomUUID() + "@example.invalid", displayName: "Synthetic athlete", role: "ATHLETE",
+      passwordHash: "fixture-no-login", athleteProfile: { create: { garminConnection: { create: { providerId } } } },
+    }, include: { athleteProfile: true } });
+    profiles.push(user);
+    return user.athleteProfile.id;
+  };
+  const json = data => Buffer.from(JSON.stringify(data));
+  const respond = bytes => ({ get: async () => bytes });
+  const stamp = new Date("2025-12-31T12:00:00Z");
+  const originalFit = Buffer.from(randomUUID());
+  const fitHash = sha(originalFit);
+
+  try {
+    const athleteId = await makeProfile("123");
+    const anotherAthlete = await makeProfile("456");
+    const jobFor = (dataset, subject) => ({ athleteId_dataset_subject: { athleteId, dataset, subject } });
+    const readJob = (dataset, subject) => db.garminJob.findUniqueOrThrow({ where: jobFor(dataset, subject) });
+    const fixtures = new Map([
+      ["heart:", ["2026-02-28", json({ calendarDate: "2026-02-28", userProfilePK: 123,
+        heartRateValues: [[1772236800000, 77]], heartRateValueDescriptors: [
+          { key: "timestamp", index: 0 }, { key: "heartrate", index: 1 },
+        ] })]],
+      ["heart:history", ["2026-01-01", json({ calendarDate: "2026-01-01", userProfilePK: 123,
+        heartRateValues: [], heartRateValueDescriptors: [] })]],
+      ["sleep:", ["2026-02-28", json({ id: null, calendarDate: null, sleepTimeSeconds: null,
+        sleepNeed: { fixture: "current" }, nextSleepNeed: { fixture: "next" }, sleepAlignment: { fixture: "aligned" } })]],
+      ["sleep:history", ["2026-01-01", json({ id: null, calendarDate: null, sleepTimeSeconds: null })]],
+      ["hrv:history", ["2026-01-01", Buffer.alloc(0)]],
+    ]);
+    const continueAfterNoData = new Set(["sleep:history", "hrv:history"]);
+    for (const [key, [day, bytes]] of fixtures) {
+      const [dataset, subject] = key.split(":");
+      const end = continueAfterNoData.has(key) ? shift(day, 1) : day;
+      await db.garminJob.create({ data: { athleteId, dataset, subject, cursor: { day, end },
+        dueAt: parked, lastError: "invalid_shape", attempts: 1, fence: 7 } });
+      await db.garminArchive.create({ data: { athleteId, dataset, sourceKey: day, bytes,
+        hash: sha(bytes.length ? canonicalJson(bytes) : bytes), fetchedAt: stamp,
+        payload: bytes.length ? JSON.parse(bytes.toString()) : Prisma.DbNull } });
+    }
+    await db.garminJob.createMany({ data: [
+      { athleteId: anotherAthlete, dataset: "heart", cursor: { day: "2026-01-01", end: "2026-01-01" },
+        dueAt: parked, lastError: "invalid_shape" },
+      { athleteId, dataset: "activity", cursor: { end: "2026-02-28", offset: 99 }, dueAt: parked, lastError: "invalid_shape" },
+      { athleteId, dataset: "fitness", cursor: { day: "2026-01-01", end: "2026-01-01" }, dueAt: parked, lastError: "quota" },
+    ] });
+    const detail = await db.garminRecord.create({ data: {
+      athleteId, dataset: "detail", sourceKey: "70", observedAt: stamp, sourceHash: fitHash, data: { fixture: "activity detail" },
+    } });
+    const oldRecord = await db.garminRecord.create({ data: {
+      athleteId, dataset: "hrv", sourceKey: "2025-12-31", date: stamp, observedAt: stamp, sourceHash: fitHash,
+      data: { hrvSummary: { lastNightAvg: 34 } },
+    } });
+    await db.garminFile.create({ data: { hash: fitHash, bytes: originalFit, length: originalFit.length } });
+    const fitLink = await db.garminFileLink.create({ data: {
+      athleteId, activityId: "70", hash: fitHash, parserVersion: "fixture", status: "decoded",
+    } });
+
+    assert.equal((await retryParseFailures(db, athleteId, { dryRun: true })).length, 5);
+    assert.deepEqual((await readJob("heart", "history")).dueAt, parked);
+    assert.equal((await retryParseFailures(db, athleteId)).length, 5);
+    assert.equal((await retryParseFailures(db, athleteId)).length, 0);
+    assert.deepEqual((await readJob("heart", "history")).cursor, { day: "2026-01-01", end: "2026-01-01" });
+    assert.equal((await readJob("heart", "history")).fence, 8);
+    assert.deepEqual((await readJob("activity", "")).dueAt, parked);
+    assert.deepEqual((await readJob("fitness", "")).dueAt, parked);
+    assert.equal((await retryParseFailures(db, anotherAthlete, { dryRun: true })).length, 1);
+
+    const continued = new Set();
+    for (let i = 0; i < fixtures.size + continueAfterNoData.size; i++) {
+      const job = await claim(db, athleteId);
+      const key = job.dataset + ":" + job.subject;
+      const [day, bytes] = fixtures.get(key);
+      const followUp = job.cursor.day !== day;
+      if (followUp) {
+        assert.ok(continueAfterNoData.has(key));
+        assert.equal(job.cursor.day, shift(day, 1));
+        continued.add(key);
+      }
+      const client = followUp ? { get: async () => { throw new GarminError("missing"); } } : respond(bytes);
+      const result = await processJob(db, job, client, config);
+      assert.equal(result.status, key === "heart:" ? "succeeded" : "no_data");
+      assert.equal(result.error, null);
+    }
+    assert.deepEqual(continued, continueAfterNoData);
+    assert.equal(await db.garminArchive.count({ where: { athleteId } }), 5);
+    const emptyHrv = await db.garminArchive.findFirstOrThrow({ where: { athleteId, dataset: "hrv" } });
+    assert.equal(emptyHrv.bytes.length, 0);
+    assert.equal(emptyHrv.payload, null);
+    const sleepArchive = await db.garminArchive.findFirstOrThrow({ where: { athleteId, dataset: "sleep", sourceKey: "2026-02-28" } });
+    assert.equal(sleepArchive.payload.nextSleepNeed.fixture, "next");
+    assert.deepEqual(Buffer.from(sleepArchive.bytes), fixtures.get("sleep:")[1]);
+    assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "sleep" } }), 0);
+    assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "heart" } }), 1);
+    assert.equal(await db.garminSample.count({ where: { athleteId, dataset: "heart" } }), 1);
+
+    await db.garminJob.update({ where: jobFor("hrv", "history"),
+      data: { cursor: { day: "2026-03-01", end: "2026-03-03" }, dueAt: new Date() } });
+    const broken = Buffer.from('{"fixture":');
+    const badShape = json([{ fixture: "unknown" }]);
+    const reading = day => json({ userProfilePk: 123, hrvSummary: { calendarDate: day, lastNightAvg: 61 } });
+    for (const [day, bytes, code] of [
+      ["2026-03-01", broken, "invalid_json"],
+      ["2026-03-02", badShape, "invalid_shape"],
+      ["2026-03-03", reading("2026-03-03"), null],
+    ]) {
+      const job = await claim(db, athleteId);
+      assert.equal(job.subject, "history");
+      const result = await processJob(db, job, respond(bytes), config, cursor => assert.equal(cursor.day, day));
+      assert.equal(result.error, code);
+      assert.equal(result.status, code ? "deferred" : "succeeded");
+      if (code) {
+        const repair = await readJob("hrv", "repair:" + day);
+        assert.equal(repair.lastError, code);
+        assert.deepEqual(repair.dueAt, parked);
+        assert.equal(repair.cursor.end, day);
+        const archive = await db.garminArchive.findUniqueOrThrow({
+          where: { athleteId_dataset_sourceKey_hash: { athleteId, dataset: "hrv", sourceKey: day, hash: repair.cursor.failedHash } },
+        });
+        assert.deepEqual(Buffer.from(archive.bytes), bytes);
+      }
+    }
+    const completed = await readJob("hrv", "history");
+    assert.equal(completed.lastError, null);
+    assert.deepEqual(completed.dueAt, parked);
+    assert.equal((await retryParseFailures(db, athleteId)).length, 2);
+    for (const [day, bytes, code] of [["2026-03-01", broken, "invalid_json"], ["2026-03-02", reading("2026-03-02"), null]]) {
+      const job = await claim(db, athleteId);
+      assert.equal(job.subject, "repair:" + day);
+      assert.equal((await processJob(db, job, respond(bytes), config)).error, code);
+      assert.deepEqual((await readJob("hrv", job.subject)).dueAt, parked);
+    }
+    assert.deepEqual(await readJob("hrv", "history"), completed);
+    assert.equal((await retryParseFailures(db, athleteId, { dryRun: true })).length, 1);
+    assert.equal(await db.garminArchive.count({ where: { athleteId, dataset: "hrv", sourceKey: "2026-03-01" } }), 1);
+    assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "hrv" } }), 3);
+    for (const stored of [detail, oldRecord]) {
+      const { dataset, sourceKey } = stored;
+      assert.deepEqual(await db.garminRecord.findUnique({
+        where: { athleteId_dataset_sourceKey: { athleteId, dataset, sourceKey } },
+      }), stored);
+    }
+    const storedFit = await db.garminFileLink.findFirstOrThrow({ where: { athleteId, hash: fitHash }, include: { file: true } });
+    assert.equal(storedFit.fetchedAt.toISOString(), fitLink.fetchedAt.toISOString());
+    assert.deepEqual(Buffer.from(storedFit.file.bytes), originalFit);
+  } finally {
+    for (const user of profiles) {
+      await db.garminConnection.delete({ where: { athleteId: user.athleteProfile.id } });
+      await db.athleteProfile.delete({ where: { id: user.athleteProfile.id } });
+      await db.user.delete({ where: { id: user.id } });
+    }
+    await db.garminFile.deleteMany({ where: { hash: fitHash } });
+    await db.$disconnect();
+  }
+});
+
+test("Garmin auth, account and storage errors retain the exact cursor", async () => {
+  assert.equal(new URL(process.env.DATABASE_URL ?? "").pathname, "/athlete_os_test");
+  const db = new PrismaClient();
+  const user = await db.user.create({ data: {
+    email: randomUUID() + "@example.invalid", displayName: "Synthetic athlete", role: "ATHLETE",
+    passwordHash: "fixture-no-login", athleteProfile: { create: { garminConnection: { create: { providerId: "123" } } } },
+  }, include: { athleteProfile: true } });
+  const athleteId = user.athleteProfile.id;
+  const config = { today: "2026-01-02", historyStart: "2026-01-01", overlap: 7, interval: 60, profileId: "123" };
+  const cursor = { day: "2026-01-01", end: "2026-01-02" };
+  try {
+    for (const dataset of ["health", "heart", "sleep"]) {
+      await db.garminJob.create({ data: { athleteId, dataset, subject: "history", cursor, dueAt: new Date(0) } });
+    }
+    const malformedOtherAccount = Buffer.from('{"userProfilePK":456,"calendarDate":false}');
+    const sleeps = Buffer.from('{"id":21,"userProfilePK":123,"calendarDate":"2026-01-01","sleepTimeSeconds":3600}');
+    const failingDb = db.$extends({ query: { garminRecord: {
+      create() { throw new Prisma.PrismaClientKnownRequestError("Synthetic private error", { code: "P1001", clientVersion: "fixture" }); },
+    } } });
+    const cases = [
+      [db, { get: async () => { throw new GarminError("unauthorized"); } }, "unauthorized"],
+      [db, { get: async () => malformedOtherAccount }, "account_mismatch"],
+      [failingDb, { get: async () => sleeps }, "database_failure"],
+    ];
+    for (const [storage, client, code] of cases) {
+      const job = await claim(db, athleteId);
+      const result = await processJob(storage, job, client, config);
+      assert.deepEqual(result, { error: code, status: "failed" });
+      const stored = await db.garminJob.findFirstOrThrow({ where: { athleteId, dataset: job.dataset } });
+      assert.deepEqual(stored.cursor, cursor);
+      assert.equal(stored.lastError, code);
+    }
+    assert.equal(await db.garminJob.count({ where: { athleteId, subject: { startsWith: "repair:" } } }), 0);
+    assert.equal(await db.garminArchive.count({ where: { athleteId, dataset: "heart" } }), 0);
+    assert.equal(await db.garminArchive.count({ where: { athleteId, dataset: "sleep" } }), 1);
+  } finally {
+    await db.garminConnection.delete({ where: { athleteId } });
+    await db.athleteProfile.delete({ where: { id: athleteId } });
+    await db.user.delete({ where: { id: user.id } });
     await db.$disconnect();
   }
 });

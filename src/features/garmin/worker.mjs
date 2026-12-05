@@ -6,11 +6,30 @@ import { asObject, canonicalJson, dailyDatasets, date, decodeFit, decodeJson, ex
 const parserVersion = "Garmin FIT SDK 21.223.0 / 1";
 const parked = new Date("9999-12-31T00:00:00Z");
 const online = subject => subject !== "history";
+const repairPrefix = "repair:";
+const repairJob = job => job.subject.startsWith(repairPrefix);
 const taskKey = ({ athleteId, dataset, subject }) => ({ athleteId, dataset, subject });
 const recordKey = ({ athleteId, dataset, sourceKey }) => ({ athleteId, dataset, sourceKey });
 const hasValue = value => value !== null && value !== undefined;
-const retryable = new Set(["network", "upstream", "quota"]);
+const parseErrors = ["invalid_json", "invalid_shape"];
+const retryable = new Set(["network", "upstream", "quota", "database_failure"]);
 const missingAllowed = new Set([...dailyDatasets, "detail", "fit"]);
+
+export function errorCode(error) {
+  if (error instanceof GarminError) return error.code;
+  if (error instanceof Prisma.PrismaClientKnownRequestError || error instanceof Prisma.PrismaClientUnknownRequestError ||
+      error instanceof Prisma.PrismaClientInitializationError || error instanceof Prisma.PrismaClientValidationError ||
+      error instanceof Prisma.PrismaClientRustPanicError) return "database_failure";
+  return "worker_failure";
+}
+
+function availableJobs(athleteId, now) {
+  return { athleteId, dueAt: { lte: now }, OR: [{ leaseUntil: null }, { leaseUntil: { lte: now } }] };
+}
+
+export function countDueJobs(db, athleteId) {
+  return db.garminJob.count({ where: availableJobs(athleteId, new Date()) });
+}
 
 export async function initializeJobs(db, athleteId, historyStart) {
   const datasets = [...dailyDatasets, "catalog", "activity"];
@@ -33,7 +52,7 @@ export async function claim(db, athleteId) {
       where: { athleteId, leaseUntil: { gt: now } }, distinct: ["dataset"], select: { dataset: true },
     });
     const job = await tx.garminJob.findFirst({
-      where: { athleteId, dataset: { notIn: active.map(item => item.dataset) }, dueAt: { lte: now }, OR: [{ leaseUntil: null }, { leaseUntil: { lte: now } }] },
+      where: { ...availableJobs(athleteId, now), dataset: { notIn: active.map(item => item.dataset) } },
       orderBy: [{ dueAt: "asc" }, { dataset: "asc" }, { subject: "asc" }],
     });
     if (!job) return null;
@@ -74,6 +93,7 @@ function initialCursor(job, config) {
 }
 
 function progress(job, cursor, count, config, hash) {
+  if (repairJob(job)) return { cursor, dueAt: parked };
   const next = new Date(Date.now() + config.interval * 60_000);
   if (job.dataset === "activity" && count > 0) {
     return { cursor: { ...cursor, offset: cursor.offset + count, pageHash: hash }, dueAt: new Date() };
@@ -176,9 +196,12 @@ function archiveKey(job, cursor) {
   return cursor.day ?? job.subject;
 }
 
-export async function processJob(db, job, client, config) {
+export async function processJob(db, job, client, config, onStart = () => {}) {
+  let cursor;
+  let hash;
   try {
-    const cursor = job.cursor && !job.cursor.through ? job.cursor : initialCursor(job, config);
+    cursor = job.cursor && !job.cursor.through ? job.cursor : initialCursor(job, config);
+    onStart(cursor);
     if (!job.cursor || job.cursor.through) {
       // Persist the starting range before I/O so a crash or date rollover retries the same window.
       await fenced(db, job, tx => tx.garminJob.update({ where: { athleteId_dataset_subject: taskKey(job) },
@@ -193,15 +216,19 @@ export async function processJob(db, job, client, config) {
     }
     const binary = job.dataset === "fit";
     let payload;
-    let hash;
+    let invalidJson = false;
     if (bytes) {
       // Parse errors still archive exact response bytes for offline reprocessing.
       let semanticJson;
       if (!binary) {
-        try {
-          payload = decodeJson(bytes);
-          semanticJson = canonicalJson(bytes);
-        } catch { /* recorded as invalid_shape after archival */ }
+        if (job.dataset === "hrv" && bytes.length === 0) {
+          payload = null;
+        } else {
+          try {
+            payload = decodeJson(bytes);
+            semanticJson = canonicalJson(bytes);
+          } catch { invalidJson = true; }
+        }
       }
       hash = sha(semanticJson ?? bytes);
       await fenced(db, job, async (tx, connection) => {
@@ -226,13 +253,13 @@ export async function processJob(db, job, client, config) {
         });
       } catch { fitError = "fit_archive"; }
     } else if (bytes) {
-      if (payload === undefined) throw new GarminError("invalid_shape");
+      if (invalidJson) throw new GarminError("invalid_json");
       records = normalize(job.dataset, job.subject, cursor, payload);
       if (job.dataset === "activity" && records.length && cursor.pageHash === hash) {
         throw new GarminError("pagination_stalled");
       }
     }
-    return fenced(db, job, async tx => {
+    return await fenced(db, job, async tx => {
       const counts = { inserted: 0, updated: 0, unchanged: 0 };
       for (const row of records) {
         counts[await persist(tx, job, row, hash, observedAt)]++;
@@ -251,15 +278,24 @@ export async function processJob(db, job, client, config) {
         attempts: 0, leaseUntil: null, lastError: error,
         ...(error ? {} : { lastSuccess: observedAt }),
       } });
-      return { ...counts, error };
+      if (!error && !repairJob(job) && date(cursor.day)) {
+        await tx.garminJob.updateMany({
+          where: { athleteId: job.athleteId, dataset: job.dataset, subject: repairPrefix + cursor.day,
+            lastError: { not: null } },
+          data: { dueAt: parked, leaseUntil: null, fence: { increment: 1 }, lastError: null, lastSuccess: observedAt },
+        });
+      }
+      return { ...counts, error, status: error ? "failed" : records.length || files.length ? "succeeded" : "no_data" };
     });
   } catch (error) {
-    const code = error instanceof GarminError ? error.code : "storage_or_parser";
-    if (code === "lease_lost") return { error: code };
+    const code = errorCode(error);
+    if (code === "lease_lost") return { error: code, status: "skipped" };
     const attempts = job.attempts + 1;
     const retry = retryable.has(code) && attempts < 5;
     const delay = 15_000 * 2 ** (attempts - 1) + Math.random() * 5_000;
     const dueAt = retry ? new Date(Math.max(Date.now() + delay, +(error.retryAt ?? 0))) : parked;
+    const dailyParseError = hash && dailyDatasets.includes(job.dataset) && date(cursor?.day) && parseErrors.includes(code);
+    const advance = dailyParseError && !repairJob(job);
     try {
       await fenced(db, job, async tx => {
         if (code === "quota") await tx.garminConnection.update({
@@ -267,15 +303,51 @@ export async function processJob(db, job, client, config) {
           data: { retryAt: new Date(Math.max(Date.now() + delay, +(error.retryAt ?? 0))), lastError: code },
         });
         await tx.garminRun.create({ data: { athleteId: job.athleteId, dataset: job.dataset, error: code } });
-        await tx.garminJob.update({ where: { athleteId_dataset_subject: taskKey(job) }, data: {
-          attempts, dueAt, leaseUntil: null, lastError: code,
-        } });
+        if (advance) {
+          // Retain a unique, independently retryable day and advance its parent in the same transaction.
+          const key = { ...taskKey(job), subject: repairPrefix + cursor.day };
+          const failedCursor = { day: cursor.day, end: cursor.day, failedHash: hash };
+          await tx.garminJob.upsert({ where: { athleteId_dataset_subject: key },
+            create: { ...key, cursor: failedCursor, dueAt: parked, lastError: code },
+            update: { cursor: failedCursor, lastError: code },
+          });
+        }
+        await tx.garminJob.update({ where: { athleteId_dataset_subject: taskKey(job) }, data: advance
+          ? { ...progress(job, cursor, 0, config, hash), attempts: 0, leaseUntil: null, lastError: null }
+          : { attempts, dueAt, leaseUntil: null, lastError: code,
+              ...(dailyParseError ? { cursor: { ...cursor, failedHash: hash } } : {}) },
+        });
       });
     } catch (failure) {
-      if (failure.code !== "lease_lost") throw failure;
+      if (failure.code === "lease_lost") return { error: "lease_lost", status: "skipped" };
+      throw failure;
     }
-    return { error: code };
+    return { error: code, status: advance ? "deferred" : "failed" };
   }
+}
+
+export async function retryParseFailures(db, athleteId, { dryRun = false } = {}) {
+  return db.$transaction(async tx => {
+    const [connection] = await tx.$queryRaw`
+      SELECT "enabled" FROM "garmin_connections" WHERE "athleteId" = ${athleteId}::uuid FOR UPDATE
+    `;
+    if (!connection?.enabled) throw new GarminError("connection_disabled");
+    const now = new Date();
+    const jobs = await tx.garminJob.findMany({ where: {
+      athleteId, dataset: { in: dailyDatasets }, dueAt: { gte: parked }, lastError: { in: parseErrors },
+      AND: [
+        { OR: [{ leaseUntil: null }, { leaseUntil: { lte: now } }] },
+        { OR: [{ subject: { in: ["", "history"] } }, { subject: { startsWith: repairPrefix } }] },
+      ],
+    }, orderBy: [{ dataset: "asc" }, { subject: "asc" }] });
+    const affected = jobs.filter(job => date(job.cursor?.day));
+    if (!dryRun && affected.length) {
+      await tx.garminJob.updateMany({ where: { athleteId, OR: affected.map(({ dataset, subject }) => ({ dataset, subject })) },
+        data: { dueAt: now, attempts: 0, fence: { increment: 1 }, leaseUntil: null } });
+    }
+    return affected.map(job => ({ dataset: job.dataset, day: job.cursor.day,
+      kind: repairJob(job) ? "repair" : online(job.subject) ? "incremental" : "history", code: job.lastError }));
+  });
 }
 
 export function configuration(env = process.env) {
@@ -308,11 +380,15 @@ export async function reprocessFit(db, athleteId, activityId) {
 }
 
 export async function validateAccount(client, config) {
+  const parse = bytes => {
+    try { return decodeJson(bytes); }
+    catch { throw new GarminError("invalid_json"); }
+  };
   const activity = await client.get(requestFor("activity", "", { offset: 0, end: shift(config.today, 1) }));
-  let ids = providerIds("activity", decodeJson(activity));
+  let ids = providerIds("activity", parse(activity));
   if (!ids.length) {
     const daily = await client.get(requestFor("health", "", { day: config.today }));
-    ids = providerIds("health", decodeJson(daily));
+    ids = providerIds("health", parse(daily));
   }
   if (ids.length !== 1 || ids[0] !== config.profileId) throw new GarminError("account_mismatch");
 }

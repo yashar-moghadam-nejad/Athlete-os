@@ -95,3 +95,36 @@ test("lossless samples preserve coincident timestamps and nulls; FIT uses offici
   assert.equal(decodeFit(fit).lapMesgs.length, 1);
   assert.throws(() => decodeFit(fit.slice(0, -1)));
 });
+
+test("daily heart rate accepts both Garmin date forms and keeps only actual measurements", () => {
+  const day = "2024-02-29";
+  const empty = { calendarDate: day, userProfilePK: 123, heartRateValues: [], heartRateValueDescriptors: [] };
+  assert.deepEqual(normalize("heart", "history", { day }, empty), []);
+  const [summary] = normalize("heart", "history", { day }, { ...empty, restingHeartRate: 54 });
+  assert.equal(summary.data.restingHeartRate, 54);
+  assert.deepEqual(sampleRows("heart", summary.data), []);
+  for (const calendarDate of [day, { localDate: day }]) {
+    const data = { ...empty, calendarDate, heartRateValues: [[1709164800000, 75], [1709164860000, null], [null, 90]],
+      heartRateValueDescriptors: [{ key: "timestamp", index: 0 }, { key: "heartrate", index: 1 }] };
+    const [record] = normalize("heart", "history", { day }, data);
+    assert.equal(record.sourceKey, day);
+    assert.equal(record.date.toISOString(), day + "T00:00:00.000Z");
+    assert.deepEqual(record.data.calendarDate, calendarDate);
+    assert.deepEqual(sampleRows("heart", record.data).map(sample => sample.value), [75, null]);
+  }
+  assert.throws(() => normalize("heart", "", { day }, { ...empty, calendarDate: "bad" }), { code: "invalid_shape" });
+  assert.throws(() => normalize("heart", "", { day }, { ...empty, heartRateValues: [[1, 2]] }), { code: "invalid_shape" });
+});
+
+test("sleep metadata without a session stays separate from sleep measurements", () => {
+  const day = "2024-02-29";
+  const noSleep = { id: null, calendarDate: null, sleepTimeSeconds: null };
+  const metadata = { sleepNeed: { fixture: "current" }, nextSleepNeed: { fixture: "next" }, sleepAlignment: { fixture: "aligned" } };
+  for (const data of [noSleep, { calendarDate: null, sleepTimeSeconds: null }, { ...noSleep, ...metadata }, metadata]) {
+    assert.deepEqual(normalize("sleep", "history", { day }, data), []);
+  }
+  assert.throws(() => normalize("sleep", "", { day }, { ...noSleep, sleepTimeSeconds: 100 }), { code: "invalid_shape" });
+  const [session] = normalize("sleep", "", { day }, { id: 12, calendarDate: day, sleepTimeSeconds: 0 });
+  assert.equal(session.sourceKey, "12");
+  assert.equal(session.data.sleepTimeSeconds, 0);
+});

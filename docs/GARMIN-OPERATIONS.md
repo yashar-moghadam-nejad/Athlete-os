@@ -24,6 +24,23 @@ Rollback: disable the scheduler and Garmin ingestion. The additive migration can
 
 Activity search uses a fixed local end date while paging ascending, then a recurring full sweep every 30 days. Garmin exposes an offset over a mutable result set. Edits/new arrivals can move records during a pass. Overlap and subsequent reconciliation re-read records, but a single changing snapshot cannot guarantee a complete point-in-time enumeration. No record is removed because it is absent from a search page. Health and activity checkpoints advance after successful writes and survive restart. Incremental passes start before the overlap boundary when needed to catch up after a longer outage. Missing record responses do not erase prior data.
 
+### Recover parked daily jobs on the Germany worker
+
+This fix uses the existing Garmin tables and worker settings. Run these commands in the trusted terminal of the updated worker image after rollout:
+
+```sh
+cd /app/operator
+npm run garmin:sync -- --retry-parse-failures --dry-run
+npm run garmin:sync -- --retry-parse-failures
+npm run garmin:sync
+```
+
+The dry run lists eligible dataset, cursor date, job kind and error code. For the reported incident, look for heart and sleep incremental jobs at **2026-11-28**, and heart, sleep and HRV history jobs at **2026-01-01**, if they are still parked. The apply command requeues those jobs at their saved cursors and also includes any parked single-day parsing repairs. Repeating it on an already queued or recovered job is a no-op. Both commands use the worker's advisory lock. If the lock is held, wait for the active worker to finish and retry. The apply command preserves existing records, original FIT files and raw response archives. The normal worker invocation uses the existing secret settings, validates account ownership and honors any stored rate-limit deadline. The scheduler continues draining the queue after the bounded manual invocation.
+
+A genuine `invalid_json` or `invalid_shape` response is archived before the main daily cursor moves on. The same transaction saves a parked `repair:YYYY-MM-DD` job. Its `cursor.failedHash` identifies the archived revision by athlete, dataset, requested date (`garmin_archives.sourceKey`) and hash. These repairs can be retried with the same operator command or the **Retry** action in Settings. A retry fetches that date again. If it still cannot be parsed, the single-day job parks again. Authentication failures, rate limits and database failures retain the affected cursor.
+
+Worker logs emit JSON events for startup, configuration validation, advisory lock, account validation, each attempted dataset and date or page, and exit. `no_data` is a successful empty observation. `deferred` means the range continued and a dated parsing repair was retained. Check the exit event for record counts, elapsed time, stop reason and due job count. The count is job rows due at exit, so it excludes future retries and does not estimate remaining historical days. A run with failed or deferred jobs exits nonzero. The logs exclude raw responses, measurement values, activity IDs, account IDs, keys and tokens.
+
 ### Disconnect, rotation and retention
 
 - Use the athlete's Settings to stop synchronization. The worker checks the switch before network work and checks the fence before storage. Revoke the key in Garmin Connect web settings and remove it from the worker environment for a provider-side disconnect. Existing history remains athlete-only.

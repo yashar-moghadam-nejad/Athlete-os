@@ -105,6 +105,14 @@ function activity(value, details) {
   });
 }
 
+function heartColumns(data) {
+  const descriptors = Array.isArray(data.heartRateValueDescriptors) ? data.heartRateValueDescriptors : [];
+  const timestamp = descriptors.find(item => asObject(item).key === "timestamp")?.index;
+  const heart = descriptors.find(item => asObject(item).key === "heartrate")?.index;
+  return [timestamp, heart].every(index => Number.isInteger(index) && index >= 0) && timestamp !== heart
+    ? { timestamp, heart } : null;
+}
+
 export function normalize(dataset, subject, cursor, input) {
   const value = asObject(input);
   const day = cursor.day;
@@ -113,16 +121,43 @@ export function normalize(dataset, subject, cursor, input) {
     case "health":
       return [record(value.calendarDate, value.calendarDate, value)];
     case "heart": {
-      const local = asObject(value.calendarDate).localDate;
+      const local = typeof value.calendarDate === "string" ? value.calendarDate : asObject(value.calendarDate).localDate;
+      const { heartRateValues: samples, heartRateValueDescriptors: descriptors } = value;
+      if (!date(local) || (samples != null && !Array.isArray(samples)) ||
+          (descriptors != null && !Array.isArray(descriptors))) throw new GarminError("invalid_shape");
+      const columns = heartColumns(value);
+      if (samples?.some(sample => sample != null && (!columns || !Array.isArray(sample)))) {
+        throw new GarminError("invalid_shape");
+      }
+      const summary = ["restingHeartRate", "maxHeartRate", "minHeartRate", "lastSevenDaysAvgRestingHeartRate"]
+        .some(field => numeric(value[field]) !== null);
+      const measured = columns && samples?.some(sample => sample != null &&
+        instant(sample[columns.timestamp]) && numeric(sample[columns.heart]) !== null);
+      if (!summary && !measured) return [];
       return [record(local, local, value)];
     }
-    case "sleep":
+    case "sleep": {
+      if (value.id == null) {
+        const emptySession = Object.hasOwn(value, "id") || (value.calendarDate === null && value.sleepTimeSeconds === null);
+        const hasMetadata = ["sleepNeed", "nextSleepNeed", "sleepAlignment"]
+          .some(field => value[field] && asObject(value[field]) === value[field]);
+        const hasSession = ["sleepTimeSeconds", "sleepStartTimestampGMT", "sleepEndTimestampGMT",
+          "sleepStartTimestampLocal", "sleepEndTimestampLocal", "deepSleepSeconds", "lightSleepSeconds",
+          "remSleepSeconds", "awakeSleepSeconds"]
+          .some(field => value[field] != null);
+        if ((emptySession || hasMetadata) && !hasSession &&
+            (value.calendarDate == null || date(value.calendarDate))) return [];
+        throw new GarminError("invalid_shape");
+      }
       return [record(id(value.id), value.calendarDate, value, {
         occurredAt: numeric(value.sleepStartTimestampGMT) ? new Date(value.sleepStartTimestampGMT) : null,
       })];
+    }
     case "hrv": {
+      if (input !== value || (value.hrvSummary != null && asObject(value.hrvSummary) !== value.hrvSummary) ||
+          (value.hrvReadings != null && !Array.isArray(value.hrvReadings))) throw new GarminError("invalid_shape");
       const summary = asObject(value.hrvSummary);
-      if (!value.hrvSummary && !value.hrvReadings?.length) return [];
+      if (!Object.keys(summary).length && !value.hrvReadings?.length) return [];
       return [record(summary.calendarDate ?? day, summary.calendarDate ?? day, value)];
     }
     case "fitness": {
@@ -187,11 +222,10 @@ export function sampleRows(dataset, data) {
       return [{ series, ordinal, occurredAt: instant(measuredAt(attributes)), value: numeric(scalar?.(attributes)), attributes }];
     });
   if (dataset === "heart") {
-    const descriptors = Array.isArray(data.heartRateValueDescriptors) ? data.heartRateValueDescriptors : [];
-    const timestamp = descriptors.find(item => asObject(item).key === "timestamp")?.index;
-    const heart = descriptors.find(item => asObject(item).key === "heartrate")?.index;
-    if (!Number.isInteger(timestamp) || !Number.isInteger(heart)) return [];
-    return values("heartRate", data.heartRateValues, sample => sample[timestamp], sample => sample[heart]);
+    const columns = heartColumns(data);
+    if (!columns) return [];
+    return values("heartRate", data.heartRateValues, sample => sample[columns.timestamp], sample => sample[columns.heart])
+      .filter(sample => sample.occurredAt !== null);
   }
   if (dataset === "hrv") return values("hrv", data.hrvReadings, sample => sample.readingTimeGMT, sample => sample.hrvValue);
   if (dataset === "sleep") return values("nap", data.dailyNapDTOS, sample => sample.napStartTimestampGMT, sample => sample.napTimeSec);
