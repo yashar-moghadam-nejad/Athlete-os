@@ -30,6 +30,6 @@ Clean production builds ran sequentially from fresh archives with the same locke
 | Standalone output, rounded | 120 MiB | 120 MiB | 0 MiB at this resolution |
 | Startup to first liveness | 495 ms | 450 ms | −45 ms (−9.1%) |
 | RSS after liveness | 80,496 KiB | 80,996 KiB | +500 KiB (+0.6%) |
-| Docker image footprint | Local disk exhaustion | CI image build and inspection | No comparable local image result |
+| Docker image footprint | Local disk exhaustion | 331,636,876 bytes (CI) | No paired image measurement |
 
-These are single build/start runs; clean build size stayed comparable, and timing alone does not establish a sustained improvement. Docker's local VFS build failed with `ENOSPC` on the 8 GiB overlay. GitHub Actions built the staging image and exercised runtime and operator steps on disposable CI infrastructure. Darkube CPU, memory, image footprint, worker contention and hosted performance remain unverified.
+These are single build/start runs; clean build size stayed comparable, and timing alone does not establish a sustained improvement. Docker's local VFS build failed with `ENOSPC` on the 8 GiB overlay. GitHub Actions built the staging image in 103.387 s and exercised runtime and operator steps on disposable CI infrastructure. [CI measurement](https://github.com/yashar-moghadam-nejad/Athlete-os/actions/runs/47558867598). Darkube CPU, memory, image footprint, worker contention and hosted performance remain unverified.

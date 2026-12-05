@@ -111,7 +111,7 @@ Status: COMPLETED
 - Objective, scope and dependencies: Review Garmin worker, scheduler and image packaging; depends on AR-01.
 - Acceptance criteria: Retain secured non-root runtime and existing worker; exercise retry, restart and operator workflows.
 - Findings, implementation and files: Dockerfile and setup-validation.yml package Viewer provisioner and identity validator. Worker/fencing/retry logic retained.
-- Validation commands and actual results: Worker DB and supervisor tests passed; CI image built and ran both provisioners plus scheduler start/restart/stop. Bound assertion correction verified locally.
+- Validation commands and actual results: Worker DB and supervisor tests passed; CI image and scheduler start/restart/stop passed. Corrected CI verified both provisioners and the empty initial Viewer grant set.
 - Commit, remaining work, blockers and next action: `d78a263`, `fc269aa`; hosted/resource testing under AR-09.1.
 
 
@@ -189,7 +189,7 @@ Status: COMPLETED
 - Acceptance criteria: Push recoverable work and inspect CI; document remaining gates.
 - Findings, implementation and files: PR #53, delivery/performance/traceability reports and final workspace state.
 - Validation commands and actual results: Git diff/check, migration/lockfile comparison, original requirement review, relative links, local check results, GitHub checks.
-- Commit, remaining work, blockers and next action: `docs: record V4 delivery and remaining gates`; owner review of #53 and separate live acceptance.
+- Commit, remaining work, blockers and next action: `docs: record V4 delivery and remaining gates`; corrected CI `fc269aa` passed. Owner review of #53 and separate live acceptance.
 
 ## AR-03.1 — Local Docker measurement
 
