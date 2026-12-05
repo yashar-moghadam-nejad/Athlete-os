@@ -16,7 +16,7 @@ const screens = [
   ["10-settings", "/settings", "تنظیمات"],
 ];
 
-export async function verifyV3Browser({ page, browser, origin, viewer, secret, now, screenshots }) {
+export async function verifyV3Browser({ page, browser, origin, viewer, grantScreenshotAccess, secret, now, screenshots }) {
   const anonymous = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const errors = [];
   if (screenshots) await mkdir(screenshots, { recursive: true });
@@ -107,6 +107,10 @@ export async function verifyV3Browser({ page, browser, origin, viewer, secret, n
       const data = await response.body();
       assert.equal(data.readUInt32BE(16) + "x" + data.readUInt32BE(20), icon.sizes);
     }
+    const cdp = await page.context().newCDPSession(page);
+    const installability = await cdp.send("Page.getInstallabilityErrors");
+    assert.deepEqual(installability.installabilityErrors, []);
+    await cdp.detach();
     const header = (await page.request.get(origin + "/sw.js")).headers();
     assert.match(header["cache-control"], /no-store/);
     await page.waitForFunction(() => window.isSecureContext && Boolean(navigator.serviceWorker.controller));
@@ -155,6 +159,9 @@ export async function verifyV3Browser({ page, browser, origin, viewer, secret, n
     await page.getByRole("button", { name: "ورود به حساب" }).click();
     await page.getByRole("heading", { name: "وضعیت امروز" }).waitFor();
     await page.getByText(/دسترسی فقط خواندنی/).waitFor();
+    assert.doesNotMatch(await page.locator("main").innerText(), /مسابقه آزمایشی|دویدن صبحگاهی/);
+    assert.equal((await page.request.get(origin + "/health/sleep")).status(), 404);
+    await grantScreenshotAccess();
     assert.doesNotMatch(await page.locator("main").innerText(), /ادامه دریافت تاریخچه|مدیریت اتصال/);
     assert.deepEqual(await cachePaths(page), ["/pwa/offline-v1.html"]);
     for (const width of widths) await check(page, width, ["12-viewer", "/dashboard", "وضعیت امروز"]);

@@ -46,6 +46,7 @@ export async function GarminSettings({ athleteId, result }: { athleteId: string;
     <details><summary>اطلاعات فنی اتصال</summary><p className="muted">{configured ? "پیکربندی اجرا اعلام شده است." : "پیکربندی سرویس اجرا در این محیط اعلام نشده است."}
       {" · "}فاصله هدف دریافت خودکار <bdi>{interval} min</bdi></p>
     <p className="muted">مدیر سامانه کلید شخصی گارمین را در تنظیمات محرمانه اجرای زمان‌بندی‌شده ثبت یا تعویض می‌کند.</p></details>
+    <details open={Boolean(result) || undefined}><summary>مدیریت دریافت و پوشش مجموعه‌ها</summary>
     <form className="garmin-tabs" action={syncAction}>
       <button className="button" name="operation" value={connection?.enabled === false ? "enable" : "disable"}>
         {connection?.enabled === false ? "فعال‌کردن دریافت" : "توقف دریافت"}
@@ -72,5 +73,6 @@ export async function GarminSettings({ athleteId, result }: { athleteId: string;
           <td>{number(run.inserted)}</td><td>{number(run.updated)}</td><td>{number(run.unchanged)}</td>
           <td>{run.error ? errors[run.error] ?? "نیاز به بررسی اجرا" : "موفق"}</td></tr>)}</tbody></table></div>
     </details>}
+    </details>
   </Panel></div>;
 }

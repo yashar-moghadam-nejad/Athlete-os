@@ -37,10 +37,11 @@ export function ActivitySummary({ row, data = row.data, compact = false }: { row
     ...(group === "swimming" ? [["SWOLF",num(at(data,"averageSWOLF")),""]] as [string,number|null,string][] : []),
     ["ضربان",num(at(data,"averageHR")),"bpm"],
   ];
+  if (!compact && group !== "gym") [fields[0], fields[1]] = [fields[1], fields[0]];
   const available = fields.filter(([label, value]) => value !== null &&
     (!compact || ["مدت", "مسافت", "ریتم", "سرعت"].includes(label)));
   if (!available.length) return compact ? null : <p className="muted">اندازه‌گیری خلاصه ثبت نشده است.</p>;
-  return <div className={compact ? "activity-metrics compact" : "activity-metrics"}>{available.map(([label,value,unit])=><span key={label}><small>{label}</small><bdi>{typeof value === "number" ? number(value) : value} {unit}</bdi></span>)}</div>;
+  return <div className={compact ? "activity-metrics compact" : "activity-summary-grid"}>{available.map(([label,value,unit])=><span key={label}><small>{label}</small><bdi>{typeof value === "number" ? number(value) : value} {unit}</bdi></span>)}</div>;
 }
 export function ActivityLink({ row, context }: { row: GarminRecord; context?: string }) {
   const group = row.groupKey ?? "other";
@@ -239,6 +240,7 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
   const requestedHash = allowRaw ? param(query, "file") : undefined;
   const file = files.find(item => item.hash === requestedHash) ?? files.find(item => item.status === "decoded") ?? files[0];
   const requestedTab = param(query, "tab") ?? "overview";
+  const group = summary?.groupKey ?? row.groupKey;
   const tab = ["overview", "charts", "laps", "effort", "samples", ...(allowRaw ? ["raw"] : [])].includes(requestedTab)
     ? requestedTab : "overview";
   const decoded = tab !== "overview" && file?.status === "decoded" ? await db.garminRecord.findUnique({
@@ -255,18 +257,22 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
     ["overview", "خلاصه"], ["charts", "نمودارها"], ["laps", "دورها و ست‌ها"],
     ["effort", "شدت تمرین"], ["raw", "اطلاعات کامل"],
   ].filter(([key])=>key!=="raw" || allowRaw);
-  return <><Link className="v3-back" href={backHref} prefetch={false}>بازگشت به تمرینات</Link><PageHeading title={titleOf(row)} description={row.occurredAt ? timeLabel(row.occurredAt) : row.typeKey ?? "Garmin Connect"}/>
-    <p className="muted">{sportName(row.groupKey)}
-      {typeof local === "string" && <> · زمان محلی منبع <bdi>{local}</bdi></>}</p>
+  return <><Link className="v3-back" href={backHref} prefetch={false}>بازگشت به تمرینات</Link><PageHeading title={titleOf(summary ?? row)} description={row.occurredAt ? timeLabel(row.occurredAt) : row.typeKey ?? "Garmin Connect"}/>
+    {tab === "overview" && <ActivitySummary row={summary ?? row} data={metrics}/>}
     <nav className="garmin-tabs" aria-label="جزئیات فعالیت">{sections.map(([key, label]) =>
       <Link key={key} className="button" href={linkQuery({tab:key,...(requestedHash && file ? {file:file.hash} : {})})} prefetch={false}
         aria-current={tab === key ? "page" : undefined}>{label}</Link>)}</nav>
-    {tab === "overview" && <><Panel title="خلاصه جلسه"><ActivitySummary row={summary ?? row} data={metrics}/><p className="metric-note">{detail ? "جزئیات ثبت‌شده در دسترس است" : "خلاصه موجود است؛ جزئیات هنوز دریافت نشده"}</p></Panel>
-      {sportSections(row.groupKey).map(([title,keys])=>{
+    {tab === "overview" && <><Panel title="خلاصه جلسه"><p className="metric-note">
+        {sportName(group)} · {detail ? "جزئیات ثبت‌شده در دسترس است" : "خلاصه موجود است؛ جزئیات هنوز دریافت نشده"}
+        {typeof local === "string" && <> · زمان محلی منبع <bdi>{local}</bdi></>}
+      </p></Panel>
+      {sportSections(group).map(([title,keys])=>{
         const available=keys.filter(key=>metrics[key]!=null);
-        return available.length ? <section key={title}><h2 className="section-header">{title}</h2><div className="garmin-grid">{available.map(key=><MetricCard key={key} metric={activity[key]} value={metrics[key]}/>)}</div></section>:null;
+        return available.length ? <details key={title} className="panel v3-detail-disclosure"><summary>{title}</summary>
+          <div className="garmin-grid">{available.map(key=><MetricCard key={key} metric={activity[key]} value={metrics[key]}/>)}</div>
+        </details>:null;
       })}
-      <details className="panel"><summary>سایر شاخص‌های ثبت‌شده</summary><div className="garmin-grid">{Object.entries(activity).filter(([key])=>metrics[key]!=null && !sportSections(row.groupKey).some(([,keys])=>keys.includes(key as keyof typeof activity))).map(([key,metric])=><MetricCard key={key} metric={metric} value={metrics[key]}/>)}</div></details>
+      <details className="panel v3-detail-disclosure"><summary>سایر شاخص‌های ثبت‌شده</summary><div className="garmin-grid">{Object.entries(activity).filter(([key])=>metrics[key]!=null && !sportSections(group).some(([,keys])=>keys.includes(key as keyof typeof activity))).map(([key,metric])=><MetricCard key={key} metric={metric} value={metrics[key]}/>)}</div></details>
       {(related.length > 0 || childIds.length > 0 || row.parentId) && <Panel title="بخش‌های چندورزشی">
         {row.parentId && <Link href={"/activities/" + row.parentId}>فعالیت اصلی</Link>}
         {related.map(child => <ActivityLink key={child.sourceKey} row={child} context={context}/>)}
@@ -276,9 +282,9 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
     </>}
     {tab === "charts" && (actual.length ? <>{allowRaw&&<LocalTrack records={actual}/>}<div className="garmin-grid">
       {Object.entries(fitMetrics).filter(([key])=>actual.some(sample=>typeof at(sample,key)==="number")).map(([key, metric]) => {
-        const speed = key === "speed" || key === "enhancedSpeed", paced = row.groupKey === "running" || row.groupKey === "swimming";
-        const shown: Metric = speed ? [paced?"ریتم":"سرعت",metric[1],"تبدیل سرعت ثبت‌شده بر حسب متر بر ثانیه",paced?row.groupKey==="swimming"?"min/100m":"min/km":"km/h"] : metric;
-        const points=activitySeries(actual,key).map(p=>({...p,y:!speed||p.y===null?p.y:paced?p.y>0?(row.groupKey==="swimming"?100:1000)/p.y/60:null:p.y*3.6}));
+        const speed = key === "speed" || key === "enhancedSpeed", paced = group === "running" || group === "swimming";
+        const shown: Metric = speed ? [paced?"ریتم":"سرعت",metric[1],"تبدیل سرعت ثبت‌شده بر حسب متر بر ثانیه",paced?group==="swimming"?"min/100m":"min/km":"km/h"] : metric;
+        const points=activitySeries(actual,key).map(p=>({...p,y:!speed||p.y===null?p.y:paced?p.y>0?(group==="swimming"?100:1000)/p.y/60:null:p.y*3.6}));
         return <Series key={key} metric={shown} points={visualSamples(points)} sourceHref={points.length>1000?linkQuery({tab:"samples",metric:key,...(allowRaw && file?{file:file.hash}:{})}):undefined}/>;
       })}
     </div></> : <p className="panel">نمونه‌های زمانی FIT در دسترس نیستند.</p>)}

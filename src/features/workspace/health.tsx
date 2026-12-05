@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { asDate, diff, iso, number, pretty, today } from "../../lib/dates";
 import { db } from "../../lib/db";
 import { duration } from "../garmin/format";
@@ -14,10 +15,22 @@ export const healthMetrics = [
   { id: "movement", title: "تعداد قدم‌ها", dataset: "health", key: "totalSteps", unit: "", icon: "running" },
 ] as const;
 
+const metricTabs = { sleep: "خواب", hrv: "HRV", heart: "ضربان", energy: "انرژی", stress: "استرس", respiration: "تنفس", movement: "تحرک" };
+type ConditionAccess = { athleteId: string; health: boolean; recovery: boolean };
+
+export function HealthTabs({ access, selected, range }: { access: ConditionAccess; selected?: string; range?: string }) {
+  return <nav className="garmin-tabs v3-chips" aria-label="شاخص‌های سلامت و ریکاوری">
+    <Link className="button" href="/health" prefetch={false} aria-current={selected ? undefined : "page"}>خلاصه</Link>
+    {healthMetrics.filter(m => access[metricArea(m.dataset)]).map(m => <Link className="button" key={m.id}
+      href={"/health/" + m.id + (range ? "?" + range : "")} prefetch={false}
+      aria-current={m.id === selected ? "page" : undefined}>{metricTabs[m.id]}</Link>)}
+  </nav>;
+}
+
 export const metricArea = (dataset: string): "health" | "recovery" => dataset === "health" ? "health" : "recovery";
 
 export async function ConditionCards({ access, briefing = false }: {
-  access: { athleteId: string; health: boolean; recovery: boolean }; briefing?: boolean;
+  access: ConditionAccess; briefing?: boolean;
 }) {
   const day = today();
   const metrics = healthMetrics.filter(m => access[metricArea(m.dataset)] &&

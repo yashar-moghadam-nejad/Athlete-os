@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { PageHeading } from "../../../components/ui";
 import { analyticsAccess } from "../../../features/garmin/access";
 import { WellnessPage, type Search } from "../../../features/garmin/wellness";
-import { ConditionCards } from "../../../features/workspace/health";
+import { ConditionCards, HealthTabs } from "../../../features/workspace/health";
 
 export default async function HealthPage({ searchParams }: { searchParams: Promise<Search> }) {
   const access = await analyticsAccess();
@@ -13,6 +13,6 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
     return <WellnessPage athleteId={access.athleteId} section="health" query={query} allowRaw={access.owner}/>;
   }
   return <><PageHeading title="سلامت و ریکاوری" description="آخرین اندازه‌گیری‌های ثبت‌شده"/>
-    <ConditionCards access={access}/>
+    <HealthTabs access={access}/><ConditionCards access={access}/>
   </>;
 }

@@ -21,7 +21,8 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  const origin='http://localhost:3000';
  const csrf=await page.request.get(origin+'/api/auth/csrf').then(r=>r.json());
- await page.request.post(origin+'/api/auth/callback/credentials',{form:{csrfToken:csrf.csrfToken,email:user.email,password,callbackUrl:origin+'/dashboard'},maxRedirects:0});
+ const login = await page.request.post(origin+'/api/auth/callback/credentials',{form:{csrfToken:csrf.csrfToken,email:user.email,password,callbackUrl:origin+'/dashboard'},maxRedirects:0});
+ assert.equal(new URL(login.headers().location, origin).pathname, '/dashboard', 'isolated performance account must sign in');
  const measurements=[];
  for(const path of ['/recovery?tab=hrv&range=year','/activities/999?tab=charts']){
   const start=performance.now();await page.goto(origin+path);await page.locator('.garmin-series').first().waitFor();

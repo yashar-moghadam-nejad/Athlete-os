@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Icon } from "./icon";
 
 const items = [
@@ -16,13 +16,32 @@ export function Brand() {
   return <span className="brand"><span className="brand-mark"><Icon name="brand"/></span>Athlete OS</span>;
 }
 
+function NavigationStatus() {
+  const { pending } = useLinkStatus();
+  return pending ? <span className="v3-route-status" role="status">در حال بارگیری…</span> : null;
+}
+
 export function AppShell({ children, accountLabel }: { children: ReactNode; accountLabel: string }) {
+  useEffect(() => {
+    const hide = (event: PageTransitionEvent) => {
+      if (event.persisted) document.documentElement.classList.add("v3-history-pending");
+    };
+    const revalidate = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", revalidate);
+    return () => {
+      window.removeEventListener("pagehide", hide);
+      window.removeEventListener("pageshow", revalidate);
+    };
+  }, []);
   const pathname = usePathname().replace(/^\/garmin\//, "/");
   const section = pathname.split("/")[1];
   const active = section === "recovery" ? "health" : ["fitness", "body"].includes(section) ? "performance"
     : ["settings", "races", "install"].includes(section) ? "more" : section;
   const links = items.map(([id, title]) => <Link key={id} href={"/" + id} className="nav-link" prefetch={false}
-    aria-current={active === id ? "page" : undefined}><Icon name={id}/><span>{title}</span></Link>);
+    aria-current={active === id ? "page" : undefined}><Icon name={id}/><span>{title}</span><NavigationStatus/></Link>);
 
   return <div className="app-shell">
     <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>

@@ -5,7 +5,7 @@ import { DateRangeSelector } from "../../components/date-range";
 import { resolveAnalyticsRange } from "../../lib/analytics-range";
 import Link from "next/link";
 import type { GarminRecord } from "@prisma/client";
-import { PageHeading } from "../../components/ui";
+import { PageHeading, Panel } from "../../components/ui";
 import { asDate, diff, iso, number, plus, today } from "../../lib/dates";
 import { db } from "../../lib/db";
 import { DayLabel, MetricCard, RawFields, Series, StackedSeries, timeLabel, type Point } from "./display";
@@ -102,12 +102,14 @@ export async function WellnessPage({ athleteId, section, query, allowRaw = true,
       <Link className="button" aria-current={!hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from:anchor, to, tab:"sleep"})}>خواب</Link>
       <Link className="button" aria-current={hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from:anchor, to, tab:"hrv"})}>تغییرپذیری ضربان (HRV)</Link>
     </nav>}
-    <DateRangeSelector query={query} section={section}/>
+    {selected !== "sleep" && <DateRangeSelector query={query} section={section}/>}
     <p className="muted"><DayLabel value={from}/> تا <DayLabel value={to}/> · {status}</p>
     {section === "health" && to === today() && <p className="muted">روز جاری هنوز کامل نشده است.</p>}
     {!rows.length && <p className="panel">در بازه انتخاب‌شده داده‌ای ثبت نشده است.</p>}
     {section === "health" && <HealthView rows={rows} from={from} to={to} selected={selected}/>}
-    {section === "recovery" && (hrvTab ? <HrvView rows={rows} from={from} to={to}/> : <SleepView rows={rows} from={from} to={to} allowRaw={allowRaw}/>)}
+    {section === "recovery" && (hrvTab ? <HrvView rows={rows} from={from} to={to}/> :
+      <SleepView rows={rows} from={from} to={to} allowRaw={allowRaw}
+        rangeControl={selected === "sleep" ? <DateRangeSelector query={query} section={section}/> : undefined}/>)}
     {section === "fitness" && <>{selected !== "load" && <FitnessView rows={rows} selected={selected}/>}
       {(!selected || selected === "load") && <TrainingOverview athleteId={athleteId} from={from} to={to}/>}</>}
   </>;
@@ -162,11 +164,18 @@ function HealthView({ rows, from, to, selected }: { rows: GarminRecord[]; from: 
   </>;
 }
 
-function SleepView({ rows, from, to, allowRaw }: { rows: GarminRecord[]; from: string; to: string; allowRaw:boolean }) {
+function SleepView({ rows, from, to, allowRaw, rangeControl }: {
+  rows: GarminRecord[]; from: string; to: string; allowRaw: boolean; rangeControl?: ReactNode;
+}) {
   const latest = rows.at(-1);
   const stage = Object.entries(sleep).filter(([key]) => /^(deep|light|rem|awake|unmeasurable)SleepSeconds$/.test(key));
-  return <>{latest && <p className="muted">آخرین شب در بازه · {latest.date && <DayLabel value={iso(latest.date)}/>}</p>}
-    <div className="garmin-grid">{Object.entries(sleep).filter(([key]) => at(latest?.data,key) != null && !/^(deep|light|rem|awake|unmeasurable)SleepSeconds$/.test(key)).map(([key, metric]) => {
+  const mainKey = "sleepScores.overall.value";
+  const score = num(at(latest?.data, mainKey)), seconds = num(at(latest?.data, "sleepTimeSeconds"));
+  const showSummary = Boolean(rangeControl);
+  const full = <>{!showSummary && latest && <p className="muted">آخرین شب در بازه · {latest.date && <DayLabel value={iso(latest.date)}/>}</p>}
+    <div className="garmin-grid">{Object.entries(sleep).filter(([key]) => at(latest?.data,key) != null &&
+      !(showSummary && (key === mainKey || key === "sleepTimeSeconds")) &&
+      !/^(deep|light|rem|awake|unmeasurable)SleepSeconds$/.test(key)).map(([key, metric]) => {
       const field = at(latest?.data, key);
       const timestamp = key.endsWith("TimestampGMT") ? absoluteDate(field) : null;
       return <MetricCard key={key} metric={metric} value={timestamp ? timeLabel(timestamp) : field}
@@ -177,13 +186,25 @@ function SleepView({ rows, from, to, allowRaw }: { rows: GarminRecord[]; from: s
     {from !== to && <div className="garmin-grid">
       <StackedSeries title="مدت مراحل خواب در شب‌های دوره" series={stage.map(([key, metric]) =>
         ({ metric, points: pointsByDay(from, to, localValues(rows, key)) }))}/>
-      {Object.entries(sleep).filter(([key]) => /^(sleepTimeSeconds|napTimeSeconds|avgHeartRate|averageRespirationValue)$|^sleepScores/.test(key)).map(([key, metric]) =>
+      {Object.entries(sleep).filter(([key]) => (!showSummary || key !== mainKey) &&
+        /^(sleepTimeSeconds|napTimeSeconds|avgHeartRate|averageRespirationValue)$|^sleepScores/.test(key)).map(([key, metric]) =>
         <Series key={key} metric={metric} points={pointsByDay(from, to, localValues(rows, key))} bars={key.endsWith("Seconds")}/>)}
     </div>}
     {allowRaw && rows.length > 0 && <details className="panel"><summary>اطلاعات کامل شب‌ها</summary>{rows.map(row =>
       <details key={row.sourceKey}><summary>{row.date && <DayLabel value={iso(row.date)}/>}</summary>
         <RawFields data={row.data} known={sleep}/>
       </details>)}</details>}
+  </>;
+  if (!showSummary) return full;
+  const scorePoints = pointsByDay(from, to, localValues(rows, mainKey));
+  return <><Panel title="خواب" className="v3-specialist">
+    <strong className="v3-value"><bdi>{score === null ? "—" : number(score)}</bdi>{score !== null && <small>/100</small>}</strong>
+    <p className="muted">{seconds === null ? "مدت خواب ثبت نشده است" : <>مدت خواب <bdi>{duration(seconds)}</bdi></>}
+      {latest?.date && <> · گارمین · <DayLabel value={iso(latest.date)}/></>}</p>
+    {rangeControl}
+    {scorePoints.some(point => point.y !== null) && <Series metric={sleep[mainKey]} points={scorePoints}/>}
+  </Panel>
+    {rows.length > 0 && <details className="panel v3-detail-disclosure"><summary>مراحل خواب و سایر اندازه‌گیری‌ها</summary>{full}</details>}
   </>;
 }
 

@@ -219,7 +219,8 @@ try {
           username: "viewer-" + randomUUID(), email: uniqueEmail("garmin-viewer"),
           displayName: "Synthetic viewer", passwordHash, role: "VIEWER", mustChangePassword: false,
         } });
-        await db.viewerAssignment.create({ data: { athleteId, viewerUserId: screenshotViewer.id,
+        await db.viewerAssignment.create({ data: { athleteId, viewerUserId: screenshotViewer.id } });
+        const grantScreenshotAccess = () => db.viewerAssignment.update({ where: { viewerUserId: screenshotViewer.id }, data: {
           shareActivities: true, shareHealth: true, shareRecovery: true, shareRaces: true, shareBody: true,
         } });
         const v3Page = await browserTest.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -229,7 +230,7 @@ try {
           maxRedirects: 0,
         });
         assert.equal(v3Login.status(), 302);
-        await verifyV3Browser({ page: v3Page, browser: browserTest, origin, viewer: screenshotViewer, secret, now,
+        await verifyV3Browser({ page: v3Page, browser: browserTest, origin, viewer: screenshotViewer, grantScreenshotAccess, secret, now,
           screenshots: process.env.V3_SCREENSHOTS });
       }
     } finally { await browserTest.close(); }

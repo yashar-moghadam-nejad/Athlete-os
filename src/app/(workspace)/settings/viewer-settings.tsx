@@ -1,4 +1,3 @@
-import { Panel } from "../../../components/ui";
 import { ConfirmForm, Submit } from "../../../components/mvp-forms";
 import { listViewers, viewerGrants } from "../../../features/settings/viewers";
 import type { Actor } from "../../../lib/domain";
@@ -6,7 +5,7 @@ import { viewerAction } from "./actions";
 
 export async function ViewerSettings({ actor }: { actor: Actor }) {
   const viewers = await listViewers(actor);
-  return <Panel title="مدیریت دسترسی مشاهده‌گر">
+  return <details className="panel v3-detail-disclosure"><summary>مدیریت دسترسی مشاهده‌گر</summary>
     <p className="muted">نام کاربری حساب مشاهده‌گر را وارد کنید. پس از افزودن حساب، بخش‌هایی را که می‌خواهید به اشتراک بگذارید انتخاب کنید.</p>
     <form action={viewerAction}>
       <input type="hidden" name="operation" value="assign"/>
@@ -31,5 +30,5 @@ export async function ViewerSettings({ actor }: { actor: Actor }) {
         </form>}
       </section>;
     })}
-  </Panel>;
+  </details>;
 }
