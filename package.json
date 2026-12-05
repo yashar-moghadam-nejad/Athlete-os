@@ -17,7 +17,7 @@
     "db:provision": "node scripts/provision-users.mjs",
     "test:auth-db": "node --test tests/auth-db.test.mjs",
     "garmin:sync": "node scripts/garmin-sync.mjs",
-    "test:garmin": "node --test tests/garmin.test.mjs tests/garmin-db.test.mjs"
+    "test:garmin": "node --test tests/garmin.test.mjs tests/garmin-db.test.mjs tests/garmin-container.test.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
