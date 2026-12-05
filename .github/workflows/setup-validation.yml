@@ -36,7 +36,7 @@ jobs:
       - run: npm run check:db
       - run: npm run test:auth-db
       - run: npm run test:garmin
-      - run: node --test tests/calendar.test.mjs
+      - run: node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs
       - name: Build deployment image
         run: docker build -t athlete-os:check .
       - name: Smoke test container

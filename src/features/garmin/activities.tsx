@@ -1,3 +1,4 @@
+import { visualSamples } from "../../lib/chart-data";
 import { Icon } from "../../components/icon";
 import { DateRangeSelector } from "../../components/date-range";
 import { resolveAnalyticsRange } from "../../lib/analytics-range";
@@ -257,13 +258,20 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
       </Panel>}
     </>}
     {tab === "charts" && (actual.length ? <>{allowRaw&&<LocalTrack records={actual}/>}<div className="garmin-grid">
-      {Object.entries(fitMetrics).map(([key, metric]) => {
+      {Object.entries(fitMetrics).filter(([key])=>actual.some(sample=>typeof at(sample,key)==="number")).map(([key, metric]) => {
         const speed = key === "speed" || key === "enhancedSpeed", paced = row.groupKey === "running" || row.groupKey === "swimming";
         const shown: Metric = speed ? [paced?"ریتم":"سرعت",metric[1],"تبدیل سرعت ثبت‌شده بر حسب متر بر ثانیه",paced?row.groupKey==="swimming"?"min/100m":"min/km":"km/h"] : metric;
         const points=activitySeries(actual,key).map(p=>({...p,y:!speed||p.y===null?p.y:paced?p.y>0?(row.groupKey==="swimming"?100:1000)/p.y/60:null:p.y*3.6}));
-        return <Series key={key} metric={shown} points={points}/>;
+        return <Series key={key} metric={shown} points={visualSamples(points)} sourceHref={points.length>1000?"?"+new URLSearchParams({tab:"samples",metric:key,...(file?{file:file.hash}:{})}):undefined}/>;
       })}
     </div></> : <p className="panel">نمونه‌های زمانی FIT در دسترس نیستند.</p>)}
+    {tab === "samples" && (()=>{
+      const key=param(query,"metric")??"heartRate",definition=Object.hasOwn(fitMetrics,key)?fitMetrics[key as keyof typeof fitMetrics]:null;
+      if(!definition)return <p className="panel">شاخص انتخاب‌شده معتبر نیست.</p>;
+      const points=activitySeries(actual,key),page=Math.max(1,Math.min(natural(param(query,"page")),Math.ceil(points.length/100)||1));
+      const href=(n:number)=>"?"+new URLSearchParams({tab:"samples",metric:key,page:String(n),...(file?{file:file.hash}:{})});
+      return <Panel title={"تمام نمونه‌های اصلی · "+definition[0]}><p className="metric-note">واحد اصلی منبع: {definition[3]} · {number(points.length)} نمونه · بدون نمونه‌برداری نمایشی</p><div className="garmin-table" tabIndex={0} role="region" aria-label="نمونه‌های اصلی"><table><thead><tr><th>زمان</th><th>{definition[0]} ({definition[3]})</th></tr></thead><tbody>{points.slice((page-1)*100,page*100).map((p,i)=><tr key={i}><td>{p.label}</td><td>{p.y===null?"ثبت نشده":number(p.y)}</td></tr>)}</tbody></table></div><nav className="toolbar" aria-label="صفحه‌بندی نمونه‌ها">{page>1&&<Link className="button" href={href(page-1)}>قبلی</Link>}<bdi>{page} / {Math.ceil(points.length/100)||1}</bdi>{page*100<points.length&&<Link className="button" href={href(page+1)}>بعدی</Link>}<Link className="button" href={"?tab=charts"+(file?"&file="+file.hash:"")}>بازگشت به نمودار</Link></nav></Panel>;
+    })()}
     {tab === "laps" && <Panel title="جلسه‌ها، دورها، ست‌ها و رویدادها">
       <SetTable values={list(at(decoded?.data, "setMesgs"))}/>
       <LapTable values={list(at(decoded?.data,"lapMesgs"))} title="دورهای ثبت‌شده"/>

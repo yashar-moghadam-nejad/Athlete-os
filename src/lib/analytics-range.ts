@@ -28,6 +28,6 @@ export function resolveAnalyticsRange(query: RangeQuery, section: string, curren
   const to = end > current ? current : end;
   const length = diff(end, from) + 1;
   const shift = (direction: number) => range === "month" || range === "half" || range === "year"
-    ? monthStart(from, direction * (range === "year" ? 12 : range === "half" ? 6 : 1)) : plus(from, direction * length);
+    ? monthStart(from, direction * (range === "year" ? 12 : range === "half" ? 6 : 1) + (range === "half" ? 5 : 0)) : plus(from, direction * length);
   return { from, to, end, anchor, range, partial: end > current, previous: shift(-1), next: shift(1), error };
 }

@@ -11,27 +11,27 @@ No merges, deployments or live data access. Open final PR only after implementat
 - [x] Record findings in AUDIT.md.
 
 ## Implementation (check only after relevant checks)
-- [ ] Foundation: tokens, bundled font, consistent icons, desktop/mobile navigation, progressive metric disclosure.
-- [ ] Shared Persian date ranges, validation, period navigation and preserved tab state.
-- [ ] Charts: axes, touch/keyboard inspection, baseline bands, accessible original data.
-- [ ] Sport-aware history, filters, details, correct units and multisport totals.
-- [ ] Integrated dashboard and performance summaries/comparisons.
-- [ ] Recovery and health organization, missing/partial data states.
-- [ ] Synchronization settings and compact status without ingestion changes.
-- [ ] Body/competition integration and visual consistency.
-- [ ] Explicit athlete-controlled coach sharing, default denied, protected raw/FIT/settings.
-- [ ] Loading, error and empty states.
+- [x] Foundation: tokens, bundled font, consistent icons, desktop/mobile navigation, progressive metric disclosure.
+- [x] Shared Persian date ranges, validation, period navigation and preserved tab state.
+- [x] Charts: axes, touch/keyboard inspection, baseline bands, accessible original data.
+- [x] Sport-aware history, filters, details, correct units and multisport totals.
+- [x] Integrated dashboard and performance summaries/comparisons.
+- [x] Recovery and health organization, missing/partial data states.
+- [x] Synchronization settings and compact status without ingestion changes.
+- [x] Body/competition integration and visual consistency.
+- [x] Explicit athlete-controlled coach sharing, default denied, protected raw/FIT/settings.
+- [x] Loading, error and empty states.
 
 ## Validation and delivery
-- [ ] Existing and new unit tests.
-- [ ] Isolated PostgreSQL migration and integration tests.
-- [ ] Authentication, sharing, isolation, FIT and revocation tests.
-- [ ] Lint and typecheck.
-- [ ] Production build.
-- [ ] Browser validation at 320, 360, 390, 430, 768, 1024, 1440, 1920 pixels.
-- [ ] Visual inspection, keyboard/accessibility, partial data and error flows.
-- [ ] Final self-audit; fix and retest discovered issues.
-- [ ] Delivery report with acceptance statuses and limitations.
+- [x] Existing and new unit tests.
+- [x] Isolated PostgreSQL migration and integration tests.
+- [x] Authentication, sharing, isolation, FIT and revocation tests.
+- [x] Lint and typecheck.
+- [x] Production build.
+- [x] Browser validation at 320, 360, 390, 430, 768, 1024, 1440, 1920 pixels.
+- [x] Visual inspection, keyboard/accessibility, partial data and error flows.
+- [x] Final self-audit; fix and retest discovered issues.
+- [x] Delivery report with acceptance statuses and limitations.
 - [ ] Final PR against staging (only after all remaining work/tests).
 
 ## Current checkpoint
@@ -48,3 +48,15 @@ Expanded browser fixtures cover all four sports, FIT charts/laps, body history/t
 
 ### Checkpoint 4 — integration ready for visual sign-off
 Latest production build, lint and typecheck pass. 22 unit/database/container tests pass; additional migration-upgrade test passes (existing assignment retains data, all new flags default false). Auth/MVP/body/Garmin/sharing HTTP suites passed on preceding build; final browser sweep is running on the current build. No dependency changes. Remaining: finish browser/a11y sweep and visual review; resolve any findings; final acceptance report and only then PR.
+
+### Checkpoint 5 — responsive/a11y sweep and recovery behavior
+Full Chromium sweep passed on 20 routes at all eight required widths (160 route/viewport checks), including axe WCAG A/AA tags at 390px, bundled font, RTL, no page overflow, modal Escape and HRV chart controls. Desktop/mobile screenshots inspected. Failure-injection browser test verified redacted errors but revealed Retry did not refetch server components; fixed with router.refresh plus boundary reset, new reproducible error HTTP regression added. Desktop dashboard now places training/recent activities alongside each other and uses compact body/competition summaries. Rebuild and targeted/full browser rerun pending for these final corrections.
+
+### Checkpoint 6 — large FIT regression fixed, final retest pending
+20,000-sample FIT benchmark exceeded the 30s browser timeout and slowed the simultaneous sweep. Root cause: passing every sample (including empty series) to client chart components. Added server-side bounded visual sampling, omitted empty FIT series, and a whitelist-scoped paginated original-samples view accessible to authorized readers. Original data/FIT untouched. New sampling regression passes (extrema/gaps retained). Rerun performance alone first, then the responsive suite; do not run the stress fixture concurrently with the sweep. Dependency audit: production zero findings; full tree has one pre-existing low-severity minimatch advisory, no moderate/high/critical findings.
+
+### Checkpoint 7 — final evidence and review preparation
+Large-data test passed after the fix: annual HRV 686ms, 20,000 FIT samples 4675ms, 1,036 plotted markers across charts, original sample pagination verified. Final unit/database/supervisor suite: 25/25 passed, zero skips. Final lint/typecheck/build pass. Full browser/a11y sweep passed after chart changes; the last sweep also passed on the final dashboard query ordering (nulls-last and per-metric limits). Delivery and validation reports are written. Next: collect the sweep, preserve final screenshots, commit correction/evidence, push feature branch and create the final review PR against staging. Do not merge or deploy.
+
+### Checkpoint 8 — implementation and local validation complete
+Final Garmin HTTP/Chromium run passed: all 160 route/viewport checks, tested mobile axe checks, navigation/chart interactions, authorization and revocation. Final synthetic screenshots preserved in `screenshots/`. All implementation, local tests and self-audit are complete; see VALIDATION.md for commands and DELIVERY.md for acceptance details and limits. Next: commit this evidence, push feature branch, open final PR to staging, and record its URL. No merge or deployment.

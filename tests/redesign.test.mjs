@@ -32,3 +32,17 @@ test('Training totals exclude children, retain recorded zero, and separate sport
  const result=trainingSummary([{...row,duration:100,distance:1000},{...row,parentId:'parent',duration:80,distance:900},{...row,groupKey:'swimming',duration:50,distance:100}]);
  assert.equal(result.count,2);assert.equal(result.duration,150);assert.deepEqual(result.sports.map(s=>s.distance),[1000,100]);
 });
+
+test('Six-month previous/next navigation moves exactly six Persian months',()=>{
+ const current=resolveAnalyticsRange({range:'half'},'fitness','2026-12-05');
+ const previous=resolveAnalyticsRange({range:'half',from:current.previous},'fitness','2026-12-05');
+ assert.equal(previous.end,new Date(Date.parse(current.from+'T00:00:00Z')-86400000).toISOString().slice(0,10));
+ assert.equal(resolveAnalyticsRange({range:'half',from:previous.next},'fitness','2026-12-05').from,current.from);
+});
+
+import {visualSamples} from '../src/lib/chart-data.ts';
+test('Visual sampling is bounded, retains extrema and explicit missing paths',()=>{
+ const points=Array.from({length:20000},(_,i)=>({x:i,label:String(i),y:i===900?10000:i===1000?null:i%10}));
+ const result=visualSamples(points);assert.ok(result.length<3000);assert.ok(result.some(p=>p.y===10000));assert.ok(result.some(p=>p.y===null));assert.equal(points.length,20000);
+ assert.equal(visualSamples(points.slice(0,20)).length,20);
+});

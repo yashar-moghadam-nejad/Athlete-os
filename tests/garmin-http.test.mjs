@@ -169,6 +169,7 @@ try {
         maxRedirects: 0,
       });
       assert.equal(login.status(), 302);
+      const accessibilityFailures=[];
       for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
         await page.setViewportSize({ width, height: 800 });
         for (const path of ["/dashboard","/garmin/health?range=week","/garmin/recovery",
@@ -190,10 +191,11 @@ try {
           if(process.env.REDESIGN_AXE && width===390){
             await page.addScriptTag({path:process.env.REDESIGN_AXE});
             const audit=await page.evaluate(async()=>{const result=await axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21aa","wcag22aa"]}});return result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}));});
-            assert.deepEqual(audit,[],path+" accessibility: "+JSON.stringify(audit));
+            if(audit.length)accessibilityFailures.push({path,audit});
           }
         }
       }
+      assert.deepEqual(accessibilityFailures,[],JSON.stringify(accessibilityFailures));
       await page.setViewportSize({width:390,height:844});
       await page.goto(origin+"/dashboard");
       await page.getByRole("button",{name:"بیشتر",exact:true}).click();

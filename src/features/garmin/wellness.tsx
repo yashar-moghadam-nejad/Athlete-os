@@ -78,7 +78,7 @@ async function dataStatus(athleteId: string, datasets: string[]) {
 }
 
 export async function WellnessPage({ athleteId, section, query, allowRaw = true }: { athleteId: string; section: "health" | "recovery" | "fitness"; query: Search; allowRaw?: boolean }) {
-  const { from, to, range } = resolveRange(query, section);
+  const { from, to, range, anchor } = resolveRange(query, section);
   const hrvTab = param(query, "tab") === "hrv";
   const primary = section === "recovery" ? hrvTab ? "hrv" : "sleep" : section;
   const datasets = section === "health" ? ["health", "heart"] : section === "fitness" ? ["fitness", "detail"] : [primary];
@@ -95,8 +95,8 @@ export async function WellnessPage({ athleteId, section, query, allowRaw = true 
   const title = section === "health" ? "سلامت روزانه" : section === "fitness" ? "عملکرد ورزشی" : "خواب و ریکاوری";
   return <><PageHeading title={title} description="روندهای ثبت‌شده و تصویر روشن‌تری از وضعیت بدن"/><GarminNav/>
     {section === "recovery" && <nav className="garmin-tabs" aria-label="خواب و HRV">
-      <Link className="button" aria-current={!hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from, to, tab:"sleep"})}>خواب</Link>
-      <Link className="button" aria-current={hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from, to, tab:"hrv"})}>تغییرپذیری ضربان (HRV)</Link>
+      <Link className="button" aria-current={!hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from:anchor, to, tab:"sleep"})}>خواب</Link>
+      <Link className="button" aria-current={hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from:anchor, to, tab:"hrv"})}>تغییرپذیری ضربان (HRV)</Link>
     </nav>}
     <DateRangeSelector query={query} section={section}/>
     <p className="muted"><DayLabel value={from}/> تا <DayLabel value={to}/> · {status}</p>
@@ -178,7 +178,7 @@ function HrvView({ rows, from, to }: { rows: GarminRecord[]; from: string; to: s
   const value = (row: Value) => at(row, "hrvValue");
   return <>{latest?.date && <p className="muted">آخرین شب در بازه · <DayLabel value={iso(latest.date)}/></p>}
     <div className="garmin-grid">{Object.entries(hrv).filter(([key]) => at(latest?.data,key) != null).map(([key, metric]) => <MetricCard key={key} metric={metric} value={at(latest?.data, key)}/>)}</div>
-    <Series metric={["روند شبانه HRV", "HRV Timeline", "تغییرات HRV در شب منتخب", "ms"]}
+    <Series area metric={["روند شبانه HRV", "HRV Timeline", "تغییرات HRV در شب منتخب", "ms"]}
       points={samplePoints(list(at(latest?.data, "hrvReadings")), timestamp, value)}/>
     {from !== to && <Series metric={hrv["hrvSummary.lastNightAvg"]}
       points={pointsByDay(from, to, localValues(rows, "hrvSummary.lastNightAvg"))}
