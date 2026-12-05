@@ -3,9 +3,10 @@ import { duration } from "./format";
 import { categories, type Metric, type Value } from "./metrics";
 
 export const dateLabel = (date: Date) => pretty(date.toISOString().slice(0, 10));
-export const timeLabel = (date: Date) => new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+const tehranTimestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
   timeZone: "Asia/Tehran", dateStyle: "medium", timeStyle: "short",
-}).format(date);
+});
+export const timeLabel = (date: Date) => tehranTimestamp.format(date);
 
 export function GarminNav() { return null; }
 

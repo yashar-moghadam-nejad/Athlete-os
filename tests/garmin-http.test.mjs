@@ -1,5 +1,7 @@
 import { verifyV3Browser } from "./v3-browser.mjs";
-import {mkdir} from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
@@ -167,53 +169,55 @@ try {
     const { chromium } = await import(process.env.GARMIN_PLAYWRIGHT_MODULE);
     const browserTest = await chromium.launch({ executablePath: process.env.GARMIN_CHROMIUM_PATH, args: ["--no-sandbox"] });
     try {
-      const page = await browserTest.newPage({ viewport: { width: 360, height: 800 }, isMobile: true });
-      const csrf = await page.request.get(origin + "/api/auth/csrf").then(response => response.json());
-      const login = await page.request.post(origin + "/api/auth/callback/credentials", {
-        form: { csrfToken: csrf.csrfToken, email: athlete.email, password: secret, callbackUrl: origin + "/dashboard" },
-        maxRedirects: 0,
-      });
-      assert.equal(login.status(), 302);
-      const accessibilityFailures=[];
-      for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
-        await page.setViewportSize({ width, height: 800 });
-        for (const path of ["/dashboard","/garmin/health?range=week","/garmin/recovery",
-          "/garmin/recovery?tab=hrv","/garmin/fitness","/garmin/activities","/garmin/activities/67?tab=raw","/activities/100","/activities/101","/activities/102","/activities/103","/activities/100?tab=charts","/activities/100?tab=laps","/body","/body?tab=trends","/body?tab=compare","/body?tab=history","/body?tab=new","/races","/settings"]) {
-          await page.goto(origin + path);
-          await page.locator("h1").first().waitFor();
-          const layout = await page.evaluate(() => ({
-            page: document.documentElement.scrollWidth,
-            viewport: document.documentElement.clientWidth,
-            direction: document.documentElement.dir,
-            mobileNavCount: document.querySelectorAll(".mobile-nav .nav-link").length,
-          }));
-          assert.equal(layout.direction, "rtl");
-          assert.ok(layout.page <= layout.viewport + 1, path + " overflow at " + width + " width: " + JSON.stringify(layout));
-          if (width < 760) assert.equal(layout.mobileNavCount, 5);
-          assert.equal(await page.locator("h1").count(),1);
-          assert.ok(await page.evaluate(()=>document.fonts.check("14px Vazirmatn")));
-          if(shotDir && [390,1440].includes(width) && ["/dashboard","/garmin/recovery","/garmin/health?range=week","/activities/100","/body?tab=new"].includes(path)) await page.screenshot({path:shotDir+"/"+width+"-"+path.replace(/[^a-z0-9]/gi,"_")+".png",fullPage:true});
-          if(process.env.REDESIGN_AXE && width===390){
-            await page.addScriptTag({path:process.env.REDESIGN_AXE});
-            const audit=await page.evaluate(async()=>{const result=await axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21aa","wcag22aa"]}});return result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}));});
-            if(audit.length)accessibilityFailures.push({path,audit});
+      if (process.env.V3_BROWSER_ONLY !== "true") {
+        const page = await browserTest.newPage({ viewport: { width: 360, height: 800 }, isMobile: true });
+        const csrf = await page.request.get(origin + "/api/auth/csrf").then(response => response.json());
+        const login = await page.request.post(origin + "/api/auth/callback/credentials", {
+          form: { csrfToken: csrf.csrfToken, email: athlete.email, password: secret, callbackUrl: origin + "/dashboard" },
+          maxRedirects: 0,
+        });
+        assert.equal(login.status(), 302);
+        const accessibilityFailures=[];
+        for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
+          await page.setViewportSize({ width, height: 800 });
+          for (const path of ["/dashboard","/garmin/health?range=week","/garmin/recovery",
+            "/garmin/recovery?tab=hrv","/garmin/fitness","/garmin/activities","/garmin/activities/67?tab=raw","/activities/100","/activities/101","/activities/102","/activities/103","/activities/100?tab=charts","/activities/100?tab=laps","/body","/body?tab=trends","/body?tab=compare","/body?tab=history","/body?tab=new","/races","/settings"]) {
+            await page.goto(origin + path);
+            await page.locator("h1").first().waitFor();
+            const layout = await page.evaluate(() => ({
+              page: document.documentElement.scrollWidth,
+              viewport: document.documentElement.clientWidth,
+              direction: document.documentElement.dir,
+              mobileNavCount: document.querySelectorAll(".mobile-nav .nav-link").length,
+            }));
+            assert.equal(layout.direction, "rtl");
+            assert.ok(layout.page <= layout.viewport + 1, path + " overflow at " + width + " width: " + JSON.stringify(layout));
+            if (width < 760) assert.equal(layout.mobileNavCount, 5);
+            assert.equal(await page.locator("h1").count(),1);
+            assert.ok(await page.evaluate(()=>document.fonts.check("14px Vazirmatn")));
+            if(shotDir && [390,1440].includes(width) && ["/dashboard","/garmin/recovery","/garmin/health?range=week","/activities/100","/body?tab=new"].includes(path)) await page.screenshot({path:shotDir+"/"+width+"-"+path.replace(/[^a-z0-9]/gi,"_")+".png",fullPage:true});
+            if(process.env.REDESIGN_AXE && width===390){
+              await page.addScriptTag({path:process.env.REDESIGN_AXE});
+              const audit=await page.evaluate(async()=>{const result=await axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21aa","wcag22aa"]}});return result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}));});
+              if(audit.length)accessibilityFailures.push({path,audit});
+            }
           }
         }
+        assert.deepEqual(accessibilityFailures,[],JSON.stringify(accessibilityFailures));
+        await page.setViewportSize({width:390,height:844});
+        await page.goto(origin+"/dashboard");
+        await page.getByRole("link",{name:"بیشتر",exact:true}).click();
+        await page.getByRole("heading",{name:"بیشتر",exact:true}).waitFor();
+        await page.getByRole("link",{name:/مسابقات/}).click();
+        await page.getByRole("heading",{name:"مسابقات",exact:true}).waitFor();
+        await page.goto(origin+"/recovery?range=month&from="+now);
+        const beforeUrl=new URL(page.url());
+        await page.getByRole("link",{name:"تغییرپذیری ضربان (HRV)"}).click();
+        assert.equal(new URL(page.url()).searchParams.get("range"),beforeUrl.searchParams.get("range"));
+        await page.getByLabel("بررسی نقاط HRV شب گذشته").fill("2");
+        assert.ok(await page.getByRole("status").first().textContent());
+        console.log("Chromium RTL/layout passed at 320, 360, 390, 430, 768, 1024, 1440, 1920; navigation and chart interactions passed.");
       }
-      assert.deepEqual(accessibilityFailures,[],JSON.stringify(accessibilityFailures));
-      await page.setViewportSize({width:390,height:844});
-      await page.goto(origin+"/dashboard");
-      await page.getByRole("link",{name:"بیشتر",exact:true}).click();
-      await page.getByRole("heading",{name:"بیشتر",exact:true}).waitFor();
-      await page.getByRole("link",{name:/مسابقات/}).click();
-      await page.getByRole("heading",{name:"مسابقات",exact:true}).waitFor();
-      await page.goto(origin+"/recovery?range=month&from="+now);
-      const beforeUrl=new URL(page.url());
-      await page.getByRole("link",{name:"تغییرپذیری ضربان (HRV)"}).click();
-      assert.equal(new URL(page.url()).searchParams.get("range"),beforeUrl.searchParams.get("range"));
-      await page.getByLabel("بررسی نقاط HRV شب گذشته").fill("2");
-      assert.ok(await page.getByRole("status").first().textContent());
-      console.log("Chromium RTL/layout passed at 320, 360, 390, 430, 768, 1024, 1440, 1920; navigation and chart interactions passed.");
       if (process.env.V3_BROWSER_CHECKS === "true") {
         screenshotViewer = await db.user.create({ data: {
           username: "viewer-" + randomUUID(), email: uniqueEmail("garmin-viewer"),
@@ -223,15 +227,25 @@ try {
         const grantScreenshotAccess = () => db.viewerAssignment.update({ where: { viewerUserId: screenshotViewer.id }, data: {
           shareActivities: true, shareHealth: true, shareRecovery: true, shareRaces: true, shareBody: true,
         } });
-        const v3Page = await browserTest.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-        const v3Csrf = await v3Page.request.get(origin + "/api/auth/csrf").then(response => response.json());
-        const v3Login = await v3Page.request.post(origin + "/api/auth/callback/credentials", {
-          form: { csrfToken: v3Csrf.csrfToken, identifier: athlete.username, password: secret, callbackUrl: origin + "/dashboard" },
-          maxRedirects: 0,
+        const profileDir = await mkdtemp(join(tmpdir(), "athlete-v3-chromium-"));
+        const context = await chromium.launchPersistentContext(profileDir, {
+          executablePath: process.env.GARMIN_CHROMIUM_PATH, args: ["--no-sandbox"],
+          viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
         });
-        assert.equal(v3Login.status(), 302);
-        await verifyV3Browser({ page: v3Page, browser: browserTest, origin, viewer: screenshotViewer, grantScreenshotAccess, secret, now,
-          screenshots: process.env.V3_SCREENSHOTS });
+        try {
+          const v3Page = context.pages()[0] ?? await context.newPage();
+          const v3Csrf = await v3Page.request.get(origin + "/api/auth/csrf").then(response => response.json());
+          const v3Login = await v3Page.request.post(origin + "/api/auth/callback/credentials", {
+            form: { csrfToken: v3Csrf.csrfToken, identifier: athlete.username, password: secret, callbackUrl: origin + "/dashboard" },
+            maxRedirects: 0,
+          });
+          assert.equal(v3Login.status(), 302);
+          await verifyV3Browser({ page: v3Page, browser: browserTest, origin, viewer: screenshotViewer, grantScreenshotAccess, secret, now,
+            screenshots: process.env.V3_SCREENSHOTS });
+        } finally {
+          await context.close();
+          await rm(profileDir, { recursive: true, force: true });
+        }
       }
     } finally { await browserTest.close(); }
   }

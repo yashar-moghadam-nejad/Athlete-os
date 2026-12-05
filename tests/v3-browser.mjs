@@ -19,6 +19,8 @@ const screens = [
 export async function verifyV3Browser({ page, browser, origin, viewer, grantScreenshotAccess, secret, now, screenshots }) {
   const anonymous = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const errors = [];
+  const deployedWorker = process.env.V3_TEST_DEPLOYED_SW;
+  let originalWorker;
   if (screenshots) await mkdir(screenshots, { recursive: true });
 
   async function check(screenPage, width, [name, path, heading]) {
@@ -116,24 +118,21 @@ export async function verifyV3Browser({ page, browser, origin, viewer, grantScre
     await page.waitForFunction(() => window.isSecureContext && Boolean(navigator.serviceWorker.controller));
     assert.deepEqual(await cachePaths(page), ["/pwa/offline-v1.html"]);
 
-    const deployedWorker = process.env.V3_TEST_DEPLOYED_SW;
     if (deployedWorker) {
       // Only a copy in the isolated local standalone build is modified.
       assert.match(deployedWorker, /\/\.next\/standalone\/public\/sw\.js$/);
-      const original = await readFile(deployedWorker, "utf8");
-      try {
-        await writeFile(deployedWorker, original.replace("athlete-os-offline-v1", "athlete-os-offline-v2"));
-        await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
-        await page.getByRole("button", { name: "بازخوانی و به‌روزرسانی" }).waitFor();
-        assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.ready).waiting?.state), "installed");
-        await Promise.all([
-          page.waitForEvent("load"),
-          page.getByRole("button", { name: "بازخوانی و به‌روزرسانی" }).click(),
-        ]);
-        assert.deepEqual(await page.evaluate(() => caches.keys()), ["athlete-os-offline-v2"]);
-        assert.deepEqual(await cachePaths(page), ["/pwa/offline-v1.html"]);
-        console.log("Service worker update waited for the user's action and removed the superseded offline cache.");
-      } finally { await writeFile(deployedWorker, original); }
+      originalWorker = await readFile(deployedWorker, "utf8");
+      await writeFile(deployedWorker, originalWorker.replace("athlete-os-offline-v1", "athlete-os-offline-v2"));
+      await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+      await page.getByRole("button", { name: "بازخوانی و به‌روزرسانی" }).waitFor();
+      assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.ready).waiting?.state), "installed");
+      await Promise.all([
+        page.waitForEvent("load"),
+        page.getByRole("button", { name: "بازخوانی و به‌روزرسانی" }).click(),
+      ]);
+      assert.deepEqual(await page.evaluate(() => caches.keys()), ["athlete-os-offline-v2"]);
+      assert.deepEqual(await cachePaths(page), ["/pwa/offline-v1.html"]);
+      console.log("Service worker update waited for the user's action and removed the superseded offline cache.");
     }
 
     await page.context().setOffline(true);
@@ -167,7 +166,10 @@ export async function verifyV3Browser({ page, browser, origin, viewer, grantScre
     for (const width of widths) await check(page, width, ["12-viewer", "/dashboard", "وضعیت امروز"]);
     assert.deepEqual(errors, [], JSON.stringify(errors));
     console.log("96 V3 screen/viewport checks and 12 mobile axe scans passed, along with install metadata, offline recovery, logout and same-browser account switching.");
-  } finally { await anonymous.close(); }
+  } finally {
+    if (deployedWorker && originalWorker) await writeFile(deployedWorker, originalWorker);
+    await anonymous.close();
+  }
 }
 
 function cachePaths(page) {
