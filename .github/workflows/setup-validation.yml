@@ -50,6 +50,7 @@ jobs:
           done
           curl --fail --silent http://localhost:3000/api/health | grep '"status":"ok"'
           curl --fail --silent http://localhost:3000/api/readiness | grep '"status":"ok"'
+          docker logs athlete-check 2>&1 | grep '"event":"scheduler_configured","enabled":false'
           curl --fail --silent http://localhost:3000/login | grep 'dir="rtl"'
           for route in dashboard races body settings change-password; do
             curl --silent --dump-header - --output /dev/null "http://localhost:3000/$route" | grep -Ei '^location: .*\/login'
@@ -59,6 +60,35 @@ jobs:
           if ! node tests/auth-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/mvp-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/garmin-http.test.mjs; then docker logs athlete-check; exit 1; fi
+
+      - name: Smoke test enabled in-container Garmin scheduler
+        run: |
+          set -euo pipefail
+          export AUTH_SECRET="$(openssl rand -hex 32)"
+          docker run -d --name athlete-scheduler-check --network host --memory=1g \
+            -e DATABASE_URL -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e AUTH_TRUST_HOST=true \
+            -e GARMIN_SCHEDULER_ENABLED=true athlete-os:check
+          trap 'docker rm -f athlete-scheduler-check' EXIT
+          verify_startup() {
+            for i in $(seq 1 30); do
+              local logged
+              logged="$(docker logs athlete-scheduler-check 2>&1 | grep -c '"event":"worker_finished"' || true)"
+              if [ "$logged" -ge "$1" ] && curl --fail --silent http://localhost:3000/api/readiness; then
+                return 0
+              fi
+              sleep 1
+            done
+            docker logs athlete-scheduler-check
+            return 1
+          }
+          verify_startup 1
+          docker logs athlete-scheduler-check 2>&1 | grep '"event":"scheduler_configured","enabled":true,"intervalMs":300000'
+          docker logs athlete-scheduler-check 2>&1 | grep '"reason":"disabled_or_terms_pending"'
+          docker restart -t 25 athlete-scheduler-check
+          verify_startup 2
+          docker stop -t 25 athlete-scheduler-check
+          test "$(docker inspect --format '{{.State.ExitCode}}' athlete-scheduler-check)" = 0
+          docker logs athlete-scheduler-check 2>&1 | grep '"event":"shutdown_finished","exitCode":0'
 
       - name: Verify staging operator tools in built image
         run: |

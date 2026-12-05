@@ -19,11 +19,22 @@ const lock = new pg.Client({ connectionString: process.env.DATABASE_URL });
 let connected = false;
 let lockLost = false;
 let acquired = false;
+let stopping = false;
 let athleteId;
 let remainingDue = null;
 let reason;
 lock.on("error", () => { lockLost = true; });
 
+function requestShutdown() {
+  if (stopping) return;
+  stopping = true;
+  log("worker_shutdown_requested");
+}
+
+if (mode === "sync") {
+  process.on("SIGTERM", requestShutdown);
+  process.on("SIGINT", requestShutdown);
+}
 log("worker_started", { mode });
 try {
   if (mode === "invalid" || (mode === "retry_parse_failures" &&
@@ -68,7 +79,7 @@ try {
     log("fit_reprocessed", { files: await reprocessFit(db, athleteId, args[1]) });
     reason = "reprocess_complete";
   } else {
-    reason = await sync(config);
+    reason = stopping ? "shutdown" : await sync(config);
     if (result.failed || result.deferred) process.exitCode = 1;
   }
 } catch (error) {
@@ -91,6 +102,13 @@ try {
   log("worker_finished", { mode, reason, ...result, remainingDue, durationMs: duration(started), exitCode: process.exitCode || 0 });
 }
 
+function releaseClaim(job, client = db) {
+  return client.garminJob.updateMany({
+    where: { athleteId, dataset: job.dataset, subject: job.subject, fence: job.fence },
+    data: { leaseUntil: null },
+  });
+}
+
 async function sync(config) {
   const connection = await db.garminConnection.upsert({
     where: { athleteId }, create: { athleteId }, update: {},
@@ -105,8 +123,14 @@ async function sync(config) {
     throw new GarminError("account_mismatch");
   }
   const client = new GarminClient(process.env.GARMIN_PERSONAL_API_KEY);
+  if (stopping) return "shutdown";
   await initializeJobs(db, athleteId, config.historyStart);
+  if (stopping) return "shutdown";
   let job = await claim(db, athleteId);
+  if (stopping) {
+    if (job) await releaseClaim(job);
+    return "shutdown";
+  }
   if (!job) {
     log("account_validation", { status: "skipped", code: "no_due_jobs" });
     return "no_due_jobs";
@@ -124,8 +148,7 @@ async function sync(config) {
         lastError: code,
         retryAt: new Date(Math.max(Date.now() + 60_000, +(error.retryAt ?? 0))),
       } });
-      await tx.garminJob.updateMany({ where: { athleteId, dataset: job.dataset, subject: job.subject, fence: job.fence },
-        data: { leaseUntil: null } });
+      await releaseClaim(job, tx);
     });
     throw new GarminError(code);
   }
@@ -142,6 +165,10 @@ async function sync(config) {
 
   const end = performance.now() + 240_000;
   while (job) {
+    if (stopping) {
+      await releaseClaim(job);
+      return "shutdown";
+    }
     if (lockLost) throw new GarminError("advisory_lock_lost");
     const jobStarted = performance.now();
     const context = {
@@ -165,6 +192,7 @@ async function sync(config) {
     for (const key of Object.keys(counts)) result[key] += counts[key];
     log("job_finished", { ...context, status: run.status, code: run.error, ...counts, durationMs: duration(jobStarted) });
     if (fatalJobErrors.has(run.error)) return run.error;
+    if (stopping) return "shutdown";
     if (performance.now() >= end) return "time_budget";
     if (result.jobs >= 120) return "job_budget";
     if (lockLost) throw new GarminError("advisory_lock_lost");
