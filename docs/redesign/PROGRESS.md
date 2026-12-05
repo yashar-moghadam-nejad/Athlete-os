@@ -32,7 +32,7 @@ No merges, deployments or live data access. Open final PR only after implementat
 - [x] Visual inspection, keyboard/accessibility, partial data and error flows.
 - [x] Final self-audit; fix and retest discovered issues.
 - [x] Delivery report with acceptance statuses and limitations.
-- [ ] Final PR against staging (only after all remaining work/tests).
+- [x] Final PR against staging after implementation and local tests: [#39](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/39).
 
 ## Current checkpoint
 Resume from the newest checkpoint below. The workspace holds the complete implementation under review; don't repeat the initial audit. Test-only PostgreSQL uses port 5433; production build is served locally on port 3000. No production service or Garmin API is configured. Browser fixtures clean up after themselves. Scratch tools and screenshots live under `/workspace/scratch/athlete-validation`.
@@ -60,3 +60,6 @@ Large-data test passed after the fix: annual HRV 686ms, 20,000 FIT samples 4675m
 
 ### Checkpoint 8 — implementation and local validation complete
 Final Garmin HTTP/Chromium run passed: all 160 route/viewport checks, tested mobile axe checks, navigation/chart interactions, authorization and revocation. Final synthetic screenshots preserved in `screenshots/`. All implementation, local tests and self-audit are complete; see VALIDATION.md for commands and DELIVERY.md for acceptance details and limits. Next: commit this evidence, push feature branch, open final PR to staging, and record its URL. No merge or deployment.
+
+### Checkpoint 9 — review ready
+Implementation and evidence committed in `f59bda4`, `1a04fc0`, and `204f1f8`; branch pushed. Final PR: https://github.com/yashar-moghadam-nejad/Athlete-os/pull/39 targeting staging. All local validation complete; GitHub CI status is tracked on the PR. No merge or deployment. Resume only for review feedback or CI findings; do not repeat completed implementation or validation without a new change or failure.
