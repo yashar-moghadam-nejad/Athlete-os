@@ -3,7 +3,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     if (!process.env.DATABASE_URL || !process.env.AUTH_SECRET) throw new Error();
-    await db.$queryRaw`SELECT 1 FROM users LIMIT 1`;
+    await db.$queryRaw`SELECT username FROM users LIMIT 1`;
+    await db.$queryRaw`SELECT 1 FROM viewer_assignments LIMIT 1`;
     await db.$queryRaw`SELECT 1 FROM body_analyses LIMIT 1`;
     await db.$queryRaw`SELECT 1 FROM races LIMIT 1`;
     await db.$queryRaw`SELECT 1 FROM garmin_connections LIMIT 1`;

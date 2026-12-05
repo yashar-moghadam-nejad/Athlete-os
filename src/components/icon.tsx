@@ -1,8 +1,9 @@
 import type { SVGProps } from "react";
 const paths: Record<string, string> = {
+  brand: "M3 17 10 5l4 7 3-5 4 10M6 17h12",
   dashboard: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   activities: "M3 12h4l3-8 4 16 3-8h4",
-  performance: "M4 20V10 M10 20V4 M16 20v-8 M22 20H2",
+  performance: "M3 3v18h18M6 16l5-5 4 3 6-7M17 7h4v4",
   recovery: "M20 14A8 8 0 0 1 10 4 8 8 0 1 0 20 14Z",
   health: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z",
   body: "M5 3h14v18H5z M9 7h6 M12 7v3",

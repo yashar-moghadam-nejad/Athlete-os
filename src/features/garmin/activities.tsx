@@ -9,7 +9,7 @@ import type { GarminRecord, Prisma } from "@prisma/client";
 import { PageHeading, Panel } from "../../components/ui";
 import { asDate, iso, number, validISO } from "../../lib/dates";
 import { db } from "../../lib/db";
-import { DayLabel, GarminNav, MetricCard, RawFields, Series, timeLabel, type Point } from "./display";
+import { DayLabel, MetricCard, RawFields, Series, timeLabel, type Point } from "./display";
 import { activity, at, list, num, object, type Metric, type Value } from "./metrics";
 import { param, rawSummary, type Search } from "./wellness";
 
@@ -26,7 +26,7 @@ const titleOf = (row: GarminRecord) => {
   return typeof name === "string" && name ? name : sportName(row.groupKey);
 };
 
-export function ActivitySummary({ row, data = row.data }: { row: GarminRecord; data?: Value }) {
+export function ActivitySummary({ row, data = row.data, compact = false }: { row: GarminRecord; data?: Value; compact?: boolean }) {
   const group = row.groupKey ?? "other", speed = num(at(data,"averageSpeed"));
   const fields: [string, string | number | null, string][] = [
     ["مدت",row.duration === null ? null : duration(row.duration),""],
@@ -37,25 +37,27 @@ export function ActivitySummary({ row, data = row.data }: { row: GarminRecord; d
     ...(group === "swimming" ? [["SWOLF",num(at(data,"averageSWOLF")),""]] as [string,number|null,string][] : []),
     ["ضربان",num(at(data,"averageHR")),"bpm"],
   ];
-  return <div className="activity-metrics">{fields.filter(([,v])=>v!==null).map(([label,value,unit])=><span key={label}><small>{label}</small><bdi>{typeof value === "number" ? number(value) : value} {unit}</bdi></span>)}</div>;
+  const available = fields.filter(([label, value]) => value !== null &&
+    (!compact || ["مدت", "مسافت", "ریتم", "سرعت"].includes(label)));
+  if (!available.length) return compact ? null : <p className="muted">اندازه‌گیری خلاصه ثبت نشده است.</p>;
+  return <div className={compact ? "activity-metrics compact" : "activity-metrics"}>{available.map(([label,value,unit])=><span key={label}><small>{label}</small><bdi>{typeof value === "number" ? number(value) : value} {unit}</bdi></span>)}</div>;
 }
-export function ActivityLink({ row }: { row: GarminRecord }) {
+export function ActivityLink({ row, context }: { row: GarminRecord; context?: string }) {
   const group = row.groupKey ?? "other";
-  return <Link className="panel garmin-activity" href={"/activities/" + row.sourceKey}>
+  return <Link className="panel garmin-activity" href={"/activities/" + row.sourceKey + (context ? "?" + new URLSearchParams({ context }) : "")} prefetch={false}>
     <span className={"garmin-sport sport-" + group}><Icon name={group}/></span>
-    <div className="activity-content"><h3 dir="auto">{titleOf(row)}</h3><span className="metric-note">{sportName(group)} · {row.occurredAt ? timeLabel(row.occurredAt) : row.date && <DayLabel value={iso(row.date)}/>}</span><ActivitySummary row={row}/></div>
+    <div className="activity-content"><h3 dir="auto">{titleOf(row)}</h3><span className="metric-note">{sportName(group)} · {row.occurredAt ? timeLabel(row.occurredAt) : row.date && <DayLabel value={iso(row.date)}/>}</span><ActivitySummary row={row} compact/></div><span className="muted" aria-hidden="true">‹</span>
   </Link>;
 }
 
-export async function ActivitiesPage({ athleteId, query, allowRaw = true }: { athleteId: string; query: Search; allowRaw?: boolean }) {
-  const {from,to} = resolveAnalyticsRange(query,"activities");
+export async function ActivitiesPage({ athleteId, query }: { athleteId: string; query: Search; allowRaw?: boolean }) {
+  const {from,to,range,anchor} = resolveAnalyticsRange(query,"activities");
   const search = param(query,"q")?.trim().slice(0,100);
-  const type = param(query, "type")?.slice(0, 100), group = param(query, "group");
-  const [catalog, foundTypes, connection] = await Promise.all([
+  const type = param(query, "type")?.slice(0, 100) || undefined, group = param(query, "group");
+  const [catalog, foundTypes] = await Promise.all([
     db.garminRecord.findMany({ where: { athleteId, dataset: "catalog" }, orderBy: { sourceKey: "asc" } }),
     db.garminRecord.findMany({ where: { athleteId, dataset: "activity", typeKey: { not: null } },
       distinct: ["typeKey"], select: { typeKey: true } }),
-    db.garminConnection.findUnique({ where: { athleteId } }),
   ]);
   const descendants = new Set(type ? [type] : []);
   if (type) {
@@ -79,32 +81,44 @@ export async function ActivitiesPage({ athleteId, query, allowRaw = true }: { at
   };
   const where: Prisma.GarminRecordWhereInput = { ...filters, parentId: null };
   const aggregate = await db.garminRecord.aggregate({
-    where, _count: true, _sum: { duration: true, calories: true, distance: true },
+    where, _count: true, _sum: { duration: true, distance: true },
   });
   const page = Math.max(1, Math.min(natural(param(query, "page")), Math.ceil(aggregate._count / size)));
   const rows = await db.garminRecord.findMany({ where, orderBy: [
     { occurredAt: { sort: "desc", nulls: "last" } }, { date: { sort: "desc", nulls: "last" } }, { sourceKey: "desc" },
   ], skip: (page - 1) * size, take: size });
-  const pageUrl = (page: number) => "?" + new URLSearchParams(Object.fromEntries(
-    Object.entries({ from, to, type, group, q:search, range:"custom", page: String(page) }).filter(([, value]) => value !== undefined) as [string, string][]
-  ));
+  const queryString = (selectedGroup?: string, selectedType?: string, selectedPage?: number) => new URLSearchParams(
+    Object.entries({ from: anchor, to, type: selectedType, group: selectedGroup, q: search, range,
+      page: selectedPage === undefined ? undefined : String(selectedPage) })
+      .filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== ""),
+  );
+  const pageUrl = (page: number) => "?" + queryString(group, type, page);
   const options = [...new Set([...catalog.map(row => row.sourceKey), ...foundTypes.flatMap(row => row.typeKey ? [row.typeKey] : [])])].sort();
-  return <><PageHeading title="تمام فعالیت‌های ورزشی" description="تاریخچه تمرین و جزئیات هر جلسه"/><GarminNav/>
-    {allowRaw && !connection?.validatedAt && <p className="muted">اتصال گارمین هنوز اعتبارسنجی نشده است.</p>}
-    <DateRangeSelector query={query} section="activities"/>
-    <nav className="garmin-tabs" aria-label="فیلتر سریع ورزش">{[["","همه"],["running","دویدن"],["cycling","دوچرخه‌سواری"],["swimming","شنا"],["gym","بدنسازی"]].map(([key,label])=><Link className="button" aria-current={(group??"")===key?"page":undefined} key={key} href={"?"+new URLSearchParams({from,to,range:"custom",group:key})}><Icon name={key}/>{label}</Link>)}</nav>
-    <form className="panel garmin-filter"><input type="hidden" name="from" value={from}/><input type="hidden" name="to" value={to}/><input type="hidden" name="range" value="custom"/>
-      <label className="field">جستجوی فعالیت<input name="q" maxLength={100} defaultValue={search}/></label>
-      <label className="field">گروه ورزش<select name="group" defaultValue={group ?? ""}><option value="">همه گروه‌ها</option>
-        {Object.entries(groups).map(([key, title]) => <option key={key} value={key}>{title}</option>)}</select></label>
-      <label className="field">نوع فعالیت (فیلتر پیشرفته)<select name="type" defaultValue={type ?? ""}><option value="">همه نوع‌ها</option>
-        {options.map(key => <option key={key}>{key}</option>)}</select></label>
-      <button className="button">نمایش</button>
-    </form>
-    <p className="muted">{number(aggregate._count)} جلسه مستقل · زمان ثبت‌شده <bdi>{aggregate._sum.duration === null ? "—" : duration(aggregate._sum.duration)}</bdi>
-      {" · "}کالری ثبت‌شده <bdi>{aggregate._sum.calories === null ? "—" : number(aggregate._sum.calories) + " kcal"}</bdi>
-      {" · "}مسافت ثبت‌شده <bdi>{aggregate._sum.distance === null ? "—" : number(aggregate._sum.distance / 1000) + " km"}</bdi></p>
-    {rows.length ? rows.map(row => <ActivityLink key={row.sourceKey} row={row}/>) : <p className="panel">در این بازه جلسه مستقلی ثبت نشده است.</p>}
+  return <><PageHeading title="تمرینات" description="تاریخچه تمرین و جزئیات هر جلسه"/>
+    <div className="panel v3-activity-totals"><div><small>جلسه مستقل</small><strong>{number(aggregate._count)}</strong></div>
+      <div><small>مدت ثبت‌شده</small><strong><bdi>{duration(aggregate._sum.duration)}</bdi></strong></div>
+      <div><small>مسافت ثبت‌شده</small><strong><bdi>{aggregate._sum.distance === null ? "—" : number(aggregate._sum.distance / 1000) + " km"}</bdi></strong></div>
+    </div>
+    <nav className="garmin-tabs v3-chips" aria-label="فیلتر سریع ورزش">
+      {[["","همه"],["running","دویدن"],["cycling","دوچرخه‌سواری"],["swimming","شنا"],["gym","بدنسازی"]].map(([key,label]) =>
+        <Link className="button" aria-current={(group ?? "") === key ? "page" : undefined} key={key}
+          href={"?" + queryString(key, undefined)} prefetch={false}>{label}</Link>)}
+    </nav>
+    <details open={Boolean(search || type || group && !["running", "cycling", "swimming", "gym"].includes(group)) || undefined}
+      className="v3-activity-filters"><summary>جستجو و فیلترهای تمرینات</summary>
+      <DateRangeSelector query={query} section="activities"/>
+      <form className="panel garmin-filter"><input type="hidden" name="from" value={anchor}/><input type="hidden" name="to" value={to}/>
+        <input type="hidden" name="range" value={range}/>
+        <label className="field">جستجوی فعالیت<input name="q" maxLength={100} defaultValue={search}/></label>
+        <label className="field">گروه ورزش<select name="group" defaultValue={group ?? ""}><option value="">همه گروه‌ها</option>
+          {Object.entries(groups).map(([key, title]) => <option key={key} value={key}>{title}</option>)}</select></label>
+        <label className="field">نوع فعالیت<select name="type" defaultValue={type ?? ""}><option value="">همه نوع‌ها</option>
+          {options.map(key => <option key={key}>{key}</option>)}</select></label>
+        <button className="button">نمایش</button>
+      </form>
+    </details>
+    {rows.length ? rows.map(row => <ActivityLink key={row.sourceKey} row={row} context={queryString(group, type, page).toString()}/>)
+      : <p className="panel">در این بازه جلسه مستقلی ثبت نشده است.</p>}
     <nav className="garmin-tabs" aria-label="صفحه‌بندی فعالیت‌ها">
       {page > 1 && <Link className="button" href={pageUrl(page - 1)}>صفحه پیشین</Link>}
       {page * size < aggregate._count && <Link className="button" href={pageUrl(page + 1)}>صفحه بعد</Link>}
@@ -219,10 +233,14 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
   const row = detail ?? summary;
   if (!row) notFound();
   const metrics = { ...object(summary?.data), ...rawSummary(detail?.data) };
-  const requestedHash = param(query, "file");
+  const context = param(query, "context")?.slice(0, 650);
+  const linkQuery = (values: Record<string, string>) => "?" + new URLSearchParams({ ...values, ...(context ? { context } : {}) });
+  const backHref = context ? "/activities?" + new URLSearchParams(context) : "/activities";
+  const requestedHash = allowRaw ? param(query, "file") : undefined;
   const file = files.find(item => item.hash === requestedHash) ?? files.find(item => item.status === "decoded") ?? files[0];
   const requestedTab = param(query, "tab") ?? "overview";
-  const tab = requestedTab === "raw" && !allowRaw ? "overview" : requestedTab;
+  const tab = ["overview", "charts", "laps", "effort", "samples", ...(allowRaw ? ["raw"] : [])].includes(requestedTab)
+    ? requestedTab : "overview";
   const decoded = tab !== "overview" && file?.status === "decoded" ? await db.garminRecord.findUnique({
     where: { athleteId_dataset_sourceKey: { athleteId, dataset: "fit", sourceKey: id + ":" + file.hash } },
   }) : null;
@@ -237,12 +255,11 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
     ["overview", "خلاصه"], ["charts", "نمودارها"], ["laps", "دورها و ست‌ها"],
     ["effort", "شدت تمرین"], ["raw", "اطلاعات کامل"],
   ].filter(([key])=>key!=="raw" || allowRaw);
-  return <><Link className="button" href="/activities">بازگشت به فعالیت‌ها</Link><PageHeading title={titleOf(row)} description={row.occurredAt ? timeLabel(row.occurredAt) : row.typeKey ?? "Garmin Connect"}/>
-    <GarminNav/>
+  return <><Link className="v3-back" href={backHref} prefetch={false}>بازگشت به تمرینات</Link><PageHeading title={titleOf(row)} description={row.occurredAt ? timeLabel(row.occurredAt) : row.typeKey ?? "Garmin Connect"}/>
     <p className="muted">{sportName(row.groupKey)}
       {typeof local === "string" && <> · زمان محلی منبع <bdi>{local}</bdi></>}</p>
     <nav className="garmin-tabs" aria-label="جزئیات فعالیت">{sections.map(([key, label]) =>
-      <Link key={key} className="button" href={"?tab=" + key + (requestedHash && file ? "&file=" + file.hash : "")}
+      <Link key={key} className="button" href={linkQuery({tab:key,...(requestedHash && file ? {file:file.hash} : {})})} prefetch={false}
         aria-current={tab === key ? "page" : undefined}>{label}</Link>)}</nav>
     {tab === "overview" && <><Panel title="خلاصه جلسه"><ActivitySummary row={summary ?? row} data={metrics}/><p className="metric-note">{detail ? "جزئیات ثبت‌شده در دسترس است" : "خلاصه موجود است؛ جزئیات هنوز دریافت نشده"}</p></Panel>
       {sportSections(row.groupKey).map(([title,keys])=>{
@@ -252,7 +269,7 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
       <details className="panel"><summary>سایر شاخص‌های ثبت‌شده</summary><div className="garmin-grid">{Object.entries(activity).filter(([key])=>metrics[key]!=null && !sportSections(row.groupKey).some(([,keys])=>keys.includes(key as keyof typeof activity))).map(([key,metric])=><MetricCard key={key} metric={metric} value={metrics[key]}/>)}</div></details>
       {(related.length > 0 || childIds.length > 0 || row.parentId) && <Panel title="بخش‌های چندورزشی">
         {row.parentId && <Link href={"/activities/" + row.parentId}>فعالیت اصلی</Link>}
-        {related.map(child => <ActivityLink key={child.sourceKey} row={child}/>)}
+        {related.map(child => <ActivityLink key={child.sourceKey} row={child} context={context}/>)}
         {childIds.filter(key => /^\d{1,20}$/.test(key) && !related.some(child => child.sourceKey === key)).map(key =>
           <p key={key}><Link href={"/activities/" + key}>بخش <bdi>{key}</bdi></Link></p>)}
       </Panel>}
@@ -262,15 +279,15 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
         const speed = key === "speed" || key === "enhancedSpeed", paced = row.groupKey === "running" || row.groupKey === "swimming";
         const shown: Metric = speed ? [paced?"ریتم":"سرعت",metric[1],"تبدیل سرعت ثبت‌شده بر حسب متر بر ثانیه",paced?row.groupKey==="swimming"?"min/100m":"min/km":"km/h"] : metric;
         const points=activitySeries(actual,key).map(p=>({...p,y:!speed||p.y===null?p.y:paced?p.y>0?(row.groupKey==="swimming"?100:1000)/p.y/60:null:p.y*3.6}));
-        return <Series key={key} metric={shown} points={visualSamples(points)} sourceHref={points.length>1000?"?"+new URLSearchParams({tab:"samples",metric:key,...(file?{file:file.hash}:{})}):undefined}/>;
+        return <Series key={key} metric={shown} points={visualSamples(points)} sourceHref={points.length>1000?linkQuery({tab:"samples",metric:key,...(allowRaw && file?{file:file.hash}:{})}):undefined}/>;
       })}
     </div></> : <p className="panel">نمونه‌های زمانی FIT در دسترس نیستند.</p>)}
     {tab === "samples" && (()=>{
       const key=param(query,"metric")??"heartRate",definition=Object.hasOwn(fitMetrics,key)?fitMetrics[key as keyof typeof fitMetrics]:null;
       if(!definition)return <p className="panel">شاخص انتخاب‌شده معتبر نیست.</p>;
       const points=activitySeries(actual,key),page=Math.max(1,Math.min(natural(param(query,"page")),Math.ceil(points.length/100)||1));
-      const href=(n:number)=>"?"+new URLSearchParams({tab:"samples",metric:key,page:String(n),...(file?{file:file.hash}:{})});
-      return <Panel title={"تمام نمونه‌های اصلی · "+definition[0]}><p className="metric-note">واحد اصلی منبع: {definition[3]} · {number(points.length)} نمونه · بدون نمونه‌برداری نمایشی</p><div className="garmin-table" tabIndex={0} role="region" aria-label="نمونه‌های اصلی"><table><thead><tr><th>زمان</th><th>{definition[0]} ({definition[3]})</th></tr></thead><tbody>{points.slice((page-1)*100,page*100).map((p,i)=><tr key={i}><td>{p.label}</td><td>{p.y===null?"ثبت نشده":number(p.y)}</td></tr>)}</tbody></table></div><nav className="toolbar" aria-label="صفحه‌بندی نمونه‌ها">{page>1&&<Link className="button" href={href(page-1)}>قبلی</Link>}<bdi>{page} / {Math.ceil(points.length/100)||1}</bdi>{page*100<points.length&&<Link className="button" href={href(page+1)}>بعدی</Link>}<Link className="button" href={"?tab=charts"+(file?"&file="+file.hash:"")}>بازگشت به نمودار</Link></nav></Panel>;
+      const href=(n:number)=>linkQuery({tab:"samples",metric:key,page:String(n),...(allowRaw && file?{file:file.hash}:{})});
+      return <Panel title={"تمام نمونه‌های اصلی · "+definition[0]}><p className="metric-note">واحد اصلی منبع: {definition[3]} · {number(points.length)} نمونه · بدون نمونه‌برداری نمایشی</p><div className="garmin-table" tabIndex={0} role="region" aria-label="نمونه‌های اصلی"><table><thead><tr><th>زمان</th><th>{definition[0]} ({definition[3]})</th></tr></thead><tbody>{points.slice((page-1)*100,page*100).map((p,i)=><tr key={i}><td>{p.label}</td><td>{p.y===null?"ثبت نشده":number(p.y)}</td></tr>)}</tbody></table></div><nav className="toolbar" aria-label="صفحه‌بندی نمونه‌ها">{page>1&&<Link className="button" href={href(page-1)}>قبلی</Link>}<bdi>{page} / {Math.ceil(points.length/100)||1}</bdi>{page*100<points.length&&<Link className="button" href={href(page+1)}>بعدی</Link>}<Link className="button" href={linkQuery({tab:"charts",...(allowRaw && file?{file:file.hash}:{})})}>بازگشت به نمودار</Link></nav></Panel>;
     })()}
     {tab === "laps" && <Panel title="جلسه‌ها، دورها، ست‌ها و رویدادها">
       <SetTable values={list(at(decoded?.data, "setMesgs"))}/>
@@ -299,7 +316,7 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
       <p className="muted">مرزهای فعلی حساب برای محاسبه زون‌های فعالیت گذشته استفاده نمی‌شوند.</p>
     </Panel>}
     {tab === "raw" && <Panel title="اطلاعات کامل فعالیت">
-      <form className="garmin-filter"><input type="hidden" name="tab" value="raw"/>
+      <form className="garmin-filter"><input type="hidden" name="tab" value="raw"/>{context&&<input type="hidden" name="context" value={context}/>}
         {file && <input type="hidden" name="file" value={file.hash}/>}
         <label className="field">جستجوی نام یا مقدار<input name="q" maxLength={100} defaultValue={param(query, "q")}/></label>
         <button className="button">جستجو</button>
@@ -312,11 +329,11 @@ export async function ActivityDetail({ athleteId, id, query, allowRaw = true }: 
           .filter(([key]) => key !== "recordMesgs"))} filter={(param(query, "q") ?? "").slice(0,100).toLowerCase()}/>
         {!param(query, "q") && <details><summary>نمونه‌های زمانی FIT · صفحه {number(Math.max(1,natural(param(query, "page"))))}</summary>
           <RawFields data={actual.slice((Math.max(1,natural(param(query, "page")))-1)*100, Math.max(1,natural(param(query, "page")))*100)} known={fitMetrics}/>
-          {actual.length > Math.max(1,natural(param(query, "page")))*100 && <Link href={"?tab=raw&file=" + file!.hash + "&page=" + (Math.max(1,natural(param(query, "page")))+1)}>نمونه‌های بعدی</Link>}
+          {actual.length > Math.max(1,natural(param(query, "page")))*100 && <Link href={linkQuery({tab:"raw",file:file!.hash,page:String(Math.max(1,natural(param(query, "page")))+1)})}>نمونه‌های بعدی</Link>}
         </details>}
       </details>}
       {files.map(item => <p key={item.hash}><a className="button" href={"/garmin/activities/" + id + "/fit/" + item.hash}>دریافت فایل اصلی FIT</a>
-        {" · "}<Link href={"?tab=raw&file=" + item.hash}>نسخه {timeLabel(item.fetchedAt)}</Link>
+        {" · "}<Link href={linkQuery({tab:"raw",file:item.hash})}>نسخه {timeLabel(item.fetchedAt)}</Link>
         {" · "}{item.status === "decoded" ? "رمزگشایی شده" : "خطای رمزگشایی"}</p>)}
     </Panel>}
   </>;

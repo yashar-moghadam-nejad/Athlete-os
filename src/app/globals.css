@@ -181,3 +181,90 @@ a{color:inherit}bdi,time,.garmin-value{font-variant-numeric:tabular-nums}summary
 .overview-columns{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}.overview-columns>section{min-width:0}.two-columns:has(.compact){align-items:start}.body-overview{justify-content:space-between}.body-overview bdi{font-size:24px}.body-overview>span{padding-block:12px}.garmin-grid>div:has(>.garmin-metric){display:flex;flex-direction:column}.garmin-grid>div>.garmin-metric{flex:1}
 @media(max-width:1100px){.overview-columns{grid-template-columns:1fr}}
 .sparkline{display:block;width:100%;height:40px;direction:ltr;margin-bottom:8px}
+
+/* V3 workspace */
+.app-shell{max-width:1450px;margin-inline:auto}
+.sidebar{width:235px;background:var(--bg);padding:30px 18px}
+.sidebar .side-note{margin-top:auto;align-self:start}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);font:800 19px/1.2 Arial,sans-serif;letter-spacing:-.4px;white-space:nowrap}
+.brand .brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;color:#15200b;background:var(--accent)}
+.side-nav{gap:7px;margin-top:26px}
+.nav-link[aria-current="page"]{background:#d7f87512;color:var(--accent)}
+.workspace{max-width:1200px;padding:24px clamp(16px,3vw,36px) 36px}
+.workspace-top{padding:0;border:0;margin-bottom:24px}
+.workspace-label{font-size:12px}
+.account-link{border-radius:12px;min-height:44px}
+.page-heading{margin-bottom:18px;align-items:center}
+.page-heading h1{font-size:27px}
+.page-heading p{font-size:12px}
+.panel{padding:17px}
+.v3-section-heading{margin-block:20px 10px}
+.v3-section-heading h2{font-size:16px}
+.v3-section-heading a{min-height:44px;display:inline-flex;align-items:center;gap:5px}
+.v3-stack,.v3-metric-grid{display:grid;gap:10px}
+.v3-metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.v3-metric{display:flex;flex-direction:column;align-items:start;gap:5px;min-height:108px;padding:14px;margin:0}
+.v3-metric:hover,.v3-link-card:hover,.v3-body-card:hover{border-color:var(--accent)}
+.v3-metric-label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.v3-metric-label svg{width:17px;height:17px;flex:none}
+.v3-value{font-size:26px;line-height:1.35;display:flex;flex-wrap:wrap;align-items:baseline;gap:5px}
+.v3-value small,.v3-metric>small,.v3-link-card small,.v3-body-card small{color:var(--muted);font-size:11px;font-weight:400}
+.v3-link-card{display:flex;align-items:center;gap:13px;width:100%;margin:0;text-align:start}
+.v3-link-card .garmin-sport{color:var(--info);background:#8ebeff15}
+.v3-grow{flex:1;min-width:0}
+.v3-today-columns{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.v3-today-total>strong{font-size:25px}
+.v3-sport-row{display:flex;align-items:center;gap:8px;padding:6px 0}
+.v3-sport-row+.v3-sport-row{border-top:1px solid var(--line)}
+.v3-sport-row svg{width:18px;height:18px}
+.v3-body-card{display:block}
+.v3-body-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.v3-body-values>div{padding-inline-end:6px;border-inline-end:1px solid var(--line)}
+.v3-body-values>div:last-child{border:0}
+.v3-body-values strong,.v3-body-values small{display:block}
+.v3-goal strong.accent{font-size:clamp(16px,3vw,25px)}
+.v3-sync{display:inline-flex;gap:7px;align-items:baseline;font-size:12px;color:var(--muted);max-width:200px;min-height:44px}
+.v3-sync small{display:block;font-size:10px}
+.v3-sync-dot{width:7px;height:7px;border-radius:50%;background:#ffcb86;flex:none}
+.v3-sync-dot[data-ready="true"]{background:#a4e5ac}
+.v3-viewer-notice{margin-bottom:14px;padding:10px 14px;border:1px solid #d7f87555;border-radius:12px;color:var(--accent);font-size:12px}
+.v3-setting-group{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.v3-setting-group .setting-row{min-height:44px}
+.v3-login{display:flex;flex-direction:column;justify-content:start;align-items:center;gap:22px;padding-top:7vh}
+.v3-login .panel{width:min(100%,372px);padding:24px}
+.v3-login .login-title{font-size:23px;margin:0 0 6px}
+.v3-login .primary{width:100%;margin-top:10px}
+.password-field{position:relative}
+.password-field input{padding-left:115px}
+.password-field button{position:absolute;inset:auto auto 0 0;font-size:11px;border-color:transparent;background:transparent}
+@media(max-width:1000px){.sidebar{width:190px;padding-inline:12px}.v3-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .workspace{max-width:520px;padding:max(15px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  .workspace-top{margin-bottom:18px}
+  .workspace-top .brand{font-size:16px}
+  .workspace-top .brand-mark{width:29px;height:29px;border-radius:8px}
+  .page-heading h1{font-size:24px}
+  .panel{padding:14px}
+  .mobile-nav{background:#151a22f5;backdrop-filter:blur(12px);padding:5px 3px calc(5px + env(safe-area-inset-bottom))}
+  .mobile-nav .nav-link[aria-current="page"]{background:transparent}
+  .v3-today-columns{grid-template-columns:1fr;gap:0}
+  .v3-metric{padding:12px;min-height:100px}
+  .v3-sync{max-width:112px;font-size:10px}
+  .v3-value{font-size:23px}
+}
+.v3-back{display:inline-flex;align-items:center;color:var(--accent);min-height:44px}
+.v3-chips .button,.garmin-tabs .button,.body-tabs a,.range-presets .button{border-radius:20px;min-height:44px}
+.v3-chips .button[aria-current="page"],.garmin-tabs .button[aria-current="page"],.body-tabs a[aria-current="page"],.range-presets .button[aria-current="page"]{background:var(--accent);color:#182010;font-weight:700}
+.pwa-update{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:8px 12px;background:var(--panel);color:var(--accent)}
+.pwa-update .button{min-height:44px}
+.v3-date-range{margin-block:12px 18px}
+.range-presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.v3-date-custom>summary{color:var(--accent);width:fit-content}
+.activity-metrics>span small{color:var(--muted)}
+.v3-activity-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v3-activity-totals>div{display:grid;gap:4px;padding-inline-end:7px;border-inline-end:1px solid var(--line)}
+.v3-activity-totals>div:last-child{border:0}
+.v3-activity-totals small{color:var(--muted);font-size:11px}
+.v3-activity-filters>summary{color:var(--accent)}
+.activity-metrics.compact{gap:4px 12px;margin-top:3px}
+.activity-metrics.compact>span{display:flex;gap:4px;align-items:baseline;font-size:12px}

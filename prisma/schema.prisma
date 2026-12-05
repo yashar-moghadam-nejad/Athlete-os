@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   ATHLETE
   COACH
+  VIEWER
 }
 enum RaceType {
   RUNNING
@@ -34,6 +35,7 @@ enum RaceStatus {
 model User {
   id                 String   @id @default(uuid()) @db.Uuid
   email              String   @unique @db.VarChar(254)
+  username           String   @unique @default(dbgenerated("('user-'::text || (gen_random_uuid())::text)")) @db.VarChar(48)
   displayName        String   @map("display_name") @db.VarChar(100)
   passwordHash       String   @map("password_hash")
   role               Role
@@ -44,6 +46,7 @@ model User {
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   athleteProfile     AthleteProfile?
   coachAssignments   CoachAssignment[]
+  viewerAssignment   ViewerAssignment?
   createdRaces       Race[] @relation("RaceCreator")
   updatedRaces       Race[] @relation("RaceUpdater")
 
@@ -60,6 +63,7 @@ model AthleteProfile {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   coaches     CoachAssignment[]
+  viewers     ViewerAssignment[]
   races       Race[]
 
   bodyAnalyses BodyAnalysis[]
@@ -83,6 +87,23 @@ model CoachAssignment {
 
   @@index([coachUserId])
   @@map("coach_assignments")
+}
+
+model ViewerAssignment {
+  viewerUserId    String    @id @map("viewer_user_id") @db.Uuid
+  athleteId       String    @map("athlete_id") @db.Uuid
+  shareActivities Boolean   @default(false) @map("share_activities")
+  shareHealth     Boolean   @default(false) @map("share_health")
+  shareRecovery   Boolean   @default(false) @map("share_recovery")
+  shareBody       Boolean   @default(false) @map("share_body")
+  shareRaces      Boolean   @default(false) @map("share_races")
+  version         Int       @default(0)
+  revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(3)
+  athlete         AthleteProfile @relation(fields: [athleteId], references: [id], onDelete: Restrict)
+  viewer          User @relation(fields: [viewerUserId], references: [id], onDelete: Restrict)
+
+  @@index([athleteId])
+  @@map("viewer_assignments")
 }
 
 model Race {

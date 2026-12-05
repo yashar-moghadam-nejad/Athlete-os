@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, Role, ViewerAssignment } from "@prisma/client";
 import { db } from "./db";
 import { getActiveUser } from "./session";
 
@@ -12,8 +12,9 @@ export const messages:Record<string,string>={
   inactive:"فقط مسابقه برنامه‌ریزی‌شده امروز یا آینده می‌تواند هدف اصلی باشد.",
   failure:"عملیات انجام نشد. دوباره تلاش کنید.",
 };
-export type Actor={id:string;role:"ATHLETE"|"COACH";sessionVersion:number};
-export type Scope={actor:Actor;athleteId:string};
+export type Actor={id:string;role:Role;sessionVersion:number};
+export type Scope={actor:Actor;athleteId:string;viewer:ViewerAssignment|null};
+type ViewerRead = "dashboard" | "shareBody" | "shareRaces";
 export async function requireActor():Promise<Actor> {
   const user=await getActiveUser();
   if(!user || user.mustChangePassword) throw new DomainError("login");
@@ -25,11 +26,14 @@ export async function assertActor(tx:Prisma.TransactionClient,actor:Actor) {
 }
 // Scope is determined on the server. Resolve candidate, serialize on the athlete,
 // then recheck membership, session, and all business rules inside the transaction.
-export async function withScope<T>(actor:Actor,fn:(tx:Prisma.TransactionClient,scope:Scope)=>Promise<T>,athleteOnly=false):Promise<T> {
+export async function withScope<T>(actor:Actor,fn:(tx:Prisma.TransactionClient,scope:Scope)=>Promise<T>,athleteOnly=false,viewerRead?:ViewerRead):Promise<T> {
   return db.$transaction(async tx=>{
     if(athleteOnly && actor.role!=="ATHLETE") throw new DomainError("denied");
+    if(actor.role==="VIEWER" && !viewerRead) throw new DomainError("denied");
     const candidate=actor.role==="ATHLETE"
       ? (await tx.athleteProfile.findUnique({where:{userId:actor.id},select:{id:true}}))?.id
+      : actor.role==="VIEWER"
+      ? (await tx.viewerAssignment.findUnique({where:{viewerUserId:actor.id,revokedAt:null},select:{athleteId:true}}))?.athleteId
       : (await tx.coachAssignment.findFirst({where:{coachUserId:actor.id,revokedAt:null},select:{athleteId:true}}))?.athleteId;
     if(!candidate) throw new DomainError("denied");
     const locked=await tx.$queryRaw<{id:string}[]>`SELECT id FROM athlete_profiles WHERE id = ${candidate}::uuid FOR UPDATE`;
@@ -37,6 +41,12 @@ export async function withScope<T>(actor:Actor,fn:(tx:Prisma.TransactionClient,s
     await assertActor(tx,actor);
     if(actor.role==="COACH" && !await tx.coachAssignment.findFirst({where:{athleteId:candidate,coachUserId:actor.id,revokedAt:null},select:{id:true}})) throw new DomainError("denied");
     if(actor.role==="ATHLETE" && !await tx.athleteProfile.findFirst({where:{id:candidate,userId:actor.id},select:{id:true}})) throw new DomainError("denied");
-    return fn(tx,{actor,athleteId:candidate});
+    const viewer = actor.role==="VIEWER" ? await tx.viewerAssignment.findUnique({
+      where:{viewerUserId:actor.id,athleteId:candidate,revokedAt:null},
+    }) : null;
+    if(actor.role==="VIEWER" && (!viewer || !viewerRead || (viewerRead!=="dashboard" && !viewer[viewerRead]))) {
+      throw new DomainError("denied");
+    }
+    return fn(tx,{actor,athleteId:candidate,viewer});
   },{maxWait:10000,timeout:15000});
 }

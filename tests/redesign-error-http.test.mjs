@@ -29,7 +29,7 @@ try{
  await client.query(`GRANT SELECT ON garmin_records TO ${name}`);
  await page.getByRole('button',{name:'تلاش دوباره'}).click();
  // Retry must refetch server components, without a manual reload.
- await page.getByRole('heading',{name:'سلامت روزانه',exact:true}).waitFor();
+ await page.getByRole('heading',{name:'سلامت و ریکاوری',exact:true}).waitFor();
  console.log('Database read failure renders redacted error state; retry refetch succeeds without reload.');
 }finally{
  await browser?.close();server.kill('SIGTERM');

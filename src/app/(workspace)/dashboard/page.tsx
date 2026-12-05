@@ -1,25 +1,48 @@
-import { compareMetric } from "../../../features/body/analytics";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { Icon } from "../../../components/icon";
+import { PageHeading } from "../../../components/ui";
 import { analyticsAccess } from "../../../features/garmin/access";
 import { GarminDashboard } from "../../../features/garmin/dashboard";
-import { ActionLink,PageHeading,EmptyState } from "../../../components/ui";
-import Link from "next/link";
-import { metric, type Values } from "../../../features/body/fields";
-import { today,iso,pretty,countdown,number,diff } from "../../../lib/dates";
-import { sharedPage } from "../../../lib/read-shared";
-import { withScope } from "../../../lib/domain";
+import { SyncStatus } from "../../../features/garmin/sync-status";
 import { splitRaces } from "../../../features/races/service";
-export default async function DashboardPage(){
-  const now=today(),access=await analyticsAccess();
-  const data=await sharedPage(actor=>withScope(actor,async(tx,s)=>{
-    const races=await tx.race.findMany({where:{athleteId:s.athleteId},orderBy:[{raceDate:"asc"},{createdAt:"asc"},{id:"asc"}]});
-    const body=await tx.bodyAnalysis.findMany({where:{athleteId:s.athleteId},orderBy:[{testDate:"desc"},{testTime:"desc"},{id:"desc"}],take:2});
-    return {...splitRaces(races,now),body,garminAthleteId:actor.role==="ATHLETE"?s.athleteId:null};
-  }));
-  const featured=data.featured;
-  return <><PageHeading title="داشبورد" description={pretty(now)}/>
-    {access&&<GarminDashboard athleteId={access.athleteId} today={now} activities={access.activities} recovery={access.recovery} healthAccess={access.health} owner={access.owner}/>}
-    <div className="two-columns"><section className="panel"><div className="section-header"><h2>آخرین آنالیز بدنی</h2><Link href="/body">جزئیات</Link></div>{data.body[0]?<><p className="metric-note">{pretty(iso(data.body[0].testDate))} · {data.body[0].device}</p><div className="activity-metrics body-overview">{[["weight","وزن","kg"],["pbf","چربی بدن","%"],["smm","عضله اسکلتی","kg"]].map(([key,label,unit])=>{const value=metric(data.body[0].values as Values,key);return <span key={key}><small>{label}</small><bdi>{value===null?"ثبت نشده":number(value)+" "+unit}</bdi><small>{(()=>{const [current,previous]=data.body;if(!previous)return "بدون اندازه‌گیری پیشین";const entry=(r:typeof current)=>({...r,testDate:iso(r.testDate),values:r.values as Values});const change=compareMetric(entry(previous),entry(current),key);return change.comparable?change.delta===null?"تغییر قابل محاسبه نیست":"تغییر: "+number(change.delta)+" "+unit:"دستگاه متفاوت؛ بدون مقایسه";})()}</small></span>; })}</div></>:<EmptyState title="آنالیز بدنی ثبت نشده" description="اندازه‌گیری جدید را در بخش آنالیز بدنی ثبت کنید."/>}</section>
-    <section className="panel hero compact"><div><p className="eyebrow">{data.primary?"هدف اصلی":featured?"نزدیک‌ترین مسابقه":"اهداف مسابقه‌ای"}</p><h2 dir="auto">{featured?.name??"مسیر رسیدن به هدف"}</h2><p className="muted">{featured?pretty(iso(featured.raceDate)):"هنوز مسابقه‌ای ثبت نشده است."}</p><div className="hero-action"><ActionLink href="/races">مشاهده مسابقات</ActionLink></div></div><div className="hero-count"><span>{featured?diff(iso(featured.raceDate),now)===0?"امروز":number(diff(iso(featured.raceDate),now)):"—"}</span><p className="muted">{featured?countdown(iso(featured.raceDate),now)==="امروز"?"روز مسابقه":"روز تا مسابقه":"روز تا مسابقه"}</p></div></section>
-    </div>
+import { BodySummary } from "../../../features/workspace/body";
+import { SectionHeading } from "../../../features/workspace/cards";
+import type { Values } from "../../../features/body/fields";
+import { today, iso, pretty, countdown } from "../../../lib/dates";
+import { withScope } from "../../../lib/domain";
+
+import { requireActiveUser } from "../../../lib/session";
+
+export default async function DashboardPage() {
+  const now = today(), actor = await requireActiveUser(), access = await analyticsAccess();
+  if (actor.role === "COACH" && !access) redirect("/settings?access=denied");
+  const data = access && (access.races || access.body) ? await withScope(actor, async (tx, scope) => {
+    const where = { athleteId: scope.athleteId };
+    const [races, body] = await Promise.all([
+      !scope.viewer || scope.viewer.shareRaces ? tx.race.findMany({ where,
+        orderBy: [{ raceDate: "asc" }, { createdAt: "asc" }, { id: "asc" }] }) : null,
+      !scope.viewer || scope.viewer.shareBody ? tx.bodyAnalysis.findMany({ where,
+        orderBy: [{ testDate: "desc" }, { testTime: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }, { id: "desc" }], take: 2 }) : null,
+    ]);
+    return { goal: races && splitRaces(races, now), body: body?.map(row => ({ ...row, testDate: iso(row.testDate), values: row.values as Values })) };
+  }, false, "dashboard") : null;
+  const featured = data?.goal?.featured;
+  return <>
+    {actor.role === "VIEWER" && <p className="v3-viewer-notice">دسترسی فقط خواندنی · اطلاعاتی که ورزشکار با شما به اشتراک گذاشته است</p>}
+    <PageHeading title="وضعیت امروز" description={pretty(now)} action={access?.owner && <SyncStatus athleteId={access.athleteId}/>}/>
+    {access && <GarminDashboard access={access} today={now}/>}
+    {data?.body && <section><SectionHeading title="آخرین آنالیز بدنی" href="/body"/><BodySummary rows={data.body}/></section>}
+    {data?.goal && <section><SectionHeading title={data.goal.primary ? "هدف اصلی" : "نزدیک‌ترین مسابقه"} href="/races" label="مسابقات"/>
+      <Link href="/races" className="panel v3-link-card v3-goal" prefetch={false}>
+        <span className="garmin-sport"><Icon name="races"/></span>
+        <span className="v3-grow"><strong dir="auto">{featured?.name ?? "مسابقه‌ای در پیش نیست"}</strong>
+          {featured && <><br/><small>{pretty(iso(featured.raceDate))}</small></>}
+        </span>
+        {featured && <strong className="accent">{countdown(iso(featured.raceDate), now)}</strong>}
+      </Link>
+    </section>}
+    {(!access || !Object.values({ activities: access.activities, health: access.health, recovery: access.recovery, races: access.races, body: access.body }).some(Boolean)) &&
+      <p className="panel">اطلاعاتی برای نمایش در فضای مشترک در دسترس نیست.</p>}
   </>;
 }

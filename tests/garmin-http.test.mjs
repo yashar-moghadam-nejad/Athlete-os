@@ -1,3 +1,4 @@
+import { verifyV3Browser } from "./v3-browser.mjs";
 import {mkdir} from "node:fs/promises";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -47,6 +48,7 @@ const thief = await db.user.create({ data: {
   role: "ATHLETE", mustChangePassword: false, athleteProfile: { create: {} },
 }, include: { athleteProfile: true } });
 const athleteId = athlete.athleteProfile.id;
+let screenshotViewer;
 const bytes = Buffer.concat([Buffer.from("synthetic"), randomBytes(24)]);
 const checksum = sha(bytes);
 const assignment = await db.coachAssignment.create({ data: { athleteId, coachUserId: coach.id } });
@@ -59,6 +61,7 @@ try {
     { ...seed, sourceKey: "65", dataset: "sleep", data: { id: 65, calendarDate: now, sleepScores: { overall: { value: 85 } } } },
     { ...seed, sourceKey: now, dataset: "hrv", data: { hrvSummary: { calendarDate: now, lastNightAvg: 54 } } },
     { ...seed, sourceKey: "generic:" + now, dataset: "fitness", data: { calendarDate: now, vo2MaxValue: 45 } },
+    { ...seed, sourceKey: "cycling:" + now, dataset: "fitness", data: { calendarDate: now, vo2MaxValue: 43 } },
     { ...seed, sourceKey: "67", dataset: "detail", data: { activityName: "Synthetic future activity", summaryDTO: { lactateThresholdHeartRate: 165 } } },
     { ...seed, sourceKey: "67", dataset: "activity", duration: 500, typeKey: "unseen_future_sport", groupKey: "other",
       data: { activityName: "Synthetic future activity", customMetric: { privateNote: "private-fixture-marker" } } },
@@ -133,7 +136,9 @@ try {
     const response=await assigned(path);assert.equal(response.status,200,path);
     assert.doesNotMatch(await response.text(),/private-fixture-marker|دریافت فایل اصلی FIT|مسیر GPS/);
   }
-  assert.equal((await assigned("/health")).status,404);
+  assert.equal((await assigned("/health")).status,200);
+  assert.equal((await assigned("/health/sleep")).status,200);
+  assert.equal((await assigned("/health/energy")).status,404);
   assert.equal((await assigned(fit)).status,404);
   await share(own,1,{});
   assert.equal((await assigned("/activities")).status,404);
@@ -198,10 +203,10 @@ try {
       assert.deepEqual(accessibilityFailures,[],JSON.stringify(accessibilityFailures));
       await page.setViewportSize({width:390,height:844});
       await page.goto(origin+"/dashboard");
-      await page.getByRole("button",{name:"بیشتر",exact:true}).click();
-      await page.getByRole("dialog").waitFor({state:"visible"});
-      await page.keyboard.press("Escape");
-      assert.equal(await page.getByRole("dialog").isVisible(),false);
+      await page.getByRole("link",{name:"بیشتر",exact:true}).click();
+      await page.getByRole("heading",{name:"بیشتر",exact:true}).waitFor();
+      await page.getByRole("link",{name:/مسابقات/}).click();
+      await page.getByRole("heading",{name:"مسابقات",exact:true}).waitFor();
       await page.goto(origin+"/recovery?range=month&from="+now);
       const beforeUrl=new URL(page.url());
       await page.getByRole("link",{name:"تغییرپذیری ضربان (HRV)"}).click();
@@ -209,10 +214,32 @@ try {
       await page.getByLabel("بررسی نقاط HRV شب گذشته").fill("2");
       assert.ok(await page.getByRole("status").first().textContent());
       console.log("Chromium RTL/layout passed at 320, 360, 390, 430, 768, 1024, 1440, 1920; navigation and chart interactions passed.");
+      if (process.env.V3_BROWSER_CHECKS === "true") {
+        screenshotViewer = await db.user.create({ data: {
+          username: "viewer-" + randomUUID(), email: uniqueEmail("garmin-viewer"),
+          displayName: "Synthetic viewer", passwordHash, role: "VIEWER", mustChangePassword: false,
+        } });
+        await db.viewerAssignment.create({ data: { athleteId, viewerUserId: screenshotViewer.id,
+          shareActivities: true, shareHealth: true, shareRecovery: true, shareRaces: true, shareBody: true,
+        } });
+        const v3Page = await browserTest.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+        const v3Csrf = await v3Page.request.get(origin + "/api/auth/csrf").then(response => response.json());
+        const v3Login = await v3Page.request.post(origin + "/api/auth/callback/credentials", {
+          form: { csrfToken: v3Csrf.csrfToken, identifier: athlete.username, password: secret, callbackUrl: origin + "/dashboard" },
+          maxRedirects: 0,
+        });
+        assert.equal(v3Login.status(), 302);
+        await verifyV3Browser({ page: v3Page, browser: browserTest, origin, viewer: screenshotViewer, secret, now,
+          screenshots: process.env.V3_SCREENSHOTS });
+      }
     } finally { await browserTest.close(); }
   }
   console.log("Garmin HTTP smoke passed for athlete, coach, revoked coach, unauthenticated and cross-athlete access.");
 } finally {
+  if (screenshotViewer) {
+    await db.viewerAssignment.deleteMany({ where: { viewerUserId: screenshotViewer.id } });
+    await db.user.delete({ where: { id: screenshotViewer.id } });
+  }
   await db.garminConnection.delete({ where: { athleteId } });
   await db.garminFile.deleteMany({ where: { hash: checksum } });
   await db.coachAssignment.delete({ where: { id: assignment.id } });

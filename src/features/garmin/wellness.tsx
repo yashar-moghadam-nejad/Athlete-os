@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { duration } from "./format";
 import { TrainingOverview } from "./training";
 import { DateRangeSelector } from "../../components/date-range";
@@ -7,7 +8,7 @@ import type { GarminRecord } from "@prisma/client";
 import { PageHeading } from "../../components/ui";
 import { asDate, diff, iso, number, plus, today } from "../../lib/dates";
 import { db } from "../../lib/db";
-import { DayLabel, GarminNav, MetricCard, RawFields, Series, StackedSeries, timeLabel, type Point } from "./display";
+import { DayLabel, MetricCard, RawFields, Series, StackedSeries, timeLabel, type Point } from "./display";
 import { aggregate, at, fitness, health, hrv, list, num, object, sleep, type Metric, type Value } from "./metrics";
 
 export type Search = Record<string, string | string[] | undefined>;
@@ -77,7 +78,8 @@ async function dataStatus(athleteId: string, datasets: string[]) {
   return (latest ? "آخرین دریافت بخش " + timeLabel(latest) : "هنوز داده‌ای دریافت نشده است.") + stale + errors;
 }
 
-export async function WellnessPage({ athleteId, section, query, allowRaw = true }: { athleteId: string; section: "health" | "recovery" | "fitness"; query: Search; allowRaw?: boolean }) {
+export async function WellnessPage({ athleteId, section, query, allowRaw = true, selected, navigation }: { athleteId: string; section: "health" | "recovery" | "fitness"; query: Search; allowRaw?: boolean; selected?: string; navigation?: ReactNode }) {
+  if (selected && !query.range) query = { ...query, range: "month" };
   const { from, to, range, anchor } = resolveRange(query, section);
   const hrvTab = param(query, "tab") === "hrv";
   const primary = section === "recovery" ? hrvTab ? "hrv" : "sleep" : section;
@@ -92,9 +94,11 @@ export async function WellnessPage({ athleteId, section, query, allowRaw = true 
     }),
     allowRaw ? dataStatus(athleteId, [primary]) : Promise.resolve("نمای خواندنی اشتراک‌گذاری‌شده"),
   ]);
-  const title = section === "health" ? "سلامت روزانه" : section === "fitness" ? "عملکرد ورزشی" : "خواب و ریکاوری";
-  return <><PageHeading title={title} description="روندهای ثبت‌شده و تصویر روشن‌تری از وضعیت بدن"/><GarminNav/>
-    {section === "recovery" && <nav className="garmin-tabs" aria-label="خواب و HRV">
+  const title = section === "fitness"
+    ? selected === "load" ? "حجم و بار تمرین" : selected && Object.hasOwn(fitness, selected) ? fitness[selected as keyof typeof fitness][0] : "عملکرد ورزشی"
+    : selected ? "سلامت و ریکاوری" : section === "health" ? "سلامت روزانه" : "خواب و ریکاوری";
+  return <><PageHeading title={title} description="مشاهده روند اندازه‌گیری‌های ثبت‌شده"/>{navigation}
+    {section === "recovery" && !selected && <nav className="garmin-tabs" aria-label="خواب و HRV">
       <Link className="button" aria-current={!hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from:anchor, to, tab:"sleep"})}>خواب</Link>
       <Link className="button" aria-current={hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from:anchor, to, tab:"hrv"})}>تغییرپذیری ضربان (HRV)</Link>
     </nav>}
@@ -102,17 +106,24 @@ export async function WellnessPage({ athleteId, section, query, allowRaw = true 
     <p className="muted"><DayLabel value={from}/> تا <DayLabel value={to}/> · {status}</p>
     {section === "health" && to === today() && <p className="muted">روز جاری هنوز کامل نشده است.</p>}
     {!rows.length && <p className="panel">در بازه انتخاب‌شده داده‌ای ثبت نشده است.</p>}
-    {section === "health" && <HealthView rows={rows} from={from} to={to}/>}
+    {section === "health" && <HealthView rows={rows} from={from} to={to} selected={selected}/>}
     {section === "recovery" && (hrvTab ? <HrvView rows={rows} from={from} to={to}/> : <SleepView rows={rows} from={from} to={to} allowRaw={allowRaw}/>)}
-    {section === "fitness" && <><FitnessView rows={rows}/><TrainingOverview athleteId={athleteId} from={from} to={to}/></>}
+    {section === "fitness" && <>{selected !== "load" && <FitnessView rows={rows} selected={selected}/>}
+      {(!selected || selected === "load") && <TrainingOverview athleteId={athleteId} from={from} to={to}/>}</>}
   </>;
 }
 
-function HealthView({ rows, from, to }: { rows: GarminRecord[]; from: string; to: string }) {
+function HealthView({ rows, from, to, selected }: { rows: GarminRecord[]; from: string; to: string; selected?: string }) {
   const summaries = rows.filter(row => row.dataset === "health");
   const hearts = rows.filter(row => row.dataset === "heart");
   const seriesByDate = new Map(hearts.filter(row => row.date).map(row => [iso(row.date!), heartPoints(row.data)]));
-  const keys = Object.entries(health) as [keyof typeof health, Metric][];
+  const groups = [
+    ["energy", "انرژی", /Kilocalories$/], ["heart", "ضربان قلب", /HeartRate$/],
+    ["stress", "استرس", /Stress/], ["movement", "تحرک روزانه", /totalSteps/], ["respiration", "تنفس", /Respiration/],
+  ] as const;
+  const visible = groups.filter(([id]) => !selected || id === selected);
+  const keys = (Object.entries(health) as [keyof typeof health, Metric][]).filter(([key]) =>
+    visible.some(([, , pattern]) => pattern.test(key)));
   function values(key: keyof typeof health) {
     if (key !== "averageHeartRate") {
       const fallback = ["maxHeartRate", "minHeartRate", "restingHeartRate"].includes(key) ? localValues(hearts, key) : new Map<string, number | null>();
@@ -128,8 +139,10 @@ function HealthView({ rows, from, to }: { rows: GarminRecord[]; from: string; to
     metrics.filter(({ key }) => match.test(key)).map(({ metric, value }) => [metric, value]);
   const stacks = (pattern: RegExp) => metrics.filter(({ key }) => pattern.test(key))
     .map(({ metric, data }) => ({ metric, points: pointsByDay(from, to, data) }));
-  const groups: [string,RegExp][] = [["انرژی",/Kilocalories$/],["ضربان قلب",/HeartRate$/],["استرس",/Stress/],["تحرک روزانه",/totalSteps/],["تنفس",/Respiration/]];
-  return <>{groups.map(([title,pattern])=>{
+  if (selected && !metrics.some(m => m.value !== null) && ![...seriesByDate.values()].some(p => p.length && selected === "heart")) {
+    return <p className="panel">در بازه انتخاب‌شده اندازه‌گیری ثبت نشده است.</p>;
+  }
+  return <>{visible.map(([,title,pattern])=>{
     const present=metrics.filter(({key,value})=>pattern.test(key)&&value!==null);
     if(!present.length)return null;
     return <section key={title}><h2 className="section-header">{title}</h2><div className="garmin-grid">{present.filter(({key})=>!/StressDuration$|^(activeKilocalories|bmrKilocalories)$/.test(key)).map(({key,metric,value,coverage})=><MetricCard key={key} metric={metric} value={value} note={number(coverage)+" از "+number(diff(to,from)+1)+" روز · "+(metric[4]==="sum"?"جمع روزهای موجود":"شاخص روزهای موجود")}/>)}</div>
@@ -137,11 +150,13 @@ function HealthView({ rows, from, to }: { rows: GarminRecord[]; from: string; to
       {title==="استرس"&&<Distribution title="زمان سطوح استرس" items={distribution(/StressDuration$/)}/>}
     </section>;
   })}
-    {from === to ? <Series metric={["روند ضربان قلب", "Heart Rate Timeline", "تغییرات ضربان قلب در ساعات شبانه‌روز", "bpm"]} points={seriesByDate.get(from) ?? []}/> :
+    {from === to ? (!selected || selected === "heart") && <Series metric={["روند ضربان قلب", "Heart Rate Timeline", "تغییرات ضربان قلب در ساعات شبانه‌روز", "bpm"]} points={seriesByDate.get(from) ?? []}/> :
       <><div className="garmin-grid">
-        <StackedSeries title="ترکیب روزانه انرژی" series={stacks(/^(activeKilocalories|bmrKilocalories)$/)}/>
-        <StackedSeries title="مدت روزانه سطوح استرس" series={stacks(/StressDuration$/)}/>
-      </div><div className="garmin-grid">{metrics.filter(({ key }) => !/^(activeKilocalories|bmrKilocalories)$|StressDuration$/.test(key))
+        {stacks(/^(activeKilocalories|bmrKilocalories)$/).some(s => s.points.some(p => p.y !== null)) &&
+          <StackedSeries title="ترکیب روزانه انرژی" series={stacks(/^(activeKilocalories|bmrKilocalories)$/)}/>}
+        {stacks(/StressDuration$/).some(s => s.points.some(p => p.y !== null)) &&
+          <StackedSeries title="مدت روزانه سطوح استرس" series={stacks(/StressDuration$/)}/>}
+      </div><div className="garmin-grid">{metrics.filter(({ key,value }) => value !== null && !/^(activeKilocalories|bmrKilocalories)$|StressDuration$/.test(key))
         .map(({ key, metric, data }) => <Series key={key} metric={metric}
           points={pointsByDay(from, to, data)} bars={metric[4] === "sum"}/>)}</div></>}
   </>;
@@ -178,6 +193,8 @@ function HrvView({ rows, from, to }: { rows: GarminRecord[]; from: string; to: s
   const value = (row: Value) => at(row, "hrvValue");
   return <>{latest?.date && <p className="muted">آخرین شب در بازه · <DayLabel value={iso(latest.date)}/></p>}
     <div className="garmin-grid">{Object.entries(hrv).filter(([key]) => at(latest?.data,key) != null).map(([key, metric]) => <MetricCard key={key} metric={metric} value={at(latest?.data, key)}/>)}</div>
+    {latest && (num(at(latest.data, "hrvSummary.baseline.balancedLow")) === null ||
+      num(at(latest.data, "hrvSummary.baseline.balancedUpper")) === null) && <p className="muted">محدوده پایه شخصی ثبت نشده است.</p>}
     <Series area metric={["روند شبانه HRV", "HRV Timeline", "تغییرات HRV در شب منتخب", "ms"]}
       points={samplePoints(list(at(latest?.data, "hrvReadings")), timestamp, value)}/>
     {from !== to && <Series metric={hrv["hrvSummary.lastNightAvg"]}
@@ -190,8 +207,8 @@ function HrvView({ rows, from, to }: { rows: GarminRecord[]; from: string; to: s
   </>;
 }
 
-function FitnessView({ rows }: { rows: GarminRecord[] }) {
-  return <div className="garmin-grid">{Object.entries(fitness).map(([sport, metric]) => {
+function FitnessView({ rows, selected }: { rows: GarminRecord[]; selected?: string }) {
+  return <div className="garmin-grid">{Object.entries(fitness).filter(([sport]) => !selected || selected === sport).map(([sport, metric]) => {
     const observations = rows.filter(row => sport === "threshold" ? row.dataset === "detail" : row.sourceKey.startsWith(sport + ":"))
       .flatMap(row => {
         const value = sport === "threshold" ? num(at(row.data, "summaryDTO.lactateThresholdHeartRate")) :
