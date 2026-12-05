@@ -12,6 +12,19 @@ let browser;
 try{
  await db.garminConnection.create({data:{athleteId,validatedAt:new Date()}});
  await db.garminRecord.createMany({data:Array.from({length:400},(_,i)=>({athleteId,dataset:'hrv',sourceKey:plus(now,-i),date:asDate(plus(now,-i)),sourceHash,observedAt:new Date(),data:{hrvSummary:{lastNightAvg:i%17===0?null:50+i%10,weeklyAvg:54,baseline:{balancedLow:40,balancedUpper:70}}}}))});
+ const sports=['running','cycling','swimming','gym'];
+ // Exercise type discovery and range paging against five years of synthetic history.
+ for(let start=0;start<7300;start+=1000) {
+  await db.garminRecord.createMany({data:Array.from({length:Math.min(1000,7300-start)},(_,offset)=>{
+   const i=start+offset, groupKey=sports[i%sports.length], day=asDate(plus(now,-Math.floor(i/4)));
+   return {athleteId,dataset:'activity',sourceKey:String(1000+i),date:day,occurredAt:new Date(+day+i%4*3600000),
+    groupKey,typeKey:groupKey,duration:1200+i%600,distance:2500+i%500,sourceHash,observedAt:day,
+    data:{activityName:'Synthetic '+groupKey,averageSpeed:3+i%10/10}};
+  })});
+ }
+ const plan=await db.$queryRaw`EXPLAIN (ANALYZE, BUFFERS) SELECT "typeKey" FROM garmin_records
+  WHERE "athleteId" = ${athleteId}::uuid AND dataset = 'activity' AND "typeKey" IS NOT NULL GROUP BY "typeKey"`;
+ console.log('Type discovery plan:',plan.map(row=>row['QUERY PLAN']).join('\n'));
  await db.garminRecord.create({data:{athleteId,dataset:'activity',sourceKey:'999',date:asDate(now),groupKey:'running',duration:20000,sourceHash,observedAt:new Date(),data:{activityName:'Long fixture'}}});
  await db.garminFile.create({data:{hash:sourceHash,bytes:Buffer.from('isolated fixture'),length:16}});
  await db.garminFileLink.create({data:{athleteId,activityId:'999',hash:sourceHash,status:'decoded',parserVersion:'fixture'}});
@@ -23,6 +36,21 @@ try{
  const csrf=await page.request.get(origin+'/api/auth/csrf').then(r=>r.json());
  const login = await page.request.post(origin+'/api/auth/callback/credentials',{form:{csrfToken:csrf.csrfToken,email:user.email,password,callbackUrl:origin+'/dashboard'},maxRedirects:0});
  assert.equal(new URL(login.headers().location, origin).pathname, '/dashboard', 'isolated performance account must sign in');
+ const routes=['/login','/dashboard','/activities?range=year','/activities/999',
+  '/health','/recovery?tab=hrv&range=year','/body','/races','/activities/999?tab=samples'];
+ const http=[];
+ for(const path of routes){
+  const times=[];
+  let bytes=0;
+  for(let i=0;i<6;i++){
+   const start=performance.now(),response=await page.request.get(origin+path);
+   assert.equal(response.status(),200,path);
+   bytes=(await response.body()).length;
+   if(i>0)times.push(performance.now()-start);
+  }
+  http.push({path,medianMs:Math.round(times.sort((a,b)=>a-b)[2]),decodedBytes:bytes});
+ }
+ console.log('Warm HTTP medians:',JSON.stringify(http));
  const measurements=[];
  for(const path of ['/recovery?tab=hrv&range=year','/activities/999?tab=charts']){
   const start=performance.now();await page.goto(origin+path);await page.locator('.garmin-series').first().waitFor();

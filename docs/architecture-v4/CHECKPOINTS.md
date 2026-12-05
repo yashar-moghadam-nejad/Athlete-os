@@ -22,7 +22,7 @@ Status: IN_PROGRESS
 
 ## AR-02 — Scope and technical debt
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-03 — Performance baseline
 
@@ -30,35 +30,35 @@ Status: IN_PROGRESS
 
 ## AR-04 — Architecture decisions
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-05 — Application services
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-06 — Authorization
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-07 — Metric semantics
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-08 — PostgreSQL and data access
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-09 — Worker and infrastructure
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-10 — Codebase cleanup
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-11 — Reliability and security
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-12 — Regression and performance validation
 
@@ -66,15 +66,15 @@ Status: NOT_STARTED
 
 ## AR-13 — Documentation
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-14 — GitHub housekeeping
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-15 — MCP readiness
 
-Status: NOT_STARTED
+Status: IN_PROGRESS
 
 ## AR-16 — Delivery
 

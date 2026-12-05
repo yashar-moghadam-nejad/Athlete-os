@@ -14,3 +14,5 @@
 - Known defects: audit pending.
 - Next action: inventory sources and run baseline validation.
 - Resume: fetch origin, compare local and remote working refs without rewriting history, inspect git status, then read this file and CHECKPOINTS.md before continuing. Use synthetic data only.
+
+Baseline work: local Node 24, PostgreSQL 16 and Chromium are available. All 26 existing local unit/database/supervisor tests passed, with two baseline lint warnings. The first builds exhausted overlay space; the host production build retry passed. Synthetic benchmark and HTTP suite are running separately against the built staging source. Audit and boundary implementation are active; checkpoint results below and in the evidence files supersede earlier entries.
