@@ -46,6 +46,10 @@ Use Node.js 24 and npm. Run PostgreSQL 16 locally, either directly or with Docke
 ```sh
 npm ci
 docker compose up -d db
+# Load your trusted local assignments for scripts that read process.env.
+set -a
+. ./.env
+set +a
 npm run db:generate
 npm run db:migrate
 npm run check:db

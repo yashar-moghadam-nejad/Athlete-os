@@ -13,3 +13,9 @@ compose.yaml
 *.FIT
 *.dump
 *.sql.gz
+**/*.pem
+**/*.key
+coverage
+out
+build
+.vercel
