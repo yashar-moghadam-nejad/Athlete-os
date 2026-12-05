@@ -38,7 +38,9 @@ jobs:
       - run: npm run test:garmin
       - run: node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs
       - name: Build deployment image
-        run: docker build -t athlete-os:check .
+        run: |
+          time docker build -t athlete-os:check .
+          docker image inspect athlete-os:check --format 'Image bytes: {{.Size}}'
       - name: Smoke test container
         run: |
           export AUTH_SECRET="$(openssl rand -hex 32)"
@@ -100,4 +102,4 @@ jobs:
           docker run --rm --network host -e DATABASE_URL athlete-os:check npm --prefix /app/operator run db:migrate
           node --input-type=module -e 'import {randomBytes} from "node:crypto"; const account=(role)=>({email:role+"@example.invalid",displayName:"Synthetic "+role,password:randomBytes(24).toString("hex")}); process.stdout.write(JSON.stringify({athlete:account("athlete"),coach:account("coach")}))' | docker run --rm -i --network host -e DATABASE_URL athlete-os:check node /app/operator/scripts/provision-users.mjs
           node --input-type=module -e 'import {randomBytes} from "node:crypto"; process.stdout.write(JSON.stringify({username:"fixture-viewer",email:"viewer@example.invalid",displayName:"Synthetic Viewer",password:randomBytes(24).toString("hex")}))' | docker run --rm -i --network host -e DATABASE_URL athlete-os:check node /app/operator/scripts/provision-viewer.mjs
-          node --input-type=module -e 'import assert from "node:assert/strict"; import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); try { const r=await c.query("SELECT count(*)::int AS n FROM users WHERE must_change_password AND is_active"); assert.equal(r.rows[0].n,3); const v=await c.query("SELECT role, username FROM users WHERE username = 'fixture-viewer'"); assert.deepEqual(v.rows,[{role:"VIEWER",username:"fixture-viewer"}]); const grants=await c.query("SELECT count(*)::int AS n FROM viewer_assignments"); assert.equal(grants.rows[0].n,0); const a=await c.query("SELECT count(*)::int AS n FROM coach_assignments WHERE revoked_at IS NULL"); assert.equal(a.rows[0].n,1); } finally { await c.end(); }'
+          node --input-type=module -e 'import assert from "node:assert/strict"; import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); try { const r=await c.query("SELECT count(*)::int AS n FROM users WHERE must_change_password AND is_active"); assert.equal(r.rows[0].n,3); const v=await c.query("SELECT role, username FROM users WHERE username = $1", ["fixture-viewer"]); assert.deepEqual(v.rows,[{role:"VIEWER",username:"fixture-viewer"}]); const grants=await c.query("SELECT count(*)::int AS n FROM viewer_assignments"); assert.equal(grants.rows[0].n,0); const a=await c.query("SELECT count(*)::int AS n FROM coach_assignments WHERE revoked_at IS NULL"); assert.equal(a.rows[0].n,1); } finally { await c.end(); }'
