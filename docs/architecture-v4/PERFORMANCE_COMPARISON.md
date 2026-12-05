@@ -17,3 +17,19 @@ See [environment and methodology](PERFORMANCE_BASELINE.md). Route latencies are 
 | 20,000-sample FIT chart and input | 425 ms | 438 ms | +13 ms (+3.1%) | — |
 
 The annual chart preserved 244 SVG markers and the FIT chart preserved 1,036. All 200 original FIT pages remain available. Full-chart FIT timing varied between baseline runs (386–724 ms), so +13 ms is within run variance. Dashboard, health and login differences are within a few milliseconds. The largest response bodies were annual HRV at 196,505 decoded bytes and the activity history at 83,531. This suite does not partition client JavaScript payload, CPU, peak RSS, Postgres pool behavior, or live worker contention.
+
+## Build and startup
+
+Clean production builds ran sequentially from fresh archives with the same locked dependency tree, Node, Turbopack worker limits and no pre-existing `.next` cache. Startup is child-process spawn to HTTP liveness on loopback, with 25 ms polling. RSS is a single process snapshot after liveness.
+
+| Measurement | Staging | V4 | Difference |
+|---|---:|---:|---:|
+| Clean build wall time | 19.052 s | 14.844 s | −4.208 s (−22.1%) |
+| Build user CPU time | 26.461 s | 22.330 s | −4.131 s (−15.6%) |
+| Build system CPU time | 7.275 s | 3.948 s | −3.327 s (−45.7%) |
+| Standalone output, rounded | 120 MiB | 120 MiB | 0 MiB at this resolution |
+| Startup to first liveness | 495 ms | 450 ms | −45 ms (−9.1%) |
+| RSS after liveness | 80,496 KiB | 80,996 KiB | +500 KiB (+0.6%) |
+| Docker image footprint | Local disk exhaustion | CI image build and inspection | No comparable local image result |
+
+These are single build/start runs; clean build size stayed comparable, and timing alone does not establish a sustained improvement. Docker's local VFS build failed with `ENOSPC` on the 8 GiB overlay. GitHub Actions built the staging image and exercised runtime and operator steps on disposable CI infrastructure. Darkube CPU, memory, image footprint, worker contention and hosted performance remain unverified.
