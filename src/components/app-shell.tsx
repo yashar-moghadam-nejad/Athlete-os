@@ -1,51 +1,30 @@
 "use client";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { garminPages } from "../features/garmin/navigation";
-
+import { useState, type ReactNode } from "react";
+import { Icon } from "./icon";
+import { Modal } from "./dialog";
 const items = [
-  { href: "/dashboard", label: "داشبورد", icon: "◈" },
-  { href: "/races", label: "مسابقات", icon: "⚑" },
-  { href: "/body", label: "آنالیز بدنی", icon: "◎" },
-  { href: "/settings", label: "تنظیمات", icon: "⚙" },
-] as const;
-
-export function AppShell({ children, accountLabel, garmin }: { children: ReactNode; accountLabel: string; garmin: boolean }) {
+  ["dashboard", "داشبورد"], ["activities", "فعالیت‌ها"], ["performance", "عملکرد ورزشی"],
+  ["recovery", "ریکاوری"], ["health", "سلامت"], ["body", "آنالیز بدنی"], ["races", "مسابقات"], ["settings", "تنظیمات"],
+];
+export function AppShell({ children, accountLabel }: { children: ReactNode; accountLabel: string; garmin?: boolean }) {
   const pathname = usePathname();
-  const active = pathname === "/" ? "/dashboard" : pathname;
-  function navigation(mobile: boolean) {
-    return <nav className={mobile ? "mobile-nav" + (garmin ? " mobile-nav-garmin" : "") : "side-nav"} aria-label={mobile ? "منوی موبایل" : "منوی اصلی"}>
-      {items.map(item => <Link key={item.href} href={item.href} aria-current={active === item.href ? "page" : undefined} className="nav-link">
-        <span className="nav-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span>
-      </Link>)}
-      {garmin && (mobile ? <Link className="nav-link" href="/garmin/health" aria-current={active.startsWith("/garmin/") ? "page" : undefined}>
-        <span className="nav-icon" aria-hidden="true">⌁</span><span>گارمین</span>
-      </Link> : <details className="garmin-sidebar" open={active.startsWith("/garmin/") || undefined}>
-        <summary className="nav-link">گارمین</summary>
-        {garminPages.map(([id, title]) => <Link className="nav-link" key={id} href={"/garmin/" + id}
-          aria-current={active.startsWith("/garmin/" + id) ? "page" : undefined}>{title}</Link>)}
-      </details>)}
-    </nav>;
-  }
+  const active = pathname.replace("/garmin/fitness", "/performance").replace("/garmin/", "/");
+  const [more, setMore] = useState(false);
+  const selected = (id: string) => active === "/" + id || active.startsWith("/" + id + "/");
+  const link = ([id, title]: string[]) => <Link key={id} href={"/" + id} className="nav-link" aria-current={selected(id) ? "page" : undefined} onClick={() => setMore(false)}><Icon name={id}/><span>{title}</span></Link>;
   return <div className="app-shell">
     <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
-    <aside className="sidebar">
-      <Link href="/dashboard" className="brand" aria-label="Athlete OS، داشبورد">ATHLETE<span>OS</span></Link>
-      <p className="muted brand-sub">سیستم مدیریت ورزشکار</p>
-      {navigation(false)}
-      <p className="side-note">محیط آزمایشی · نسخه MVP</p>
+    <aside className="sidebar"><Link href="/dashboard" className="brand">ATHLETE<span>OS</span></Link><p className="muted brand-sub">مسیر پیشرفت شما</p>
+      <nav className="side-nav" aria-label="منوی اصلی">{items.map(link)}</nav>
+      <Link href="/settings" className="account-link side-note">حساب {accountLabel}</Link>
     </aside>
     <main id="main-content" className="workspace" tabIndex={-1}>
-      <div className="workspace-top">
-        <Link href="/dashboard" className="brand mobile-brand" aria-label="Athlete OS، داشبورد">ATHLETE<span>OS</span></Link>
-        <span className="preview-tag">محیط آزمایشی</span>
-        <Link href="/settings" className="account-link">{accountLabel}</Link>
-      </div>
-      {children}
-      <footer className="workspace-foot">Athlete OS · محیط آزمایشی</footer>
+      <div className="workspace-top"><Link href="/dashboard" className="brand mobile-brand">ATHLETE<span>OS</span></Link><span className="muted">تمرین · ریکاوری · پیشرفت</span><Link href="/settings" className="account-link">{accountLabel}</Link></div>
+      {children}<footer className="workspace-foot">Athlete OS</footer>
     </main>
-    {navigation(true)}
+    <nav className="mobile-nav" aria-label="منوی موبایل">{items.slice(0, 4).map(link)}<button type="button" className="nav-link" aria-label="بیشتر" aria-haspopup="dialog" aria-expanded={more} aria-current={items.slice(4).some(([id]) => selected(id)) ? "page" : undefined} onClick={() => setMore(true)}><Icon name="more"/><span>بیشتر</span></button></nav>
+    <Modal open={more} title="بیشتر" onClose={() => setMore(false)}><nav aria-label="سایر بخش‌ها">{items.slice(4).map(link)}</nav></Modal>
   </div>;
 }

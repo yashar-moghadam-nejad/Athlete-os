@@ -1,18 +1,15 @@
+import { DateRangeSelector } from "../../components/date-range";
+import { resolveAnalyticsRange } from "../../lib/analytics-range";
 import Link from "next/link";
 import type { GarminRecord } from "@prisma/client";
 import { PageHeading } from "../../components/ui";
-import { asDate, diff, iso, number, plus, today, validISO, weekStart } from "../../lib/dates";
+import { asDate, diff, iso, number, plus, today } from "../../lib/dates";
 import { db } from "../../lib/db";
 import { DayLabel, GarminNav, MetricCard, RawFields, Series, StackedSeries, timeLabel, type Point } from "./display";
 import { aggregate, at, fitness, health, hrv, list, num, object, sleep, type Metric, type Value } from "./metrics";
 
 export type Search = Record<string, string | string[] | undefined>;
 export const param = (query: Search, key: string) => typeof query[key] === "string" ? query[key] : undefined;
-const dayMs = 86_400_000;
-const chosenDate = (query: Search, key: string, fallback: string) => {
-  const value = param(query, key);
-  return value && validISO(value) && value >= "1980-01-01" && value <= today() ? value : fallback;
-};
 const absoluteDate = (value: Value) => {
   if (typeof value !== "string" && typeof value !== "number") return null;
   const timestamp = new Date(typeof value === "number" ? value : /Z$|[+-]\d\d:\d\d$/.test(value) ? value : value + "Z");
@@ -43,40 +40,7 @@ export function heartPoints(data: Value) {
   return time === null || heart === null ? [] : samplePoints(list(at(data, "heartRateValues")), row => list(row)[time], row => list(row)[heart]);
 }
 
-export function RangeFilter({ from, to, range, tab }: { from: string; to: string; range: string; tab?: string }) {
-  return <form className="panel garmin-filter">
-    {tab && <input type="hidden" name="tab" value={tab}/>}
-    <label className="field">بازه<select name="range" defaultValue={range}>
-      <option value="day">روز</option><option value="week">هفته</option><option value="month">ماه</option>
-      <option value="half">شش ماه اخیر</option><option value="year">سال</option><option value="custom">سفارشی</option>
-    </select></label>
-    <label className="field">تاریخ مبنا / از<input name="from" type="date" defaultValue={from}/></label>
-    <label className="field">تا (بازه سفارشی)<input name="to" type="date" defaultValue={to}/></label>
-    <button className="button" type="submit">نمایش</button>
-  </form>;
-}
-
-export function resolveRange(query: Search, section: string) {
-  const current = today();
-  const raw = param(query, "range") ?? (section === "fitness" ? "half" : section === "recovery" ? "week" : "day");
-  const range = ["day", "week", "month", "half", "year", "custom"].includes(raw) ? raw : "day";
-  const anchor = chosenDate(query, "from", current);
-  let from = anchor, to = anchor;
-  if (range === "week") { from = weekStart(anchor); to = plus(from, 6); }
-  if (range === "month") {
-    from = anchor.slice(0, 7) + "-01";
-    const next = new Date(+asDate(from));
-    next.setUTCMonth(next.getUTCMonth() + 1);
-    to = iso(new Date(+next - dayMs));
-  }
-  if (range === "half") from = plus(anchor, -182);
-  if (range === "year") { from = anchor.slice(0, 4) + "-01"; to = anchor.slice(0, 4) + "-12-31"; }
-  if (range === "custom") {
-    to = chosenDate(query, "to", current);
-    if (to < from) [from, to] = [to, from];
-  }
-  return { from, to: to > current ? current : to, anchor, range };
-}
+export const resolveRange = resolveAnalyticsRange;
 
 function Distribution({ title, items, donut = false }: { title: string; items: [Metric, number | null][]; donut?: boolean }) {
   const present = items.filter((item): item is [Metric, number] => item[1] !== null);
@@ -112,7 +76,7 @@ async function dataStatus(athleteId: string, datasets: string[]) {
 }
 
 export async function WellnessPage({ athleteId, section, query }: { athleteId: string; section: "health" | "recovery" | "fitness"; query: Search }) {
-  const { from, to, anchor, range } = resolveRange(query, section);
+  const { from, to, range } = resolveRange(query, section);
   const hrvTab = param(query, "tab") === "hrv";
   const primary = section === "recovery" ? hrvTab ? "hrv" : "sleep" : section;
   const datasets = section === "health" ? ["health", "heart"] : section === "fitness" ? ["fitness", "detail"] : [primary];
@@ -126,13 +90,13 @@ export async function WellnessPage({ athleteId, section, query }: { athleteId: s
     }),
     dataStatus(athleteId, [primary]),
   ]);
-  const title = section === "health" ? "سلامت روزانه" : section === "fitness" ? "آمادگی جسمانی" : "خواب و ریکاوری";
-  return <><PageHeading title={title} description="Garmin Connect"/><GarminNav/>
+  const title = section === "health" ? "سلامت روزانه" : section === "fitness" ? "عملکرد ورزشی" : "خواب و ریکاوری";
+  return <><PageHeading title={title} description="روندهای ثبت‌شده و تصویر روشن‌تری از وضعیت بدن"/><GarminNav/>
     {section === "recovery" && <nav className="garmin-tabs" aria-label="خواب و HRV">
-      <Link className="button" aria-current={!hrvTab ? "page" : undefined} href="?tab=sleep">خواب</Link>
-      <Link className="button" aria-current={hrvTab ? "page" : undefined} href="?tab=hrv">تغییرپذیری ضربان (HRV)</Link>
+      <Link className="button" aria-current={!hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from, to, tab:"sleep"})}>خواب</Link>
+      <Link className="button" aria-current={hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from, to, tab:"hrv"})}>تغییرپذیری ضربان (HRV)</Link>
     </nav>}
-    <RangeFilter from={anchor} to={to} range={range} tab={section === "recovery" ? hrvTab ? "hrv" : "sleep" : undefined}/>
+    <DateRangeSelector query={query} section={section}/>
     <p className="muted"><DayLabel value={from}/> تا <DayLabel value={to}/> · {status}</p>
     {section === "health" && to === today() && <p className="muted">روز جاری هنوز کامل نشده است.</p>}
     {!rows.length && <p className="panel">در بازه انتخاب‌شده داده‌ای ثبت نشده است.</p>}
@@ -162,7 +126,7 @@ function HealthView({ rows, from, to }: { rows: GarminRecord[]; from: string; to
     metrics.filter(({ key }) => match.test(key)).map(({ metric, value }) => [metric, value]);
   const stacks = (pattern: RegExp) => metrics.filter(({ key }) => pattern.test(key))
     .map(({ metric, data }) => ({ metric, points: pointsByDay(from, to, data) }));
-  return <><div className="garmin-grid">{metrics.map(({ key, metric, value, coverage }) =>
+  return <><div className="garmin-grid">{metrics.filter(({value, key}) => value !== null && !/StressDuration$|^(activeKilocalories|bmrKilocalories)$/.test(key)).map(({ key, metric, value, coverage }) =>
     <MetricCard key={key} metric={metric} value={value}
       note={number(coverage) + " از " + number(diff(to, from) + 1) + " روز · " +
         (from === to ? "تاریخ منبع" : metric[4] === "sum" ? "جمع روزهای دارای داده" : metric[4] === "min" ? "کمینه روزها" :
@@ -185,7 +149,7 @@ function SleepView({ rows, from, to }: { rows: GarminRecord[]; from: string; to:
   const latest = rows.at(-1);
   const stage = Object.entries(sleep).filter(([key]) => /^(deep|light|rem|awake|unmeasurable)SleepSeconds$/.test(key));
   return <>{latest && <p className="muted">آخرین شب در بازه · {latest.date && <DayLabel value={iso(latest.date)}/>}</p>}
-    <div className="garmin-grid">{Object.entries(sleep).map(([key, metric]) => {
+    <div className="garmin-grid">{Object.entries(sleep).filter(([key]) => at(latest?.data,key) != null && !/^(deep|light|rem|awake|unmeasurable)SleepSeconds$/.test(key)).map(([key, metric]) => {
       const field = at(latest?.data, key);
       const timestamp = key.endsWith("TimestampGMT") ? absoluteDate(field) : null;
       return <MetricCard key={key} metric={metric} value={timestamp ? timeLabel(timestamp) : field}
@@ -199,10 +163,10 @@ function SleepView({ rows, from, to }: { rows: GarminRecord[]; from: string; to:
       {Object.entries(sleep).filter(([key]) => /^(sleepTimeSeconds|napTimeSeconds|avgHeartRate|averageRespirationValue)$|^sleepScores/.test(key)).map(([key, metric]) =>
         <Series key={key} metric={metric} points={pointsByDay(from, to, localValues(rows, key))} bars={key.endsWith("Seconds")}/>)}
     </div>}
-    {rows.length > 0 && <section className="panel"><h3>اطلاعات کامل شب‌ها</h3>{rows.map(row =>
+    {rows.length > 0 && <details className="panel"><summary>اطلاعات کامل شب‌ها</summary>{rows.map(row =>
       <details key={row.sourceKey}><summary>{row.date && <DayLabel value={iso(row.date)}/>}</summary>
         <RawFields data={row.data} known={sleep}/>
-      </details>)}</section>}
+      </details>)}</details>}
   </>;
 }
 
@@ -211,7 +175,7 @@ function HrvView({ rows, from, to }: { rows: GarminRecord[]; from: string; to: s
   const timestamp = (row: Value) => at(row, "readingTimeGMT");
   const value = (row: Value) => at(row, "hrvValue");
   return <>{latest?.date && <p className="muted">آخرین شب در بازه · <DayLabel value={iso(latest.date)}/></p>}
-    <div className="garmin-grid">{Object.entries(hrv).map(([key, metric]) => <MetricCard key={key} metric={metric} value={at(latest?.data, key)}/>)}</div>
+    <div className="garmin-grid">{Object.entries(hrv).filter(([key]) => at(latest?.data,key) != null).map(([key, metric]) => <MetricCard key={key} metric={metric} value={at(latest?.data, key)}/>)}</div>
     <Series metric={["روند شبانه HRV", "HRV Timeline", "تغییرات HRV در شب منتخب", "ms"]}
       points={samplePoints(list(at(latest?.data, "hrvReadings")), timestamp, value)}/>
     {from !== to && <Series metric={hrv["hrvSummary.lastNightAvg"]}
