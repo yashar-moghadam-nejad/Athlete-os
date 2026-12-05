@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import {today,asDate,plus} from '../src/lib/dates.ts';
 const {chromium}=await import(process.env.GARMIN_PLAYWRIGHT_MODULE);
 assert.equal(new URL(process.env.DATABASE_URL??'').pathname,'/athlete_os_test');
+if(process.env.ATHLETE_PERF_QUERY_COUNTS==='true')
+ assert.ok(['127.0.0.1','localhost','[::1]'].includes(new URL(process.env.DATABASE_URL).hostname),'Query instrumentation requires a disposable loopback database');
 const db=new PrismaClient(),password=randomBytes(24).toString('hex');
 const user=await db.user.create({data:{email:randomUUID()+'@example.invalid',displayName:'Performance fixture',role:'ATHLETE',passwordHash:await hash(password),mustChangePassword:false,athleteProfile:{create:{}}},include:{athleteProfile:true}});
 const athleteId=user.athleteProfile.id,now=today(),sourceHash=randomBytes(32).toString('hex');
@@ -49,7 +51,18 @@ try{
    bytes=(await response.body()).length;
    if(i>0)times.push(performance.now()-start);
   }
-  http.push({path,medianMs:Math.round(times.sort((a,b)=>a-b)[2]),decodedBytes:bytes});
+  let statements;
+  if(process.env.ATHLETE_PERF_QUERY_COUNTS==='true'){
+   // The extension reset is only for an isolated benchmark server. Timing above excludes instrumentation.
+   await db.$queryRaw`SELECT pg_stat_statements_reset()::text`;
+   const response=await (path==='/login'?publicRequest.request:page.request).get(origin+path);
+   assert.equal(response.status(),200,path);
+   const [count]=await db.$queryRaw`SELECT COALESCE(SUM(calls),0)::int AS count FROM pg_stat_statements
+     WHERE dbid = (SELECT oid FROM pg_database WHERE datname=current_database())
+       AND query NOT ILIKE '%pg_stat_statements%'`;
+   statements=count.count;
+  }
+  http.push({path,medianMs:Math.round(times.sort((a,b)=>a-b)[2]),decodedBytes:bytes,statements});
  }
  console.log('Warm HTTP medians:',JSON.stringify(http));
  await publicRequest.close();

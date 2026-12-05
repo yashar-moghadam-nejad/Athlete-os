@@ -1,23 +1,99 @@
 # Athlete OS
 
-وب‌اپلیکیشن شخصی ورزشکار و مربی — MVP فعلی: مسابقات و آنالیز بدنی. [تغییر دامنه ۲ دسامبر ۲۰۲۶](docs/SCOPE-20261202.md).
+Athlete OS is a private Persian RTL workspace for reviewing athletic activity, health, recovery and competition records. Its mobile-first web application can be installed as a PWA. The Athlete owns the workspace and controls data sharing with a Coach and Viewers.
 
-## وضعیت
-بسته راه‌اندازی اولیه است؛ اپلیکیشن Next.js هنوز تولید یا build نشده و دیتابیس متصل نیست. این فایل‌ها را به مخزن خصوصی منتقل کنید. پروتوتایپ `docs/prototype.html` صرفاً مرجع رابط کاربری است و احراز هویت واقعی ندارد.
+## Project status and functionality
 
-## مرجع‌ها
-- `docs/BRD.md`: نیازمندی‌های تایید شده
-- `docs/TECHNICAL-DESIGN.md`: معماری تایید شده
-- `docs/prototype.html`: نمونه تعاملی رابط
-- `AGENTS.md`: دستورالعمل Codex
+V3 established the approved workspace interface. V4 is a maintenance release focused on authorized analytics services, query and chart efficiency, operator tooling and documentation. See [current scope](docs/CURRENT_SCOPE.md) for what ships, and the [V4 delivery record](docs/architecture-v4/DELIVERY_REPORT.md) for verification status.
 
-## راه‌اندازی محلی
-1. Git و Node.js LTS سازگار با نسخه Next.js و Docker Desktop را نصب کنید. Docker را اجرا کنید.
-2. در مخزن خصوصی، با Codex طبق `AGENTS.md` پروژه Next.js را ایجاد کنید. CLI رسمی را در پوشه موقت خالی اجرا کنید و فایل‌های scaffold را بدون بازنویسی مستندات، README و قواعد gitignore به ریشه مخزن منتقل کنید. نسخه‌های نصب‌شده و package-lock.json را ثبت کنید.
-3. برای DB آزمایشی، `Copy-Item .env.example .env` را در PowerShell اجرا کنید. مقدار `POSTGRES_PASSWORD` را با یک رمز تصادفی قوی hex و مقدار `DATABASE_URL` را با همان رمز جایگزین کنید. `AUTH_SECRET` مستقل نیز تولید کنید؛ فایل .env را commit نکنید. می‌توانید برای تولید هر مقدار مستقل از `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` استفاده کنید.
-4. `docker compose up -d db` و سپس `docker compose ps` و `docker compose exec db pg_isready -U athlete -d athlete_os` را اجرا کنید. این فقط سلامت DB را بررسی می‌کند؛ اتصال برنامه باید جداگانه تست شود.
-5. پس از scaffold، `npm ci`، `npm run lint`، `npx tsc --noEmit`، `npm run build` و `npm run dev` را اجرا کنید. صفحه `http://localhost:3000` باید قابل مشاهده باشد. در صورت نبود اسکریپت lint، ابتدا اسکریپت ESLint را طبق نسخه نصب‌شده تنظیم کنید.
-6. پس از تأیید، commit و push به staging. مهاجرت Prisma و احراز هویت در Issue بعدی.
+- **Today** shows a chart-free briefing with the Tehran-week totals from completed activities, latest activity, condition metrics, sport fitness, body measurements and a featured competition.
+- **Activities** provides Garmin history, sport/date filters, running, cycling, swimming, strength and multisport details, and recorded FIT charts and sample paging.
+- **Health and Recovery** covers sleep, HRV, heart rate, energy expenditure, stress, respiration and movement where Garmin provides them.
+- **Progress** covers running and cycling VO₂ Max, observed training load and threshold metrics, and device-aware InBody records.
+- **More** links competitions, account/permissions settings, Garmin sync status, PWA installation and sign-out.
 
-## نکات
-compose.yaml فقط برای توسعه محلی است؛ PostgreSQL به 127.0.0.1 محدود شده است. اگر پورت 5432 اشغال است پورت میزبان و DATABASE_URL را با هم تغییر دهید. برای توقف از `docker compose stop` استفاده کنید؛ حذف volume داده‌ها را از بین می‌برد. برای production از سرویس جداگانه و secrets پنل استفاده شود. هیچ سرویس دارکوبی ایجاد نشده است.
+The Athlete manages their records, grants and connection. An active assigned Coach can manage competitions, read body records and view enabled analytics areas. A Viewer reads explicitly granted areas and manages their own password. See the [security model](docs/SECURITY_MODEL.md).
+
+## Screenshots
+
+Synthetic fixtures from the isolated V3 validation suite.
+
+| Today on mobile | Health and Recovery on mobile |
+|---|---|
+| ![Persian RTL dashboard](docs/redesign-v3/screenshots/01-today-mobile.png) | ![Persian RTL health overview](docs/redesign-v3/screenshots/03-health-mobile.png) |
+
+[Additional screen captures and viewport evidence](docs/redesign-v3/VALIDATION.md#screen-captures-and-design-comparison)
+
+## Stack and architecture
+
+Next.js App Router, React, strict TypeScript, Tailwind CSS, PostgreSQL, Prisma, Auth.js, Argon2id, Zod, Garmin FIT SDK, Docker and GitHub Actions. Darkube hosts the existing deployment.
+
+```mermaid
+flowchart LR
+  PWA["Web and PWA"] --> Auth["Identity and athlete scope"]
+  Auth --> App["Application services and analytics"]
+  App --> Postgres[(PostgreSQL)]
+  Garmin["Garmin Personal API"] --> Worker["Garmin worker and adapters"]
+  Worker --> Postgres
+```
+
+`src/app` contains web routes and actions. `src/features` implements feature services and views. `src/components` and `src/lib` provide shared UI and policies. `prisma` holds the schema and immutable migrations. `scripts` holds operator tooling, `tests` holds synthetic validation, and `docs` holds active and historical references. [Architecture and module guide](docs/ARCHITECTURE.md)
+
+## Local development and database
+
+Use Node.js 24 and npm. Run PostgreSQL 16 locally, either directly or with Docker Compose. Create an ignored `.env` from [.env.example](.env.example). Set unique random values for the database password and `AUTH_SECRET`. Set `AUTH_URL` to the exact local origin and `DATABASE_URL` to your disposable database. Use matching values in the Compose password and URL. Leave the Garmin scheduler disabled during local development.
+
+```sh
+npm ci
+docker compose up -d db
+npm run db:generate
+npm run db:migrate
+npm run check:db
+npm run dev
+```
+
+Open `http://localhost:3000`. Use `npm run build` then `npm start` for a local production-mode run. Set `NEXT_TELEMETRY_DISABLED=1`, `TOKIO_WORKER_THREADS=1` and `RAYON_NUM_THREADS=1` on constrained builders as in the Dockerfile. See [development and testing](docs/DEVELOPMENT.md).
+
+## Initial users and account recovery
+
+These operations require a trusted operator environment with a migrated database and generated Prisma client. Supply JSON on stdin through a protected input source. `npm run db:provision` accepts `athlete` and `coach` objects with `email`, `displayName` and unique temporary `password` values. On an existing workspace, the operator can create a Viewer identity using `node scripts/provision-viewer.mjs` with `email`, `username`, `displayName` and `password`. The athlete then assigns that identity and selects grants in Settings. `node scripts/reset-password.mjs` accepts `email` and a temporary `password`, invalidates prior sessions and requires password change at next login. [Deployment and operator commands](docs/DEPLOYMENT.md)
+
+## Garmin integration and synchronization
+
+Garmin configuration is an owner action that requires the official Personal API key, confirmed profile ID and the applicable account terms. Keep the key in trusted runtime secrets. The worker observes recorded sync state, applies quotas/backoff and resumes durable cursors. Use `npm run garmin:sync` for an explicitly authorized invocation with a configured database. The staging image can start the supervisor's five-minute scheduler using `GARMIN_SCHEDULER_ENABLED=true`. See [environment variables and maintenance](docs/GARMIN-OPERATIONS.md) and [provider restrictions](docs/MCP_READINESS.md).
+
+## Tests and production build
+
+```sh
+npm run lint
+npm run typecheck
+npm run build
+npm run test:auth-db
+npm run test:garmin
+node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs
+npm audit --omit=dev --audit-level=high
+```
+
+The DB tests need a migrated disposable database. HTTP and browser validation use a production-mode build and synthetic records. [Test prerequisites and browser commands](docs/DEVELOPMENT.md) · [V4 validation evidence](docs/architecture-v4/VALIDATION_REPORT.md)
+
+## Docker and Darkube
+
+`docker build --target staging -t athlete-os:staging .` packages the standalone web server, optional scheduler and operator commands. The `runner` stage is web-only. Darkube uses the existing app, a private database, port 3000, trusted HTTPS ingress and runtime secrets. Run migrations separately only for a separately authorized rollout that needs them. Use `/api/health` for liveness and `/api/readiness` for schema and DB readiness. [Rollout and rollback](docs/DEPLOYMENT.md)
+
+## Security, privacy and recovery
+
+Server actions and readers derive scope from current identity and grants. Passwords are hashed and original FIT/GPS stays owner-only. The PWA caches a public offline document. Protect database backups and include identity, domain and Garmin storage in restore checks. [Security model](docs/SECURITY_MODEL.md) · [Backup and recovery](docs/BACKUP-RECOVERY.md)
+
+## Workflow and contributions
+
+Use an issue, a focused branch from `staging` and a PR into `staging`. Include change rationale, scope, commands and actual validation. Keep synthetic fixtures, migrations and current documentation in sync with behavior. Release review and rollout use the owner’s existing process. [Agent and contributor instructions](AGENTS.md)
+
+## Limitations and roadmap
+
+Metric availability and history depend on supported devices, provider payloads and available backfill. The offline experience provides an online-retry screen. V4 local validation uses Chromium and disposable PostgreSQL. Hosted runtime conditions and physical device installation require separate acceptance. The next planned phase is a separately reviewed, read-only MCP integration using explicit grants and minimized contracts, subject to provider terms and platform support. [MCP readiness](docs/MCP_READINESS.md) · [Technical debt](docs/architecture-v4/TECHNICAL_DEBT.md)
+
+## راهنمای مالک
+
+برای ورود از نام کاربری یا ایمیل استفاده کنید. در **بیشتر → حساب کاربری و تنظیمات**، دسترسی مربی و مشاهده‌گر را مدیریت کنید. برای نصب در آیفون، در Safari گزینه **Add to Home Screen** را از منوی اشتراک‌گذاری بزنید. پیش از هر انتشار مجاز، نسخه پشتیبان قابل بازیابی و نشانی دقیق محیط را بررسی کنید. کلید گارمین و رمزها را در تنظیمات محرمانهٔ محیط نگه دارید.
+
+[راهنمای انتشار و بازگشت](docs/DEPLOYMENT.md) · [سوابق معماری و تحویل](docs/architecture-v4/CHECKPOINTS.md) · [مستندات تاریخی](docs/archive/README.md)
