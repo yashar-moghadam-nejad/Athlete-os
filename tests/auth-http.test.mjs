@@ -38,6 +38,7 @@ const assertSession = async (id,version) => {
   assert.equal(session?.user?.id === id,true,"session must identify authenticated user");
   assert.equal(session?.user?.sessionVersion,version);
   assert.equal(session?.user?.sessionId,undefined);
+  return session.expires;
 };
 try {
   const password=randomBytes(24).toString("hex");
@@ -78,7 +79,9 @@ try {
   isRedirect(await request("/dashboard"),"/login");
   jar.clear();
   isRedirect(await login(athlete.email,newPassword),"/dashboard");
-  await assertSession(athlete.id,1);
+  const absoluteExpiry = await assertSession(athlete.id,1);
+  assert.ok(Date.parse(absoluteExpiry) <= Date.now() + 8 * 60 * 60 * 1000);
+  assert.equal(await assertSession(athlete.id,1),absoluteExpiry);
   assert.equal((await request("/dashboard")).status,200);
   const firstSession = await db.authSession.findFirstOrThrow({ where: { userId: athlete.id } });
   const firstBrowser = new Map(jar);
