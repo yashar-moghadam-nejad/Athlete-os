@@ -3,8 +3,10 @@ import { randomUUID, randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { argon2id, hash, verify } from "argon2";
 
-const origin = "http://localhost:3000";
-assert.equal(new URL(process.env.DATABASE_URL ?? "").pathname, "/athlete_os_test");
+const origin = process.env.TEST_AUTH_ORIGIN ?? "http://localhost:3000";
+assert.ok(["http://localhost:3000", "http://localhost:3122"].includes(origin));
+assert.equal(new URL(process.env.DATABASE_URL ?? "").pathname,
+  origin.endsWith(":3122") ? "/athlete_os_admin_upgrade" : "/athlete_os_test");
 const db = new PrismaClient();
 const jar = new Map();
 async function request(path, options = {}) {

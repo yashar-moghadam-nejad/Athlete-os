@@ -115,7 +115,7 @@ Provision accounts only from a trusted operator environment with a migrated data
 | Create viewer identity | `node scripts/provision-viewer.mjs` | `email`, `username`, `displayName`, `password` |
 | Reset password | `node scripts/reset-password.mjs` | `email`, `password` |
 
-A created Viewer receives no athlete access until the athlete assigns the identity and selects grants in Settings. Password reset invalidates prior sessions and requires a password change on next sign-in. Hosted operator image commands use paths under `/app/operator`; follow the deployment guide rather than running local commands in the web container.
+A created Viewer receives no athlete access until the athlete assigns the identity and selects grants in Settings. Password reset invalidates prior sessions and requires a password change on next sign-in. For the single-Darkube image, use the protected root terminal commands `node /opt/athlete-admin/admin.mjs provision`, `provision-viewer` or `reset-password` (same stdin formats). The separate operator image retains `/app/operator` paths. See the deployment guide for database identity requirements.
 
 [Deployment and operator commands](docs/operations/DEPLOYMENT.md)
 
@@ -152,7 +152,7 @@ docker build --target staging -t athlete-os:staging .
 docker build --target operator -t athlete-os:operator .
 ```
 
-Darkube uses the existing application, PostgreSQL database, port 3000 and trusted HTTPS ingress. Use `/api/health` for liveness and an authenticated internal `/api/readiness` probe when configured. [Rollout, variables and rollback](docs/operations/DEPLOYMENT.md)
+Darkube uses the existing application, PostgreSQL database, port 3000 and trusted HTTPS ingress. The staging image also packages the locked Prisma CLI and account tools under root-only `/opt/athlete-admin`; migrations are manual: `node /opt/athlete-admin/admin.mjs migrate` from the trusted root terminal, after confirming the database and backup. Use `/api/health` for liveness and an authenticated internal `/api/readiness` probe when configured. [Rollout, variables and rollback](docs/operations/DEPLOYMENT.md)
 
 ## Security, privacy and recovery
 
