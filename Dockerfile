@@ -20,15 +20,6 @@ ENV NODE_ENV=production TZ=Asia/Tehran
 USER node
 ENTRYPOINT ["/usr/bin/tini", "--"]
 
-FROM runtime AS runner
-ENV NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-COPY --from=builder --chown=node:node /app/.next/standalone ./
-COPY --from=builder --chown=node:node /app/.next/static ./.next/static
-COPY --from=builder --chown=node:node /app/public ./public
-COPY --from=builder /app/scripts/web-start.mjs /app/web-start.mjs
-EXPOSE 3000
-CMD ["node", "/app/web-start.mjs"]
-
 FROM runtime AS worker
 ENV GARMIN_SCHEDULER_ENABLED=false
 COPY --from=builder --chown=node:node /app/scripts/container-start.mjs /app/container-start.mjs
@@ -54,6 +45,21 @@ COPY --from=builder /app/node_modules/xtend /app/operator/node_modules/xtend
 COPY --from=builder /app/scripts/garmin-sync.mjs /app/operator/scripts/garmin-sync.mjs
 COPY --from=builder /app/src/features/garmin/*.mjs /app/operator/src/features/garmin/
 CMD ["node", "/app/container-start.mjs"]
+
+FROM runtime AS runner
+ENV NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+USER root
+RUN useradd --uid 1001 --no-create-home --shell /usr/sbin/nologin garmin
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder /app/scripts/web-start.mjs /app/web-start.mjs
+COPY --from=builder /app/scripts/container-start.mjs /app/container-start.mjs
+COPY --from=builder /app/scripts/single-container-start.mjs /app/single-container-start.mjs
+# The private worker closure is readable by its dedicated UID, but never writable by web.
+COPY --from=worker /app/operator /app/operator
+EXPOSE 3000
+CMD ["node", "/app/single-container-start.mjs"]
 
 FROM runtime AS operator
 COPY --from=builder /app/package.json /app/package-lock.json /app/operator/

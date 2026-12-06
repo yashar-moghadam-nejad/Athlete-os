@@ -66,7 +66,7 @@ These operations require a trusted operator environment with a migrated database
 
 ## Garmin integration and synchronization
 
-Garmin configuration is an owner action that requires the official Personal API key, confirmed profile ID and the applicable account terms. Keep the key in trusted runtime secrets. The worker observes recorded sync state, applies quotas/backoff and resumes durable cursors. Use `npm run garmin:sync` for an explicitly authorized invocation with a configured database. The dedicated `worker` image starts the five-minute scheduler with `GARMIN_SCHEDULER_ENABLED=true`. Keep the Garmin key and owner identifier out of the web and account operator workloads. See [environment variables and maintenance](docs/integrations/GARMIN-OPERATIONS.md) and [provider restrictions](docs/integrations/MCP_READINESS.md).
+Garmin configuration is an owner action that requires the official Personal API key, confirmed profile ID and the applicable account terms. Keep the key in trusted runtime secrets. The worker observes recorded sync state, applies quotas/backoff and resumes durable cursors. Use `npm run garmin:sync` for an explicitly authorized invocation with a configured database. The `staging` image starts the five-minute scheduler with `GARMIN_SCHEDULER_ENABLED=true` under a separate UID and process environment in the same container. Keep the Garmin key out of the web process and account operator workloads. See [environment variables and maintenance](docs/integrations/GARMIN-OPERATIONS.md) and [provider restrictions](docs/integrations/MCP_READINESS.md).
 
 ## Tests and production build
 
@@ -84,7 +84,7 @@ The DB tests need a migrated disposable database. HTTP and browser validation us
 
 ## Docker and Darkube
 
-`docker build --target staging -t athlete-os:staging .` packages the standalone web server. Build `worker` for the private scheduler and `operator` for one-shot migrations and account tools. Darkube uses the existing web app, a private database, port 3000 and trusted HTTPS ingress. Use `/api/health` for liveness and an authenticated internal `/api/readiness` probe for DB availability. [Rollout and rollback](docs/operations/DEPLOYMENT.md)
+`docker build --target staging -t athlete-os:staging .` packages the single-container web and Garmin supervisor. Build `worker` for an optional separate private scheduler and `operator` for one-shot migrations and account tools. Darkube uses the existing web app, a private database, port 3000 and trusted HTTPS ingress. Use `/api/health` for liveness and an authenticated internal `/api/readiness` probe for DB availability. [Rollout and rollback](docs/operations/DEPLOYMENT.md)
 
 ## Security, privacy and recovery
 

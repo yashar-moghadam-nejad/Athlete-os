@@ -9,6 +9,8 @@
 
 ### Changed
 
+- The staging image supervises web and Garmin processes under separate UIDs and allowlisted environments in one Darkube application.
+
 - Narrower analytics projections, SQL type grouping and reduced chart and sample timestamp formatting.
 - Web, Garmin worker and operator workloads use dedicated images and scoped runtime grants.
 - Added repository contribution and security policies, structured issue intake, current documentation index and CI browser/accessibility coverage.

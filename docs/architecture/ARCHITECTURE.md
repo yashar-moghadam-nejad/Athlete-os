@@ -23,7 +23,7 @@ flowchart LR
 | `src/lib` | DB client, session, scoped transactions, calendar, input constraints. |
 | `scripts`, `prisma`, `tests` | Operator and supervisor entry points, schema/migrations, validation and synthetic workloads. |
 
-Web and Garmin scheduler use separate images, runtime secrets and database roles. Both remain part of the same modular monolith and share the persistence contracts for jobs, leases, cursors and history. Separate containers provide a process boundary while retaining the existing scheduler. An environment filter inside the old supervisor would still leave both workloads inside one container with a common identity. Deployment now includes an independent worker lifecycle and one-shot operator tooling. [Runtime setup](../operations/DEPLOYMENT.md)
+The one-application Darkube deployment uses a single image with web and Garmin scheduler under separate process UIDs and allowlisted environments. Both remain part of the same modular monolith and share the persistence contracts for jobs, leases, cursors and history. Separate containers provide a process boundary while retaining the existing scheduler. An environment filter inside the old supervisor would still leave both workloads inside one container with a common identity. Deployment now includes an independent worker lifecycle and one-shot operator tooling. [Runtime setup](../operations/DEPLOYMENT.md)
 
 Views call services locally. Authorization derives the athlete ID from the current authenticated actor and explicit grants. Mutation scope rechecks membership and session version in the athlete transaction. Internal reader results may still hold provider JSON for owner-only display. Design an explicit, minimal data contract before any external use.
 
