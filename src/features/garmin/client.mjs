@@ -53,8 +53,10 @@ export class GarminClient {
   }
 
   async #request(path, method, authorization, limit) {
+    const url = new URL(path, origin);
+    if (url.origin !== origin) throw new GarminError("request_rejected");
     try {
-      const response = await this.#fetch(origin + path, {
+      const response = await this.#fetch(url.href, {
         method, headers: { Authorization: authorization },
         signal: AbortSignal.timeout(20_000), redirect: "error", cache: "no-store",
       });

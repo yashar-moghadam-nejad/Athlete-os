@@ -229,7 +229,10 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
           try {
             payload = decodeJson(bytes);
             semanticJson = canonicalJson(bytes);
-          } catch (error) { jsonError = error.code === "json_budget" ? error.code : "invalid_json"; }
+          } catch (error) {
+            payload = undefined;
+            jsonError = error.code === "json_budget" ? error.code : "invalid_json";
+          }
         }
       }
       hash = sha(semanticJson ?? bytes);

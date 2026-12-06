@@ -111,7 +111,7 @@ const nextAuth = NextAuth({
   logger: {
     error(error) {
       // Expected denials are counted separately without a log entry per request.
-      if (error.name !== "CredentialsSignin") console.error("Authentication request failed");
+      if (!("type" in error) || error.type !== "CredentialsSignin") console.error("Authentication request failed");
     },
     warn() { console.warn("Authentication configuration warning"); },
     debug() {},

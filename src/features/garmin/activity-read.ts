@@ -111,9 +111,11 @@ export async function readTrainingVolume(access: AnalyticsAccess, from: string, 
     date: Date; occurredAt: Date | null; data: Prisma.JsonObject;
   })[]>`
     SELECT date, "occurredAt", "parentId", "groupKey", duration, distance,
-      jsonb_build_object('activityTrainingLoad', data->'activityTrainingLoad',
-        'trainingEffect', data->'trainingEffect',
-        'anaerobicTrainingEffect', data->'anaerobicTrainingEffect') AS data
+      jsonb_build_object(
+        'activityTrainingLoad', CASE WHEN jsonb_typeof(data->'activityTrainingLoad') = 'number' THEN data->'activityTrainingLoad' END,
+        'trainingEffect', CASE WHEN jsonb_typeof(data->'trainingEffect') = 'number' THEN data->'trainingEffect' END,
+        'anaerobicTrainingEffect', CASE WHEN jsonb_typeof(data->'anaerobicTrainingEffect') = 'number' THEN data->'anaerobicTrainingEffect' END
+      ) AS data
     FROM garmin_records
     WHERE "athleteId" = ${athleteId}::uuid AND dataset = 'activity' AND "parentId" IS NULL
       AND date BETWEEN ${previousFrom}::date AND ${to}::date
