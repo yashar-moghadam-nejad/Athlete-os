@@ -1,6 +1,6 @@
 "use client";
-import {useActionState,useRef,useState,type FormEvent,type KeyboardEvent} from "react";
-import {saveBody,type BodyState} from "../../app/(workspace)/body/actions";
+import {useActionState,useCallback,useEffect,useRef,useState,type FormEvent,type KeyboardEvent} from "react";
+import {saveBody} from "../../app/(workspace)/body/actions";
 import {jalali,parseCalendar} from "../../lib/dates";
 import {allFields,specs,segments,frequencies,refKeys,control,context,previous,balance,bodyType,vitals,abdomenRefs} from "./fields";
 import {validateBody,type FieldErrors} from "./entry-validation";
@@ -52,7 +52,7 @@ export function PaperForm({row,previous:latest,now}:{row?:Entry;previous?:Entry;
   const [openGroups,setOpenGroups]=useState<string[]>([]);
   const formRef=useRef<HTMLFormElement>(null);
   const heading=useRef<HTMLHeadingElement>(null);
-  function reveal(next:number,key?:string){
+  const reveal=useCallback((next:number,key?:string)=>{
     setStep(next);
     if(key){
       const group=optionalGroups.find(g=>g.keys.includes(key));
@@ -64,17 +64,19 @@ export function PaperForm({row,previous:latest,now}:{row?:Entry;previous?:Entry;
       if(key){const target=formRef.current?.querySelector<HTMLElement>('[id="body-'+key+'"]');if(target){target.focus();target.scrollIntoView({block:"center"});return;}}
       heading.current?.focus();heading.current?.scrollIntoView({block:"nearest"});
     });
-  }
-  function showErrors(next:FieldErrors){
+  },[]);
+  const showErrors=useCallback((next:FieldErrors)=>{
     setErrors(next);
     const key=Object.keys(next).sort((a,b)=>stageOf(a)-stageOf(b))[0];
     if(key)reveal(stageOf(key),key);
-  }
-  const [state,action,pending]=useActionState(async (old:BodyState,data:FormData)=>{
-    const result=await saveBody(old,data);
-    if(result.fields)showErrors(result.fields);
-    return result;
-  },{error:null});
+  },[reveal]);
+  const [state,action,pending]=useActionState(saveBody,{error:null});
+  useEffect(()=>{
+    if(!state.fields)return;
+    const fields=state.fields;
+    const frame=requestAnimationFrame(()=>showErrors(fields));
+    return ()=>cancelAnimationFrame(frame);
+  },[state.fields,showErrors]);
   const set=(key:string,value:string)=>{setValues(old=>({...old,[key]:value}));clear(key);};
   function clear(key:string){setErrors(old=>{const next={...old};delete next[key];if(key.endsWith("Min"))delete next[key.slice(0,-3)+"Max"];return next;});}
   function validate(){return formRef.current?validateBody(new FormData(formRef.current),now).errors:{};}
