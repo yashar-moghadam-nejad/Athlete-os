@@ -89,7 +89,7 @@ Tests exercised the unchanged staging application from the governance checkout. 
 
 The branches diverged by 241 staging-only commits and one main-only commit. The main-only commit changes the original README description. [Reconciliation PR #66](https://github.com/yashar-moghadam-nejad/Athlete-os/pull/66) has both audited branch heads as ancestors and only adds the equivalent Persian introduction to the current staging README. It awaits owner review and merge-commit approval. The governance branch and reconciliation branch both target staging. Review their combined tree before promotion.
 
-The private package metadata remains `0.1.0`. The [draft GitHub release](https://github.com/yashar-moghadam-nejad/Athlete-os/releases/tag/untagged-d02933819a2706bd382c) proposes `v4.0.0` and provisionally points to the audited staging commit. The [candidate notes](../releases/V4-CANDIDATE.md) explain the historical V4 milestone and version decision. Approve the version, synchronize package and changelog metadata, select the reviewed target, and verify CI and deployment before tagging or publishing. No merges, tags or deployments were performed.
+The private package metadata remains `0.1.0`. The [draft GitHub release](https://github.com/yashar-moghadam-nejad/Athlete-os/releases) proposes `v4.0.0` and provisionally points to the audited staging commit. The [candidate notes](../releases/V4-CANDIDATE.md) explain the historical V4 milestone and version decision. Approve the version, synchronize package and changelog metadata, select the reviewed target, and verify CI and deployment before tagging or publishing. No merges, tags or deployments were performed.
 
 ## Owner actions and risks
 
