@@ -18,7 +18,7 @@ Critical and High denote credible broad compromise or severe harm at reachable t
 
 **Medium · Authentication availability · High confidence · Source-confirmed · 2–4 days.** CWE-307, CWE-400, OWASP A07, API4.
 
-- **Evidence and root cause.** `src/auth.ts:17–29` calls `consumeAttempt("global-login", 25)` after input parsing and before identity verification. `src/lib/password.ts:17–30` atomically updates the same five-minute fixed-window row for every accepted-shaped attempt. Successful attempts and attempts for unknown identifiers share the same admission budget. `docs/SECURITY_MODEL.md:12–16` documents the global tradeoff.
+- **Evidence and root cause.** `src/auth.ts:17–29` calls `consumeAttempt("global-login", 25)` after input parsing and before identity verification. `src/lib/password.ts:17–30` atomically updates the same five-minute fixed-window row for every accepted-shaped attempt. Successful attempts and attempts for unknown identifiers share the same admission budget. `docs/security/SECURITY_MODEL.md:12–16` documents the global tradeoff.
 - **Impact.** An unauthenticated party with access to the login surface can consume the allowance and deny legitimate Athlete, Coach and Viewer sign-ins for the current window. Continued pressure can restrict availability across windows. Existing valid sessions and the worker can continue. Live ingress limits may reduce exposure.
 - **Remediation.** Layer trusted-ingress rate controls with bounded per-principal and per-source controls and an application-wide overload budget. Define safe account recovery under pressure. Keep uniform account responses and bound limiter storage. Alert on abnormal denial rates. Verify normal sign-in and password rotation for all roles behind the real proxy configuration.
 
@@ -34,7 +34,7 @@ Critical and High denote credible broad compromise or severe harm at reachable t
 
 **Medium · Runtime secret isolation · High confidence · Source-confirmed for documented co-located mode · 3–5 days.** CWE-250, OWASP A05, ASVS configuration.
 
-- **Evidence and root cause.** `Dockerfile:23,27–41` builds the web and operator tools into the same staging image and launches a common supervisor. `scripts/container-start.mjs:44–47,63–74,83–91` spawns both Node children using the default inherited environment. `scripts/garmin-sync.mjs:17–18,44–50,121–127` consumes the DB URL and Garmin key. `docs/DEPLOYMENT.md:5–12` and `docs/GARMIN-OPERATIONS.md:5–10,28–37` describe runtime injection and the co-located scheduler. Both processes run under the same image user by default.
+- **Evidence and root cause.** `Dockerfile:23,27–41` builds the web and operator tools into the same staging image and launches a common supervisor. `scripts/container-start.mjs:44–47,63–74,83–91` spawns both Node children using the default inherited environment. `scripts/garmin-sync.mjs:17–18,44–50,121–127` consumes the DB URL and Garmin key. `docs/operations/DEPLOYMENT.md:5–12` and `docs/integrations/GARMIN-OPERATIONS.md:5–10,28–37` describe runtime injection and the co-located scheduler. Both processes run under the same image user by default.
 - **Impact.** A web-process compromise in this topology also exposes the injected Garmin Personal API key. The worker inherits web-only configuration, including the Auth.js secret when injected. Impact depends on independently obtaining process access and on the deployed topology. No runtime credential exposure was observed.
 - **Remediation.** Plan separate web, worker and operator workloads with separate identities, role-scoped DB access, environment-scoped credentials and worker-only Garmin egress. Environment allowlisting can reduce accidental propagation while preparing a stronger process boundary. Establish a controlled scheduler handoff that keeps the same Garmin owner, leases and cursors. Test that secrets are absent from unrelated processes and that single-scheduler continuity and rollback hold.
 
@@ -92,7 +92,7 @@ Critical and High denote credible broad compromise or severe harm at reachable t
 
 **Medium if overgranted · Database privilege boundaries · Moderate confidence · Repository evidence only, live grants unverified · 3–6 days.** CWE-250, OWASP A05.
 
-- **Evidence and root cause.** `src/lib/db.ts:1–5`, `prisma/schema.prisma:1–8`, `scripts/garmin-sync.mjs:17–18`, and `docs/DEPLOYMENT.md:5–18` use a conventional configured DB URL and shared schema. Checked-in migrations define relationships and constraints, with application-enforced tenant isolation. Production users, grants and network policies are managed outside Git.
+- **Evidence and root cause.** `src/lib/db.ts:1–5`, `prisma/schema.prisma:1–8`, `scripts/garmin-sync.mjs:17–18`, and `docs/operations/DEPLOYMENT.md:5–18` use a conventional configured DB URL and shared schema. Checked-in migrations define relationships and constraints, with application-enforced tenant isolation. Production users, grants and network policies are managed outside Git.
 - **Impact.** Overprivileged runtime roles would widen disclosure, alteration and deletion scope after an independent credential or process compromise.
 - **Remediation.** Obtain a sanitized role/grant inventory for each environment. Use separate least-privilege app, worker, migration and backup identities. Verify encrypted connections and private network reachability. Rehearse on synthetic data including advisory-lock and migration behavior.
 
@@ -110,7 +110,7 @@ Critical and High denote credible broad compromise or severe harm at reachable t
 
 **Low · Web and ingress · High confidence in source state · Live headers unverified · 2–4 days.** CWE-693, OWASP A05.
 
-- **Evidence and rationale.** `next.config.ts:2–14` disables the powered-by header and configures only worker-specific headers; the FIT handler sets `nosniff`. `docs/DEPLOYMENT.md:5–12` depends on trusted HTTPS ingress. Browser header policy can be managed at ingress.
+- **Evidence and rationale.** `next.config.ts:2–14` disables the powered-by header and configures only worker-specific headers; the FIT handler sets `nosniff`. `docs/operations/DEPLOYMENT.md:5–12` depends on trusted HTTPS ingress. Browser header policy can be managed at ingress.
 - **Impact and remediation.** Missing protection would reduce resilience to script injection, framing and referrer leakage. Audit live configuration through owner evidence. Stage CSP report-only, then enforce compatible script/style/worker directives and `frame-ancestors`. Verify HSTS scope, referrer policy and permissions policy with Next.js, PWA and charts.
 
 ### AOS-D02 — Pin build inputs and attest release artifacts
@@ -124,7 +124,7 @@ Critical and High denote credible broad compromise or severe harm at reachable t
 
 **Informational · Multi-athlete and MCP readiness · High confidence · Source-reviewed design recommendation · 3–6 days for design.** OWASP API1, API3, API5, ASVS access control.
 
-- **Evidence and rationale.** `src/features/settings/service.ts:16–36` lists and permits selecting globally provisioned Coaches for the single-workspace product. `src/lib/domain.ts:29–50` resolves one active assignment; `prisma/migrations/202611280001_initial/migration.sql:28–29` constrains one active Coach per athlete. `src/features/garmin/activity-read.ts:65–87` and `src/features/garmin/wellness-read.ts:7,19–34` still return provider JSON internally. `docs/MCP_READINESS.md:1–28` describes prospective capability boundaries.
+- **Evidence and rationale.** `src/features/settings/service.ts:16–36` lists and permits selecting globally provisioned Coaches for the single-workspace product. `src/lib/domain.ts:29–50` resolves one active assignment; `prisma/migrations/202611280001_initial/migration.sql:28–29` constrains one active Coach per athlete. `src/features/garmin/activity-read.ts:65–87` and `src/features/garmin/wellness-read.ts:7,19–34` still return provider JSON internally. `docs/integrations/MCP_READINESS.md:1–28` describes prospective capability boundaries.
 - **Impact and remediation.** Broader tenancy or direct reuse of internal reader outputs could disclose unneeded personal or provider data. Require explicit eligible Coach relationships, unambiguous workspace binding, operation-specific permissions, minimized versioned DTOs and consent gates. External integrations also need token expiry, audience, revocation and auditability. Keep original FIT, GPS, raw records and account mutations outside initial integration capabilities.
 
 ## Areas requiring operator evidence

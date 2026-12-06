@@ -1,0 +1,9 @@
+# Release workflow
+
+Use [Semantic Versioning](https://semver.org/). Increment MAJOR for breaking changes to supported behavior or contracts, MINOR for backward-compatible additions and PATCH for backward-compatible fixes. Pre-release tags can use `-rc.1` after the version has been approved. The private package currently reports `0.1.0`. V3 and V4 identify historical delivery milestones. The owner must approve the [first formal release baseline](V4-CANDIDATE.md).
+
+1. Complete staging review and resolve outstanding release gates. Reconcile any main-only history into staging with a merge commit.
+2. On an approved version PR, set the exact version in `package.json` and both root version fields in `package-lock.json`. Use `npm version <version> --no-git-tag-version` for a version change. Update the changelog with that version and date, retain an Unreleased section, and verify any artifact or application metadata uses the same value.
+3. Open an owner-reviewed promotion PR to `main` using the accepted staging commit. A release-only branch cut from staging can serve as the PR head when branch protection is unavailable. Use a merge commit to retain staging ancestry. Confirm the audited checks and expected merge tree. Obtain owner approval before merging or deploying.
+4. Build and verify the images from the approved release commit. Record the approved SHA, image digests, migration and rollback checks, and authorized deployment evidence. Follow the [Darkube runbook](../operations/DEPLOYMENT.md) and [operator verification checklist](../security/INFRASTRUCTURE_VERIFICATION.md).
+5. Create or finalize the matching annotated Git tag `v<version>` on that exact commit and publish the GitHub release only after the owner accepts CI and deployment evidence. Record image digests in the release notes.

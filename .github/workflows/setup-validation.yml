@@ -1,15 +1,15 @@
 name: Setup validation
 on:
   push:
-    branches: [feature/cloud-setup]
-  pull_request:
     branches: [staging]
+  pull_request:
+    branches: [main, staging]
 permissions:
   contents: read
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:16
@@ -50,13 +50,28 @@ jobs:
           docker build --target worker -t athlete-os:worker-check .
           docker build --target operator -t athlete-os:operator-check .
           docker image inspect athlete-os:check --format 'Image bytes: {{.Size}}'
-      - name: Smoke test container
+      - name: Install browser and accessibility tools outside the application
+        run: |
+          tools="$RUNNER_TEMP/athlete-browser"
+          npm install --prefix "$tools" --no-save playwright@1.58.2 axe-core@4.10.3
+          chromium="$(command -v google-chrome || command -v chromium)"
+          "$chromium" --version
+          {
+            echo "GARMIN_PLAYWRIGHT_MODULE=$tools/node_modules/playwright/index.mjs"
+            echo "GARMIN_CHROMIUM_PATH=$chromium"
+            echo "REDESIGN_AXE=$tools/node_modules/axe-core/axe.min.js"
+            echo "V3_BROWSER_CHECKS=true"
+          } >> "$GITHUB_ENV"
+      - name: Smoke test container and check browser accessibility
         env:
           TEST_TRUSTED_LOGIN_SOURCE: 'true'
         run: |
           export AUTH_SECRET="$(openssl rand -hex 32)"
           export READINESS_TOKEN="$(openssl rand -hex 32)"
+          export V3_TEST_DEPLOYED_SW="$RUNNER_TEMP/athlete-browser/.next/standalone/public/sw.js"
+          install -D -m 0644 public/sw.js "$V3_TEST_DEPLOYED_SW"
           docker run -d --name athlete-check --network host \
+            --mount "type=bind,src=$V3_TEST_DEPLOYED_SW,dst=/app/public/sw.js,readonly" \
             -e DATABASE_URL=postgres://athlete_test_web@localhost:5432/athlete_os_test -e READINESS_TOKEN -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e AUTH_TRUST_HOST=true -e AUTH_TRUST_CLIENT_IP=true athlete-os:check
           trap 'docker rm -f athlete-check' EXIT
           for i in $(seq 1 30); do
