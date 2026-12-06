@@ -39,7 +39,7 @@ if (process.getuid?.() !== 0 || !web.DATABASE_URL || !worker.DATABASE_URL || !we
   const webDone = new Promise(resolve => {
     webChild.once("error", error => { console.error("Web spawn failed:", error.code); stop(); resolve(1); });
     webChild.once("close", (code, signal) => {
-      const expectedShutdown = stopping && signal === "SIGTERM";
+      const expectedShutdown = stopping && signal !== "SIGKILL";
       stop();
       resolve(expectedShutdown ? 0 : code ?? (signal ? 1 : 0));
     });
