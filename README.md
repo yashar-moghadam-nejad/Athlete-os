@@ -1,54 +1,97 @@
 # Athlete OS
 
-Athlete OS is a private Persian RTL workspace for reviewing athletic activity, health, recovery and competition records. Its mobile-first web application can be installed as a PWA. The Athlete owns the workspace and controls data sharing with a Coach and Viewers.
+**A personal operating system for athletic performance.**
 
-[Documentation index](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md)
+Athlete OS brings recorded training, health, recovery, physical progress and race goals into one athlete-controlled workspace. It is designed for endurance and multisport athletes who want a useful daily briefing, deeper analysis when needed and selective access for their coach or trusted viewers.
+
+The application has a Persian, right-to-left, mobile-first interface and is installable as a progressive web app (PWA). Accounts are operator-created; the workspace is not an open-registration fitness service.
+
+[Product scope](docs/product/CURRENT_SCOPE.md) · [Documentation](docs/README.md) · [Architecture](docs/architecture/ARCHITECTURE.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## Project status and functionality
 
-V3 established the approved workspace interface. The V4 maintenance work on staging focuses on authorized analytics services, query and chart efficiency, operator tooling and documentation. See [current scope](docs/product/CURRENT_SCOPE.md) for what ships, and the [V4 delivery record](docs/archive/architecture-v4/DELIVERY_REPORT.md) for verification status.
+V3 established the current product experience. V4 is a development candidate focused on application services, analytics performance, maintainability and operational tooling. The `staging` branch is the active integration branch; `main` is reserved for owner-approved releases. Features described here reflect the staging implementation, not a guarantee of hosted deployment or release readiness.
 
-- **Today** shows a chart-free briefing with the Tehran-week totals from completed activities, latest activity, condition metrics, sport fitness, body measurements and a featured competition.
-- **Activities** provides Garmin history, sport/date filters, running, cycling, swimming, strength and multisport details, and recorded FIT charts and sample paging.
-- **Health and Recovery** covers sleep, HRV, heart rate, energy expenditure, stress, respiration and movement where Garmin provides them.
-- **Progress** covers running and cycling VO₂ Max, observed training load and threshold metrics, and device-aware InBody records.
-- **More** links competitions, account/permissions settings, Garmin sync status, PWA installation and sign-out.
+| Workspace | What it provides |
+| --- | --- |
+| **Today** | A chart-free daily briefing: completed-activity totals for the Tehran week, latest activity, condition metrics, sport-specific fitness, body measurements and a featured race. |
+| **Activities** | Search and filters for Garmin activity history; running, cycling, swimming, strength, multisport and other recorded activities; available laps, sets, zones, FIT charts and original sample pagination. |
+| **Health & Recovery** | Sleep, HRV, heart rate, energy expenditure, stress, movement and respiration, with source and freshness information where available. |
+| **Progress** | Running and cycling VO₂ Max, observed training load and lactate threshold, dated trends, and device-aware InBody measurements and comparisons. |
+| **Competitions** | Planned races, registration status, results, calendar countdowns and a primary race goal. |
+| **Settings & More** | Account management, sharing permissions, Garmin connection and sync status, PWA installation guidance and sign-out. |
 
-The Athlete manages their records, grants and connection. An active assigned Coach can manage competitions, read body records and view enabled analytics areas. A Viewer reads explicitly granted areas and manages their own password. See the [security model](docs/security/SECURITY_MODEL.md).
+The athlete remains in control of their data. Access is determined by the current server-side role, assignment and explicit grants.
+
+| Role | Responsibilities |
+| --- | --- |
+| Athlete | Owns records, controls sharing and Garmin administration, manages competitions, and can access original FIT, GPS and raw records. |
+| Coach | An active assigned coach can manage competitions, read body records and view enabled analytics areas. |
+| Viewer | Read-only access to explicitly granted areas; can change their own password and sign out. |
+
+[Full scope](docs/product/CURRENT_SCOPE.md) · [Authorization matrix](docs/security/SECURITY_MODEL.md) · [V4 delivery evidence](docs/archive/architecture-v4/DELIVERY_REPORT.md)
 
 ## Screenshots
 
-Synthetic fixtures from the isolated V3 validation suite.
+The following captures use synthetic fixtures from the isolated V3 validation suite. They show the Persian RTL interface without exposing personal athlete records.
 
-| Today on mobile | Health and Recovery on mobile |
-|---|---|
-| ![Persian RTL dashboard](docs/archive/redesign-v3/screenshots/01-today-mobile.png) | ![Persian RTL health overview](docs/archive/redesign-v3/screenshots/03-health-mobile.png) |
+| Today | Health & Recovery |
+| --- | --- |
+| ![Today mobile dashboard](docs/archive/redesign-v3/screenshots/01-today-mobile.png) | ![Health and Recovery mobile overview](docs/archive/redesign-v3/screenshots/03-health-mobile.png) |
 
-[Additional screen captures and viewport evidence](docs/archive/redesign-v3/VALIDATION.md#screen-captures-and-design-comparison)
+[More screens and responsive validation](docs/archive/redesign-v3/VALIDATION.md#screen-captures-and-design-comparison)
 
 ## Stack and architecture
 
-Next.js App Router, React, strict TypeScript, Tailwind CSS, PostgreSQL, Prisma, Auth.js, Argon2id, Zod, Garmin FIT SDK, Docker and GitHub Actions. Darkube hosts the existing deployment.
+Athlete OS is a modular monolith with an independently runnable Garmin synchronization worker. Application services enforce authorization and keep business logic separate from localized presentation.
+
+| Layer | Technology |
+| --- | --- |
+| Web / PWA | Next.js App Router, React, Tailwind CSS |
+| Language and validation | Strict TypeScript, Zod |
+| Database | PostgreSQL, Prisma and versioned migrations |
+| Identity | Auth.js, Argon2id |
+| Garmin ingestion | Official Garmin Personal API, Garmin FIT SDK |
+| Runtime and delivery | Node.js 24, Docker, GitHub Actions, Darkube |
 
 ```mermaid
 flowchart LR
-  PWA["Web and PWA"] --> Auth["Identity and athlete scope"]
-  Auth --> App["Application services and analytics"]
-  App --> Postgres[(PostgreSQL)]
-  Garmin["Garmin Personal API"] --> Worker["Garmin worker and adapters"]
-  Worker --> Postgres
+  Client["Browser / PWA"] --> Web["Web application"]
+  Web --> Scope["Identity and authorization"]
+  Scope --> Services["Feature services and analytics"]
+  Services --> DB[("PostgreSQL")]
+  Garmin["Garmin Personal API"] --> Worker["Garmin worker"]
+  Worker --> DB
+  Operator["Restricted operator tools"] --> DB
 ```
 
-`src/app` contains web routes and actions. `src/features` implements feature services and views. `src/components` and `src/lib` provide shared UI and policies. `prisma` holds the schema and immutable migrations. `scripts` holds operator tooling, `tests` holds synthetic validation, and `docs` holds active and historical references. [Architecture and module guide](docs/architecture/ARCHITECTURE.md)
+The diagram represents the separated deployment design documented on staging. It is not evidence that the live environment has completed that separation.
+
+| Path | Purpose |
+| --- | --- |
+| `src/app/` | Routes, pages and server actions |
+| `src/features/` | Feature services, analytics, views and Garmin adapters |
+| `src/components/`, `src/lib/` | Shared components, contracts and application policies |
+| `prisma/` | Schema and migration history |
+| `scripts/` | Operator tools and synchronization entry points |
+| `tests/` | Synthetic automated validation |
+| `docs/` | Product, architecture, development, operations and historical evidence |
+
+[Architecture guide](docs/architecture/ARCHITECTURE.md) · [Data model](docs/architecture/DATA_MODEL.md)
 
 ## Local development and database
 
-Use Node.js 24 and npm. Run PostgreSQL 16 locally, either directly or with Docker Compose. Create an ignored `.env` from [.env.example](.env.example). Set unique random values for the database password and `AUTH_SECRET`. Set `AUTH_URL` to the exact local origin and `DATABASE_URL` to your disposable database. Use matching values in the Compose password and URL. Leave the Garmin scheduler disabled during local development. [Runtime settings and secret boundaries](docs/operations/DEPLOYMENT.md#prepare-before-deployment)
+Prerequisites: Git, Node.js 24 with npm, PostgreSQL 16 (or Docker with Compose), and permission to access the repository.
+
+1. Check out the `staging` branch for development.
+2. Copy [`.env.example`](.env.example) to an ignored `.env` file.
+3. Set a unique local database password and independent random `AUTH_SECRET`. Set `AUTH_URL` to the exact local origin and `DATABASE_URL` to the disposable development database. The Compose password and URL must agree. Keep the Garmin scheduler disabled.
+
+From the repository root in a POSIX shell:
 
 ```sh
 npm ci
 docker compose up -d db
-# Load your trusted local assignments for scripts that read process.env.
 set -a
 . ./.env
 set +a
@@ -58,17 +101,35 @@ npm run check:db
 npm run dev
 ```
 
-Open `http://localhost:3000`. Use `npm run build` then `npm start` for a local production-mode run. Set `NEXT_TELEMETRY_DISABLED=1`, `TOKIO_WORKER_THREADS=1` and `RAYON_NUM_THREADS=1` on constrained builders as in the Dockerfile. See [development and testing](docs/development/DEVELOPMENT.md).
+Open `http://localhost:3000`. Use a disposable database and synthetic records; do not point development commands at a hosted database. For production-mode local testing, use `npm run build` and `npm start`. On constrained builders, the Dockerfile sets `NEXT_TELEMETRY_DISABLED=1`, `TOKIO_WORKER_THREADS=1` and `RAYON_NUM_THREADS=1`.
+
+[Development and testing guide](docs/development/DEVELOPMENT.md) · [Environment and deployment settings](docs/operations/DEPLOYMENT.md#prepare-before-deployment)
 
 ## Initial users and account recovery
 
-These operations require a trusted operator environment with a migrated database and generated Prisma client. Supply JSON on stdin through a protected input source. `npm run db:provision` accepts `athlete` and `coach` objects with `email`, `displayName` and unique temporary `password` values. On an existing workspace, the operator can create a Viewer identity using `node scripts/provision-viewer.mjs` with `email`, `username`, `displayName` and `password`. The athlete then assigns that identity and selects grants in Settings. `node scripts/reset-password.mjs` accepts `email` and a temporary `password`, invalidates prior sessions and requires password change at next login. [Deployment and operator commands](docs/operations/DEPLOYMENT.md)
+Provision accounts only from a trusted operator environment with a migrated database and generated Prisma client. The scripts accept JSON through protected stdin; do not put real passwords in command arguments, Git, issues or logs.
+
+| Operation | Local operator command | JSON fields |
+| --- | --- | --- |
+| Initialize athlete and coach | `npm run db:provision` | `athlete` and `coach` objects, each with `email`, `displayName`, `password` |
+| Create viewer identity | `node scripts/provision-viewer.mjs` | `email`, `username`, `displayName`, `password` |
+| Reset password | `node scripts/reset-password.mjs` | `email`, `password` |
+
+A created Viewer receives no athlete access until the athlete assigns the identity and selects grants in Settings. Password reset invalidates prior sessions and requires a password change on next sign-in. Hosted operator image commands use paths under `/app/operator`; follow the deployment guide rather than running local commands in the web container.
+
+[Deployment and operator commands](docs/operations/DEPLOYMENT.md)
 
 ## Garmin integration and synchronization
 
-Garmin configuration is an owner action that requires the official Personal API key, confirmed profile ID and the applicable account terms. Keep the key in trusted runtime secrets. The worker observes recorded sync state, applies quotas/backoff and resumes durable cursors. Use `npm run garmin:sync` for an explicitly authorized invocation with a configured database. The dedicated `worker` image starts the five-minute scheduler with `GARMIN_SCHEDULER_ENABLED=true`. Keep the Garmin key and owner identifier out of the web and account operator workloads. See [environment variables and maintenance](docs/integrations/GARMIN-OPERATIONS.md) and [provider restrictions](docs/integrations/MCP_READINESS.md).
+The integration uses the official Garmin Personal API, a confirmed athlete profile and applicable provider terms. Connection setup and administration are owner operations. Keep provider credentials in restricted worker secrets and never include them in the web application, source control or fixtures.
+
+The worker maintains durable sync state, applies quotas and retry/backoff rules, supports historical cursor recovery and retains original FIT and source records. The scheduler has a default five-minute interval; availability of newly recorded data depends on the provider, device, configuration and successful synchronization. An authorized operator can invoke `npm run garmin:sync` with the appropriate worker configuration. Do not start a competing scheduler or manually modify live sync state.
+
+[Garmin capabilities](docs/integrations/GARMIN-CAPABILITIES.md) · [Garmin operations](docs/integrations/GARMIN-OPERATIONS.md) · [Provider and MCP constraints](docs/integrations/MCP_READINESS.md)
 
 ## Tests and production build
+
+Run these checks against disposable resources:
 
 ```sh
 npm run lint
@@ -80,28 +141,63 @@ node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migrat
 npm audit --omit=dev --audit-level=high
 ```
 
-The DB tests need a migrated disposable database. HTTP and browser validation use a production-mode build and synthetic records. [Test prerequisites and browser commands](docs/development/DEVELOPMENT.md) · [V4 validation evidence](docs/archive/architecture-v4/VALIDATION_REPORT.md)
+Database tests require a migrated disposable database. Browser and HTTP tests use a production-mode build and synthetic records. Use the actual CI run and validation reports to establish test results for a particular commit; this README is not a test attestation.
+
+[Test prerequisites and browser validation](docs/development/DEVELOPMENT.md) · [V4 validation evidence](docs/archive/architecture-v4/VALIDATION_REPORT.md)
 
 ## Docker and Darkube
 
-`docker build --target staging -t athlete-os:staging .` packages the standalone web server. Build `worker` for the private scheduler and `operator` for one-shot migrations and account tools. Darkube uses the existing web app, a private database, port 3000 and trusted HTTPS ingress. Use `/api/health` for liveness and an authenticated internal `/api/readiness` probe for DB availability. [Rollout and rollback](docs/operations/DEPLOYMENT.md)
+The current staging Dockerfile defines separate images for the web service, worker and operator. Build from the same reviewed commit:
+
+```sh
+docker build --target staging -t athlete-os:web .
+docker build --target worker -t athlete-os:worker .
+docker build --target operator -t athlete-os:operator .
+```
+
+| Target | Responsibility |
+| --- | --- |
+| `staging` | Standalone web application on port 3000; web-only secrets; no scheduler. |
+| `worker` | Private Garmin scheduler; worker-only credentials; no public listening port. |
+| `operator` | Restricted one-shot migrations and account administration. |
+
+Use `/api/health` for liveness and the authenticated internal `/api/readiness` probe for database readiness when configured. Use the reviewed deployment procedure for role grants, migration ordering, one-scheduler ownership, secret separation, verification and rollback. A combined-runtime deployment or a change to the workload layout requires separate review; the live configuration is not certified by this document.
+
+[Darkube deployment and rollback](docs/operations/DEPLOYMENT.md) · [Hosted verification checklist](docs/security/INFRASTRUCTURE_VERIFICATION.md)
 
 ## Security, privacy and recovery
 
-Server actions and readers derive scope from current identity and grants. Login budgets are scoped per account, password hashes use Argon2id and session retirement is enforced in PostgreSQL. Original FIT and GPS stay owner-only. The PWA caches a public offline document. Protect database backups and include identity, domain and Garmin storage in restore checks. [Security model](docs/security/SECURITY_MODEL.md) · [Backup and recovery](docs/operations/BACKUP-RECOVERY.md) · [Remediation report](docs/security/REMEDIATION_REPORT.md)
+- Deny-by-default server-side access checks derive athlete scope from current identity and grants.
+- Argon2id password hashing, scoped login budgets and database-enforced session retirement protect identity.
+- Original FIT, GPS and raw provider data are owner-only; preserve source precision and distinguish missing values from zero.
+- The PWA caches a public offline document rather than protected pages or API responses.
+- Keep production credentials and private records out of Git, logs, screenshots and synthetic fixtures.
+- Maintain restricted backups and verify restoration of identity, domain and Garmin storage before relying on recovery.
+
+These are design and implementation controls, not a claim that the hosted service is fully audited or risk-free.
+
+[Security reporting](SECURITY.md) · [Security model](docs/security/SECURITY_MODEL.md) · [Remediation record](docs/security/REMEDIATION_REPORT.md) · [Backup and recovery](docs/operations/BACKUP-RECOVERY.md)
 
 ## Workflow and contributions
 
-Use an issue, a focused branch from `staging` and a PR into `staging`. Include change rationale, scope, commands and actual validation. Keep synthetic fixtures, migrations and current documentation in sync with behavior. Obtain owner approval before merging or releasing. [Contributor workflow](CONTRIBUTING.md) · [Agent instructions](AGENTS.md) · [Release process](docs/releases/README.md)
+Use an issue, a focused branch from `staging`, a Conventional Commit and a pull request targeting `staging`. Include rationale, scope, commands, actual validation results and outstanding acceptance checks. Keep migrations additive where possible and preserve the historical migration chain. Owner approval is required before merging or releasing; `main` is the approved release branch.
+
+[Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md) · [Release workflow](docs/releases/README.md) · [Changelog](CHANGELOG.md)
 
 ## Limitations and roadmap
 
-Metric availability and history depend on supported devices, provider payloads and available backfill. The offline experience provides an online-retry screen. V4 local validation uses Chromium and disposable PostgreSQL. Hosted runtime conditions and physical device installation require separate acceptance. MCP is a future proposal requiring separate product, security and provider approval. [MCP readiness](docs/integrations/MCP_READINESS.md) · [Technical debt](docs/archive/architecture-v4/TECHNICAL_DEBT.md)
+- Garmin metric availability, historical coverage and freshness depend on the device and provider payloads.
+- Offline mode offers a public fallback and online retry; full offline access to protected records is not supported.
+- The weekly training planner and Workout Builder were retired by the December 2 scope decision. Completed-activity weekly summaries remain supported.
+- Public registration, nutrition, billing, additional wearable integrations, AI and MCP are outside the current product scope. Any future integration requires separate product, security and provider approval.
+- Live infrastructure acceptance and physical iOS/Android installation tests are separate from synthetic validation. Check the current release evidence before deployment.
+
+[Current product scope](docs/product/CURRENT_SCOPE.md) · [MCP readiness](docs/integrations/MCP_READINESS.md) · [Historical evidence](docs/archive/README.md)
 
 ## راهنمای مالک
 
-Athlete OS وب‌اپلیکیشن شخصی ورزشکار و مربی است.
+Athlete OS فضای شخصی مدیریت عملکرد ورزشی، فعالیت‌های ثبت‌شده، سلامت و ریکاوری، پیشرفت بدنی و اهداف مسابقه‌ای است.
 
-برای ورود از نام کاربری یا ایمیل استفاده کنید. در **بیشتر → حساب کاربری و تنظیمات**، دسترسی مربی و مشاهده‌گر را مدیریت کنید. برای نصب در آیفون، در Safari گزینه **Add to Home Screen** را از منوی اشتراک‌گذاری بزنید. پیش از هر انتشار مجاز، نسخه پشتیبان قابل بازیابی و نشانی دقیق محیط را بررسی کنید. کلید گارمین و رمزها را در تنظیمات محرمانهٔ محیط نگه دارید.
+برای ورود از نام کاربری یا ایمیل استفاده کنید. در بخش **بیشتر → حساب کاربری و تنظیمات**، دسترسی مربی و مشاهده‌گر و اتصال گارمین را مدیریت کنید. برای نصب در آیفون، در Safari از منوی اشتراک‌گذاری گزینه **Add to Home Screen** را انتخاب کنید. پیش از انتشار، از صحت محیط، نسخه پشتیبان قابل بازیابی و مجوز انتشار اطمینان حاصل کنید. اطلاعات شخصی و کلیدهای دسترسی را در مخزن قرار ندهید.
 
-[راهنمای انتشار و بازگشت](docs/operations/DEPLOYMENT.md) · [سوابق معماری و تحویل](docs/archive/architecture-v4/CHECKPOINTS.md) · [مستندات تاریخی](docs/archive/README.md)
+[مستندات پروژه](docs/README.md) · [راهنمای انتشار و بازگشت](docs/operations/DEPLOYMENT.md)
