@@ -6,6 +6,7 @@ import { duration, pace, sportName } from "./format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading, Panel } from "../../components/ui";
+import { ActivityShare } from "../../components/activity-share";
 import { iso, number } from "../../lib/dates";
 import { DayLabel, MetricCard, RawFields, Series, timeLabel } from "./display";
 import { activity, at, list, num, object, type Metric, type Value } from "./metrics";
@@ -188,7 +189,7 @@ export async function ActivityDetail({ access, id, query }: { access: AnalyticsA
     ["overview", "خلاصه"], ["charts", "نمودارها"], ["laps", "دورها و ست‌ها"],
     ["effort", "شدت تمرین"], ["raw", "اطلاعات کامل"],
   ].filter(([key])=>key!=="raw" || allowRaw);
-  return <><Link className="v3-back" href={backHref} prefetch={false}>بازگشت به تمرینات</Link><PageHeading title={titleOf(summary ?? row)} description={row.occurredAt ? timeLabel(row.occurredAt) : row.typeKey ?? "Garmin Connect"}/>
+  return <><Link className="v3-back" href={backHref} prefetch={false}>بازگشت به تمرینات</Link><PageHeading title={titleOf(summary ?? row)} description={row.occurredAt ? timeLabel(row.occurredAt) : row.typeKey ?? "Garmin Connect"} action={access.owner ? <ActivityShare athleteId={access.athleteId} activityId={id}/> : undefined}/>
     {tab === "overview" && <ActivitySummary row={summary ?? row} data={metrics}/>}
     <nav className="garmin-tabs" aria-label="جزئیات فعالیت">{sections.map(([key, label]) =>
       <Link key={key} className="button" href={linkQuery({tab:key,...(requestedHash && file ? {file:file.hash} : {})})} prefetch={false}
