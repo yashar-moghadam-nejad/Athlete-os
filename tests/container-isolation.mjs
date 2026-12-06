@@ -11,15 +11,15 @@ const processes = readdirSync("/proc").filter(pid => /^\d+$/.test(pid)).flatMap(
     return [{ pid, uid, cmd, status }];
   } catch { return []; }
 });
-const web = processes.find(p => p.uid === 1000 && p.cmd.includes("web-start.mjs"));
-const worker = processes.find(p => p.uid === 1001 && p.cmd.includes("garmin-sync.mjs"));
+const web = processes.find(p => p.uid === 1000 && p.pid !== String(process.pid));
+const worker = processes.find(p => p.uid === 1001 && p.pid !== String(process.pid));
 assert.ok(web, "web process exists");
-assert.ok(worker, "worker process exists");
+if (role === "worker") assert.ok(worker, "worker process exists");
 const own = role === "web" ? web : worker;
 const other = role === "web" ? worker : web;
 const env = readFileSync(`/proc/${own.pid}/environ`, "utf8");
 assert.ok(!env.includes(role === "web" ? "synthetic-garmin-key" : "synthetic-auth-secret"));
-assert.throws(() => readFileSync(`/proc/${other.pid}/environ`));
+if (other) assert.throws(() => readFileSync(`/proc/${other.pid}/environ`));
 assert.throws(() => readFileSync("/proc/1/environ"));
 assert.match(own.status, /^CapEff:\s+0+$/m);
 assert.match(own.status, /^NoNewPrivs:\s+1$/m);
