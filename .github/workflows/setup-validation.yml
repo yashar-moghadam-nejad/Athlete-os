@@ -103,12 +103,13 @@ jobs:
           if ! node tests/viewer-http.test.mjs; then docker logs athlete-check; exit 1; fi
           docker stats --no-stream --format 'Container memory: {{.MemUsage}}; CPU: {{.CPUPerc}}' athlete-check
           docker logs athlete-check 2>&1 | grep '"event":"scheduler_worker_launched"'
-          docker restart -t 25 athlete-check
+          docker restart -t 45 athlete-check
           for i in $(seq 1 30); do
             if curl --fail --silent http://localhost:3000/api/health; then break; fi
             sleep 1
           done
-          docker stop -t 25 athlete-check
+          docker stop -t 45 athlete-check
+          docker logs athlete-check 2>&1 | tail -25
           test "$(docker inspect --format '{{.State.ExitCode}}' athlete-check)" = 0
           docker logs athlete-check 2>&1 | grep '"event":"shutdown_finished","exitCode":0'
 

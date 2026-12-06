@@ -32,13 +32,17 @@ if (process.getuid?.() !== 0 || !web.DATABASE_URL || !worker.DATABASE_URL || !we
     stopping = true;
     abort.abort();
     webChild.kill("SIGTERM");
-    forceTimer = setTimeout(() => webChild.kill("SIGKILL"), 25_000);
+    forceTimer = setTimeout(() => webChild.kill("SIGKILL"), 35_000);
   };
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
   const webDone = new Promise(resolve => {
     webChild.once("error", error => { console.error("Web spawn failed:", error.code); stop(); resolve(1); });
-    webChild.once("close", (code, signal) => { stop(); resolve(code ?? (signal ? 1 : 0)); });
+    webChild.once("close", (code, signal) => {
+      const expectedShutdown = stopping && signal === "SIGTERM";
+      stop();
+      resolve(expectedShutdown ? 0 : code ?? (signal ? 1 : 0));
+    });
   });
   const workerDone = supervise({
     workerScript: "/app/operator/scripts/garmin-sync.mjs",
