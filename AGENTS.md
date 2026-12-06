@@ -20,7 +20,7 @@
 8. Use Conventional Commits. The allowed types are `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `ci`, `build` and `revert`. Use a meaningful scope when applicable. [Commit conventions](CONTRIBUTING.md#commit-messages)
 9. Open a PR targeting `staging` with commands, actual results and remaining gaps.
 10. Obtain owner approval before merging. Keep `main` for approved releases and preserve ancestry for reconciliation and release merges.
-11. Close completed issues with evidence and safely remove merged working branches. Track outstanding operator or device verification explicitly.
+11. Close completed issues with evidence and safely remove merged working branches. Track outstanding operator or device verification explicitly. Use a standalone `Close on staging: #<issue-number>` line in the PR body for each fully verified issue to close after merge; use `Related: #<issue-number>` for work that still needs acceptance. Do not opt in an incomplete issue. GitHub deletes merged head branches automatically; never use `main` or `staging` as a disposable PR head.
 12. Verify deployment when applicable after authorization. [Release gates](docs/releases/README.md)
 
 Prohibited actions include unapproved architectural rewrites, unrelated features, destructive database operations, exposure of credentials or private athlete data, unauthorized production access, modification of real Garmin sync state, force-pushes to shared branches and claims of passing checks without execution evidence.
