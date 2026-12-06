@@ -46,6 +46,9 @@ COPY --from=builder /app/scripts/garmin-sync.mjs /app/operator/scripts/garmin-sy
 COPY --from=builder /app/src/features/garmin/*.mjs /app/operator/src/features/garmin/
 CMD ["node", "/app/container-start.mjs"]
 
+FROM builder AS admin-bundle
+RUN node scripts/package-admin.mjs
+
 FROM runtime AS runner
 ENV NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 USER root
@@ -58,6 +61,9 @@ COPY --from=builder /app/scripts/container-start.mjs /app/container-start.mjs
 COPY --from=builder /app/scripts/single-container-start.mjs /app/single-container-start.mjs
 # The private worker closure is readable by its dedicated UID, but never writable by web.
 COPY --from=worker /app/operator /app/operator
+# Administrative tools are distinct from the worker closure, owned and traversable only by root.
+COPY --from=admin-bundle --chown=0:0 /admin-bundle /opt/athlete-admin
+RUN chmod 0700 /opt/athlete-admin && chmod -R go-w /opt/athlete-admin
 EXPOSE 3000
 CMD ["node", "/app/single-container-start.mjs"]
 
@@ -69,5 +75,5 @@ COPY --from=builder /app/scripts/provision-users.mjs /app/scripts/provision-view
 COPY --from=builder /app/src/lib/identity.mjs /app/operator/src/lib/identity.mjs
 CMD ["npm", "--prefix", "/app/operator", "run", "db:migrate"]
 
-# Default Darkube build target serves only the application.
+# Default Darkube target includes the isolated runtime and manual root-only administration.
 FROM runner AS staging

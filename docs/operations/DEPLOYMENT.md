@@ -8,11 +8,44 @@ Build the `staging` target and run **one replica** on port 3000 with its image e
 
 Set these Darkube variables on the **same application**: `DATABASE_URL` (existing URL, or web role URL), `AUTH_SECRET` (existing), `AUTH_URL` (exact public HTTPS origin), `AUTH_TRUST_HOST=true` only behind verified trusted ingress, `GARMIN_SCHEDULER_ENABLED=true`, `GARMIN_PERSONAL_API_KEY` (existing secret), `GARMIN_PROFILE_ID` (existing), and `GARMIN_TERMS_CONFIRMED=true`. Optional existing variables are `GARMIN_HISTORY_START`, `GARMIN_OVERLAP_DAYS`, `GARMIN_SYNC_INTERVAL_MINUTES`, `GARMIN_SYNC_CONFIGURED`, `READINESS_TOKEN`, and `AUTH_TRUST_CLIENT_IP` (only with trusted ingress). `WEB_DATABASE_URL` and `WORKER_DATABASE_URL` optionally override `DATABASE_URL` with separate restricted PostgreSQL roles; set both when using role separation. The supervisor passes only authentication and probe settings to web, and only Garmin settings to worker. Do not set `NODE_OPTIONS`; it is not passed to either child.
 
-This change needs **no schema migration**. Retain the current database, users, histories, jobs, leases, fences and cursors. Before rollout, record the old image digest, backup status and scheduler state. Stop any independent worker or manual scheduler, then deploy one replica of this image. The database advisory lock rejects overlapping sync attempts during the handoff; old leases expire normally. Verify `/api/health`, sign-in/session revocation, worker lock and cursor progress, and that only one scheduler remains. If the new image fails, restore the previous reviewed image and its compatible environment with the scheduler disabled until a single approved scheduler is available. Do not reverse migrations or reset sync state. Rotating `AUTH_SECRET` is required if rolling back to a build before revocable sessions.
+PR #72 itself needs no new schema migration, but the prior security release requires `202612060001_auth_sessions` and `202612060002_security_events`. If not applied, authentication fails. Use the root-only manual workflow below to apply any pending checked-in migrations; do not assume a successful image build migrated the database. Retain the current database, users, histories, jobs, leases, fences and cursors. Before rollout, record the old image digest, backup status and scheduler state. Stop any independent worker or manual scheduler, then deploy one replica of this image. The database advisory lock rejects overlapping sync attempts during the handoff; old leases expire normally. Verify `/api/health`, sign-in/session revocation, worker lock and cursor progress, and that only one scheduler remains. If the new image fails, restore the previous reviewed image and its compatible environment with the scheduler disabled until a single approved scheduler is available. Do not reverse migrations or reset sync state. Rotating `AUTH_SECRET` is required if rolling back to a build before revocable sessions.
 
 The web UID cannot read the root supervisor or worker process environment through `/proc` under normal Linux ptrace access rules. The key is not placed in process arguments, files or structured application logs. This is less isolation than separate containers: the root supervisor holds both sets of secrets, the image contains both code paths, and an unsafe container runtime with privileged mode, shared process UID, broad capabilities or permissive proc access defeats the boundary. Verify Darkube's actual UID, capability, `no_new_privs` and proc policy on a synthetic deployment before accepting it. If the runtime cannot run the root supervisor and distinct unprivileged children with ordinary proc restrictions, there is no equivalent safe process boundary within this one-container design. Pause deployment and seek a platform-supported isolation option within the same paid application; if none exists, the security acceptance criterion remains unmet.
 
-The existing `worker` and `operator` targets remain available for isolated maintenance and rollback. The older two-workload instructions below describe the stronger separate-container option and do not apply to this one-application rollout.
+The existing `worker` and `operator` targets remain available for isolated maintenance and rollback. The single-app image also provides protected administrative tooling without another application. The older two-workload instructions below describe the stronger separate-container option and do not apply to this one-application rollout.
+
+## Manual administration in the existing Darkube terminal
+
+The staging image packages the pinned Prisma CLI, generated client, complete migration history and account tools under `/opt/athlete-admin` (root:root, mode 0700). The worker closure stays at `/app/operator`; it is not the administrative directory. Web UID 1000 and worker UID 1001 cannot traverse the admin directory. No migration runs on startup.
+
+Use a trusted root terminal on the existing application. Confirm the image digest, target database/schema, recent verified backup and authorized database identity before any write. The launcher uses the existing `DATABASE_URL` only for a shared-URL deployment. If either scoped runtime URL is set, or the shared URL lacks DDL permissions, supply an authorized owner/migration connection temporarily in the terminal:
+
+```bash
+read -r -s -p "Operator database URL: " OPERATOR_DATABASE_URL; echo
+export OPERATOR_DATABASE_URL
+```
+
+Never put this elevated URL in application/project ENV, shell history, arguments, or logs. Unset it when finished. Do not copy production credentials to GitHub. A shared DB owner credential in both runtime processes remains a separate residual risk; scoped roles are preferable. With distinct roles, reapply the checked-in runtime grants using an authorized database-owner psql session after schema changes.
+
+```bash
+node /opt/athlete-admin/admin.mjs check-db
+node /opt/athlete-admin/admin.mjs status
+node /opt/athlete-admin/admin.mjs migrate
+node /opt/athlete-admin/admin.mjs status
+unset OPERATOR_DATABASE_URL
+```
+
+Before migrate, status may exit nonzero when pending migrations exist; inspect it rather than treating that as a failed deployment. Stop on any migration failure; do not reset the database or resolve migrations blindly. Prisma records applied migrations and repeated deploy is safe when the history is consistent. Verify the two security tables, sign-in and session revocation afterwards; no restart is normally required. The current two migrations are additive; never reverse them during image rollback.
+
+Account operations use the same root-only launcher and protected JSON stdin. Replace each example filename with an actual root-only input file containing the documented JSON; prefer secure stdin without persistent files when possible. Never log passwords.
+
+```bash
+node /opt/athlete-admin/admin.mjs provision < /root/protected-initial-accounts.json
+node /opt/athlete-admin/admin.mjs provision-viewer < /root/protected-viewer.json
+node /opt/athlete-admin/admin.mjs reset-password < /root/protected-password-reset.json
+```
+
+Initial provisioning is only for an empty user database; Viewer provisioning creates an identity without grants. Password reset revokes prior sessions. The input contracts are in the [README](../../README.md#initial-users-and-account-recovery). Admin child processes receive only the authorized database URL and fixed non-secret environment; the root operator and root supervisor remain trusted.
 
 ## Separate-workload reference (requires an additional application)
 

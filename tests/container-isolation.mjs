@@ -27,4 +27,9 @@ assert.match(own.status, /^NoNewPrivs:\s+1$/m);
 for (const path of ["/app/single-container-start.mjs", "/app/container-start.mjs", "/app/operator/scripts/garmin-sync.mjs"]) {
   assert.throws(() => accessSync(path, constants.W_OK));
 }
+for (const path of ["/opt/athlete-admin/admin.mjs", "/opt/athlete-admin/package.json", "/opt/athlete-admin/prisma/schema.prisma", "/opt/athlete-admin/node_modules/prisma/build/index.js"]) {
+  assert.throws(() => accessSync(path, constants.R_OK), { code: "EACCES" });
+  assert.throws(() => accessSync(path, constants.W_OK), { code: "EACCES" });
+}
+assert.throws(() => readdirSync("/opt/athlete-admin"), { code: "EACCES" });
 console.log(`${role} process isolation passed`);

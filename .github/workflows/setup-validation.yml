@@ -172,3 +172,55 @@ jobs:
           node --input-type=module -e 'import assert from "node:assert/strict"; import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); try { const r=await c.query("SELECT count(*)::int AS n FROM users WHERE must_change_password AND is_active"); assert.equal(r.rows[0].n,3); const v=await c.query("SELECT role, username FROM users WHERE username = $1", ["fixture-viewer"]); assert.deepEqual(v.rows,[{role:"VIEWER",username:"fixture-viewer"}]); const grants=await c.query("SELECT count(*)::int AS n FROM viewer_assignments"); assert.equal(grants.rows[0].n,0); const a=await c.query("SELECT count(*)::int AS n FROM coach_assignments WHERE revoked_at IS NULL"); assert.equal(a.rows[0].n,1); } finally { await c.end(); }'
           node --input-type=module -e 'import {randomBytes} from "node:crypto"; process.stdout.write(JSON.stringify({email:"viewer@example.invalid",password:randomBytes(24).toString("hex")}))' | docker run --rm -i --network host -e DATABASE_URL athlete-os:operator-check node /app/operator/scripts/reset-password.mjs
           test "$(psql "$DATABASE_URL" -Atc "SELECT count(*) FROM security_events WHERE action IN ('account_provision','password_reset')")" = 4
+
+      - name: Validate protected admin tooling in staging image
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE athlete_os_admin_fresh'
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE athlete_os_admin_upgrade'
+          export OPERATOR_DATABASE_URL=postgres://postgres@localhost:5432/athlete_os_admin_fresh
+          admin() {
+            docker run --rm -i --network host --entrypoint node -e OPERATOR_DATABASE_URL athlete-os:check /opt/athlete-admin/admin.mjs "$@"
+          }
+          docker run --rm --entrypoint sh athlete-os:check -ec 'test "$(stat -c "%u:%g:%a" /opt/athlete-admin)" = "0:0:700"; test "$(node -p "require(\"/opt/athlete-admin/node_modules/prisma/package.json\").version")" = 6.19.0'
+          admin migrate
+          admin migrate
+          admin status
+          admin check-db
+          node --input-type=module -e 'import {randomBytes} from "node:crypto"; const account=(role)=>({email:role+"@example.invalid",displayName:"Synthetic "+role,password:randomBytes(24).toString("hex")}); console.log(JSON.stringify({athlete:account("athlete"),coach:account("coach")}))' | admin provision
+          node --input-type=module -e 'import {randomBytes} from "node:crypto"; console.log(JSON.stringify({username:"fixture-viewer",email:"viewer@example.invalid",displayName:"Synthetic Viewer",password:randomBytes(24).toString("hex")}))' | admin provision-viewer
+          node --input-type=module -e 'import {randomBytes} from "node:crypto"; console.log(JSON.stringify({email:"viewer@example.invalid",password:randomBytes(24).toString("hex")}))' | admin reset-password
+          test "$(psql "$OPERATOR_DATABASE_URL" -Atc "SELECT count(*) FROM users")" = 3
+          test "$(psql "$OPERATOR_DATABASE_URL" -Atc "SELECT count(*) FROM security_events WHERE action IN ('account_provision','password_reset')")" = 4
+          export OPERATOR_DATABASE_URL=postgres://postgres@localhost:5432/athlete_os_admin_upgrade
+          legacy="$(mktemp -d)"
+          cp -a prisma "$legacy/"
+          rm -r "$legacy/prisma/migrations/202612060001_auth_sessions" "$legacy/prisma/migrations/202612060002_security_events"
+          DATABASE_URL="$OPERATOR_DATABASE_URL" ./node_modules/.bin/prisma migrate deploy --schema "$legacy/prisma/schema.prisma"
+          test "$(psql "$OPERATOR_DATABASE_URL" -Atc "SELECT to_regclass('public.auth_sessions') IS NULL AND to_regclass('public.security_events') IS NULL")" = t
+          psql "$OPERATOR_DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO users (id,email,display_name,password_hash,role,updated_at,session_version) VALUES ('00000000-0000-4000-8000-000000000001','legacy@example.invalid','Legacy fixture','fixture','ATHLETE',now(),4);
+          INSERT INTO athlete_profiles (id,user_id,updated_at) VALUES ('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001',now());
+          INSERT INTO garmin_connections ("athleteId","providerId") VALUES ('00000000-0000-4000-8000-000000000002','42');
+          INSERT INTO garmin_jobs ("athleteId",dataset,subject,cursor,"leaseUntil",fence) VALUES ('00000000-0000-4000-8000-000000000002','health','history','{"day":"2025-01-01"}',now(),6);
+          INSERT INTO garmin_records ("athleteId",dataset,"sourceKey",date,"observedAt","sourceHash",data) VALUES ('00000000-0000-4000-8000-000000000002','activity','7','2025-01-01',now(),repeat('a',64),'{"calories":0}');
+          SQL
+          snapshot() {
+            psql "$OPERATOR_DATABASE_URL" -Atc 'SELECT row_to_json(t) FROM users t; SELECT row_to_json(t) FROM athlete_profiles t; SELECT row_to_json(t) FROM garmin_connections t; SELECT row_to_json(t) FROM garmin_jobs t; SELECT row_to_json(t) FROM garmin_records t;' | sha256sum
+          }
+          before="$(snapshot)"
+          admin migrate
+          admin migrate
+          admin status
+          test "$(snapshot)" = "$before"
+          test "$(psql "$OPERATOR_DATABASE_URL" -Atc 'SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL')" = "$(find prisma/migrations -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+          psql "$OPERATOR_DATABASE_URL" -v ON_ERROR_STOP=1 -v web_role=athlete_test_web -v worker_role=athlete_test_worker -f scripts/runtime-grants.sql
+          export AUTH_SECRET="$(openssl rand -hex 32)"
+          docker run -d --name athlete-admin-upgrade --network host --memory=1g --security-opt no-new-privileges --cap-drop ALL --cap-add SETUID --cap-add SETGID --cap-add KILL -e DATABASE_URL=postgres://athlete_test_web@localhost:5432/athlete_os_admin_upgrade -e WORKER_DATABASE_URL=postgres://athlete_test_worker@localhost:5432/athlete_os_admin_upgrade -e AUTH_SECRET -e PORT=3122 -e AUTH_URL=http://localhost:3122 -e AUTH_TRUST_HOST=true athlete-os:check
+          trap 'docker rm -f athlete-admin-upgrade; rm -rf "$legacy"' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3122/api/health; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://localhost:3122/api/health
+          DATABASE_URL="$OPERATOR_DATABASE_URL" TEST_AUTH_ORIGIN=http://localhost:3122 node tests/auth-http.test.mjs
