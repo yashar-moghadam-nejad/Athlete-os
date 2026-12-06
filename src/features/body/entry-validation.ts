@@ -43,5 +43,6 @@ export function validateBody(form:FormData,now:string){
   return {errors,date,time:time?(time.length===5?time+":00":time):null,device,values};
 }
 export class BodyValidationError extends Error {
-  constructor(public readonly fields:FieldErrors){super("invalid");}
+  readonly fields:FieldErrors;
+  constructor(fields:FieldErrors){super("invalid");this.fields=fields;}
 }
