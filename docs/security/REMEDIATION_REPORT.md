@@ -1,0 +1,17 @@
+# Security remediation report and checklist
+
+Started from staging at `99b8d1896722d3f74cddc819395b4b18d818c15c`, the merge of PR #63. Reviewed the six audit documents and issues #54–62. The merge only adds documentation. All six Medium and three Low findings still apply to this starting revision. See the [original findings](SECURITY_FINDINGS.md) for audit evidence.
+
+| Finding / issue | Severity | Root cause and components | Remediation and required verification | Status and evidence | Deployment and residual risk |
+|---|---|---|---|---|---|
+| AOS-01 #54 | Medium | Auth.js credentials share one database admission counter. | Share canonical per-account budgets across username/email, bound unknown and trusted-source state, cap concurrent authentication work. Verify role availability, brute-force limits and generic responses. | Pending | Verify edge rate, body and concurrency limits and trusted forwarded-header behavior. |
+| AOS-02 #57 | Medium | JWT logout only clears the cookie, while Auth.js can refresh the JWT. | Persist revocable per-session state with absolute expiry. Verify both logout paths, independent sessions, role/grant checks, expiry, reset and PWA transitions. | Pending | Additive schema and sign-in after upgrade. Already rendered or saved data has a separate lifecycle. |
+| AOS-03 #55 | Medium | Common supervisor, user and credential environment for web and Garmin. | Separate runtime targets/scopes, preserve scheduler continuity and verify isolated DB grants, leases and cursors. | Pending | Darkube workload and DB identities require owner verification. |
+| AOS-04 #58 | Medium | Analytics load wide historical ranges and full provider records. | Bound windows, data retrieval and render work and preserve history access. Verify synthetic history across roles and large FIT regression. | Pending | Verify limits against representative scale. |
+| AOS-05 #59 | Medium | Garmin buffers successful provider responses before decode checks. | Enforce streamed response, actual inflate and decode budgets. Verify original bytes, cursor retention and retry handling using mocks. | Pending | Confirm limits against provider size telemetry. |
+| AOS-06 #60 | Medium | Auth, grants, credentials, Garmin controls and FIT reads lack attributable events. | Emit privacy-safe events and persist successful sensitive changes transactionally. Verify coverage, outcomes and redaction. | Pending | Owner must verify log retention, access and alerts. |
+| AOS-07 #56 | Low | Readiness performs six public DB statements per request. | Restrict probes, coalesce checks and enforce a bounded latency. Verify healthy and degraded DB and liveness. | Pending | Owner must confirm trusted probe reachability. |
+| AOS-08 #62 | Low | Lockfile pins an affected minimatch dev dependency. | Refresh affected dependency and verify full/production audits and container build. | Pending | Continue advisory monitoring. |
+| AOS-09 #61 | Low | Garmin settings can upsert before validating the operation. | Validate before writes. Verify invalid input leaves connection/jobs unchanged and valid commands preserve state and fencing. | Pending | No data conversion. |
+
+Resume implementation from the latest commit on `fix/security-remediation`. Use a disposable PostgreSQL instance and mocked Garmin responses. Run the existing suites, extend the security checks, then record evidence here before opening the PR. Live Darkube, PostgreSQL and Garmin activity requires separate owner authorization.
