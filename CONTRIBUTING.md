@@ -8,7 +8,7 @@ This private workspace uses [AGENTS.md](AGENTS.md) as the repository policy for 
 - File or select a tracking issue with clear acceptance criteria. Pull the latest `staging` and branch using `feature/{issue-number}-{description}`, `fix/…`, `chore/…`, `security/…`, `docs/…`, `refactor/…` or `hotfix/…`. Use a short lowercase, hyphenated description.
 - Keep commits focused and open a PR against `staging`. Record exact checks, results, environment and unresolved acceptance criteria. Update current docs and [Unreleased](CHANGELOG.md#unreleased) when applicable.
 - Obtain owner approval before merging. Squash focused working PRs when useful. Use a merge commit for reconciliation and release promotion so both branch histories stay reachable. See [release gates](docs/releases/README.md).
-- Close issues with evidence after their acceptance criteria are met. Preserve issues with outstanding hosted or device verification. Verify deployment when required and delete only integrated working branches.
+- Close issues with evidence after their acceptance criteria are met. Preserve issues with outstanding hosted or device verification. Verify deployment when required and delete only integrated working branches. Use a standalone `Close on staging: #<issue-number>` line in the PR body for each fully verified issue to close after merge; use `Related: #<issue-number>` for work that still needs acceptance. Do not opt in an incomplete issue. GitHub deletes merged head branches automatically; never use `main` or `staging` as a disposable PR head.
 
 ## Commit messages
 

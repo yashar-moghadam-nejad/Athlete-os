@@ -1,0 +1,81 @@
+name: Close explicit staging issues
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [staging]
+
+permissions: {}
+
+jobs:
+  close-issues:
+    if: github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Close explicitly designated issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          function eligible(event, repository) {
+            const pr = event.pull_request;
+            return event.action === "closed" && pr?.merged === true &&
+              pr.base?.ref === "staging" && pr.base?.repo?.full_name === repository &&
+              pr.head?.repo?.full_name === repository &&
+              !["main", "staging"].includes(pr.head?.ref);
+          }
+          
+          function selectIds(body) {
+            const text = (body ?? "").replace(/<!--[\s\S]*?(?:-->|$)/g, x => x.replace(/[^\r\n]/g, " "));
+            const ids = new Set();
+            let fence = null;
+            for (const line of text.split(/\r?\n/)) {
+              const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+              if (fence) {
+                if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) fence = null;
+                continue;
+              }
+              if (marker) { fence = marker[1]; continue; }
+              const match = line.match(/^Close on staging: #([1-9]\d{0,9})[ \t]*$/);
+              if (match) ids.add(Number(match[1]));
+            }
+            if (ids.size > 20) throw new Error("Too many explicit issue closures; review PR body.");
+            return [...ids];
+          }
+          
+          async function closeIssues(event, repository, api, log) {
+            if (!eligible(event, repository)) { log("Skipped: not an eligible merged staging PR."); return; }
+            const pr = event.pull_request;
+            for (const id of selectIds(pr.body)) {
+              if (id === pr.number) { log(`Skipped #${id}: triggering PR.`); continue; }
+              const issue = await api("GET", id);
+              if (issue.pull_request || issue.state !== "open") { log(`Skipped #${id}: PR or not open.`); continue; }
+              await api("PATCH", id, {state:"closed", state_reason:"completed"});
+              log(`Closed #${id} via merged PR #${pr.number}.`);
+            }
+          }
+          import { readFileSync } from "node:fs";
+          
+          const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+          const repository = process.env.GITHUB_REPOSITORY;
+          const api = async (method, id, body) => {
+            const response = await fetch(process.env.GITHUB_API_URL + "/repos/" + repository + "/issues/" + id, {
+              method,
+              headers: {
+                Authorization: "Bearer " + process.env.GITHUB_TOKEN,
+                Accept: "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "Content-Type": "application/json"
+              },
+              body: body === undefined ? undefined : JSON.stringify(body),
+              redirect: "error",
+              signal: AbortSignal.timeout(15000)
+            });
+            if (!response.ok) throw new Error(method + " issue #" + id + ": HTTP " + response.status);
+            return response.json();
+          };
+          await closeIssues(event, repository, api, console.log);
+          NODE
