@@ -1,5 +1,5 @@
 import { rangeTooDense } from "./analytics-budget";
-import type { ReactNode } from "react";
+import { cache, type ReactNode } from "react";
 import { duration } from "./format";
 import { TrainingOverview } from "./training";
 import { DateRangeSelector } from "../../components/date-range";
@@ -19,11 +19,13 @@ const absoluteDate = (value: Value) => {
   return Number.isFinite(+timestamp) ? timestamp : null;
 };
 
+const chartDays = cache((from: string, to: string) => Array.from({ length: diff(to, from) + 1 }, (_, index) => {
+  const key = plus(from, index);
+  const date = asDate(key);
+  return { key, x: +date, label: chartDay.format(date) };
+}));
 function pointsByDay(from: string, to: string, values: Map<string, number | null>): Point[] {
-  return Array.from({ length: diff(to, from) + 1 }, (_, index) => {
-    const date = asDate(plus(from, index));
-    return { x: +date, label: chartDay.format(date), y: values.get(iso(date)) ?? null };
-  });
+  return chartDays(from, to).map(({ key, x, label }) => ({ x, label, y: values.get(key) ?? null }));
 }
 function localValues(rows: WellnessRow[], key: string) {
   return new Map(rows.filter(r => r.date).map(r => [iso(r.date!), num(at(r.data, key))]));
