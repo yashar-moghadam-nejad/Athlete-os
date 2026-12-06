@@ -152,3 +152,9 @@ test("provider transport enforces advertised and streamed byte ceilings and acce
     assert.equal(canceled, true);
   }
 });
+
+test("FIT ZIP expansion has an independent ceiling", () => {
+  const zip = zipSync({ "fixture.fit": new Uint8Array(24 * 1024 * 1024 + 1) });
+  assert.ok(zip.length < 1024 * 1024);
+  assert.throws(() => extractFit(zip), { code: "fit_archive_size" });
+});

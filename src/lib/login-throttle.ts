@@ -4,15 +4,17 @@ import { countSecurityDenial } from "./security-events";
 import { consumeAttempt } from "./password";
 
 const maxConcurrentSignIns = 4;
-let activeSignIns = 0;
+// Next.js may bundle the login action and Auth.js route separately.
+const runtime = globalThis as typeof globalThis & { athleteLoginCapacity?: { active: number } };
+const capacity = runtime.athleteLoginCapacity ??= { active: 0 };
 
 export async function withLoginCapacity<T>(attempt: () => Promise<T>) {
-  if (activeSignIns >= maxConcurrentSignIns) { countSecurityDenial("login_capacity"); return null; }
-  activeSignIns++;
+  if (capacity.active >= maxConcurrentSignIns) { countSecurityDenial("login_capacity"); return null; }
+  capacity.active++;
   try {
     return await attempt();
   } finally {
-    activeSignIns--;
+    capacity.active--;
   }
 }
 
