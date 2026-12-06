@@ -2,6 +2,10 @@
 
 Link the tracking issue. Keep deployment-dependent follow-up open until the operator records verification.
 
+<!-- Replace the number only for an issue whose acceptance criteria are fully verified. Remove the comment markers and put one directive on its own line per issue. For incomplete work, use Related: #<issue-number> instead.
+Close on staging: #<issue-number>
+-->
+
 ## Summary and scope
 
 Explain the objective, affected modules and roles, and relevant exclusions.
