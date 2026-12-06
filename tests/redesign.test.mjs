@@ -70,3 +70,16 @@ test("multi-year analytics history can be browsed in bounded, contiguous windows
   assert.equal(first.next, "2016-01-02");
   assert.ok(first.error);
 });
+
+import { activitySharePath, authFlowPath, safeShareReturnTo } from "../src/lib/activity-sharing.ts";
+test("activity sharing accepts only exact athlete-scoped relative destinations", () => {
+  const target = activitySharePath("12345678-1234-1234-1234-123456789abc", "701");
+  assert.equal(safeShareReturnTo(target), target);
+  assert.equal(new URL(authFlowPath("/login", target, { error: "invalid" }), "https://example.invalid").searchParams.get("returnTo"), target);
+  for (const value of [undefined, null, [target], "", "//example.invalid", "https://example.invalid" + target,
+    "/dashboard", "/login?returnTo=" + target, target + "?tab=raw", target + "#x", target + "\n",
+    target + "/../701", target.replace("/701", "/%37%30%31"), target.replace("/701", "/abc"), target.replace("/701", "/123456789012345678901")]) {
+    assert.equal(safeShareReturnTo(value), undefined);
+    assert.equal(authFlowPath("/login", value), "/login");
+  }
+});
