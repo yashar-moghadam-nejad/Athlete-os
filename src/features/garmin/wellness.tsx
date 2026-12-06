@@ -2,17 +2,16 @@ import type { ReactNode } from "react";
 import { duration } from "./format";
 import { TrainingOverview } from "./training";
 import { DateRangeSelector } from "../../components/date-range";
-import { resolveAnalyticsRange } from "../../lib/analytics-range";
+import { param, resolveAnalyticsRange, type RangeQuery } from "../../lib/analytics-range";
 import Link from "next/link";
-import type { GarminRecord } from "@prisma/client";
 import { PageHeading, Panel } from "../../components/ui";
 import { asDate, diff, iso, number, plus, today } from "../../lib/dates";
-import { db } from "../../lib/db";
+import { readWellness, type WellnessRow } from "./wellness-read";
+import type { AnalyticsAccess } from "./access";
 import { DayLabel, MetricCard, RawFields, Series, StackedSeries, timeLabel, type Point } from "./display";
-import { aggregate, at, fitness, health, hrv, list, num, object, sleep, type Metric, type Value } from "./metrics";
+import { aggregate, at, fitness, health, hrv, list, num, sleep, type Metric, type Value } from "./metrics";
 
-export type Search = Record<string, string | string[] | undefined>;
-export const param = (query: Search, key: string) => typeof query[key] === "string" ? query[key] : undefined;
+const chartDay = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { timeZone: "UTC", dateStyle: "medium" });
 const absoluteDate = (value: Value) => {
   if (typeof value !== "string" && typeof value !== "number") return null;
   const timestamp = new Date(typeof value === "number" ? value : /Z$|[+-]\d\d:\d\d$/.test(value) ? value : value + "Z");
@@ -22,12 +21,10 @@ const absoluteDate = (value: Value) => {
 function pointsByDay(from: string, to: string, values: Map<string, number | null>): Point[] {
   return Array.from({ length: diff(to, from) + 1 }, (_, index) => {
     const date = asDate(plus(from, index));
-    return { x: +date, label: new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-      timeZone: "UTC", dateStyle: "medium",
-    }).format(date), y: values.get(iso(date)) ?? null };
+    return { x: +date, label: chartDay.format(date), y: values.get(iso(date)) ?? null };
   });
 }
-function localValues(rows: GarminRecord[], key: string) {
+function localValues(rows: WellnessRow[], key: string) {
   return new Map(rows.filter(r => r.date).map(r => [iso(r.date!), num(at(r.data, key))]));
 }
 function samplePoints(rows: Value[], timestamp: (row: Value) => Value, reading: (row: Value) => Value): Point[] {
@@ -36,14 +33,12 @@ function samplePoints(rows: Value[], timestamp: (row: Value) => Value, reading: 
     return time ? [{ x: +time, label: timeLabel(time), y: num(reading(row)) }] : [];
   }).sort((a, b) => a.x - b.x);
 }
-export function heartPoints(data: Value) {
+function heartPoints(data: Value) {
   const descriptors = list(at(data, "heartRateValueDescriptors"));
   const time = num(at(descriptors.find(item => at(item, "key") === "timestamp"), "index"));
   const heart = num(at(descriptors.find(item => at(item, "key") === "heartrate"), "index"));
   return time === null || heart === null ? [] : samplePoints(list(at(data, "heartRateValues")), row => list(row)[time], row => list(row)[heart]);
 }
-
-export const resolveRange = resolveAnalyticsRange;
 
 function Distribution({ title, items, donut = false }: { title: string; items: [Metric, number | null][]; donut?: boolean }) {
   const present = items.filter((item): item is [Metric, number] => item[1] !== null);
@@ -63,37 +58,21 @@ function Distribution({ title, items, donut = false }: { title: string; items: [
   </section>;
 }
 
-async function dataStatus(athleteId: string, datasets: string[]) {
-  const [connection, jobs] = await Promise.all([
-    db.garminConnection.findUnique({ where: { athleteId } }),
-    db.garminJob.findMany({ where: { athleteId, subject: "", dataset: { in: datasets } } }),
-  ]);
+function formatDataStatus({ connection, latest, hasError, interval }: NonNullable<Awaited<ReturnType<typeof readWellness>>["sync"]>) {
   if (!connection?.enabled) return "همگام‌سازی گارمین غیرفعال است.";
   if (!connection.validatedAt) return "اتصال گارمین هنوز اعتبارسنجی نشده است.";
-  const timed = jobs.flatMap(job => job.lastSuccess ? [job.lastSuccess] : []);
-  const latest = timed.sort((a, b) => +b - +a)[0];
-  const errors = jobs.some(job => job.lastError) ? " بخشی از همگام‌سازی نیاز به بررسی دارد." : "";
-  const interval = Number(process.env.GARMIN_SYNC_INTERVAL_MINUTES || 60);
   const stale = latest && Date.now() - +latest > interval * 2 * 60_000 ? " داده‌ها ممکن است قدیمی باشند." : "";
-  return (latest ? "آخرین دریافت بخش " + timeLabel(latest) : "هنوز داده‌ای دریافت نشده است.") + stale + errors;
+  return (latest ? "آخرین دریافت بخش " + timeLabel(latest) : "هنوز داده‌ای دریافت نشده است.") + stale
+    + (hasError ? " بخشی از همگام‌سازی نیاز به بررسی دارد." : "");
 }
 
-export async function WellnessPage({ athleteId, section, query, allowRaw = true, selected, navigation }: { athleteId: string; section: "health" | "recovery" | "fitness"; query: Search; allowRaw?: boolean; selected?: string; navigation?: ReactNode }) {
+export async function WellnessPage({ access, section, query, selected, navigation }: { access: AnalyticsAccess; section: "health" | "recovery" | "fitness"; query: RangeQuery; selected?: string; navigation?: ReactNode }) {
   if (selected && !query.range) query = { ...query, range: "month" };
-  const { from, to, range, anchor } = resolveRange(query, section);
+  const { from, to, range, anchor } = resolveAnalyticsRange(query, section);
   const hrvTab = param(query, "tab") === "hrv";
-  const primary = section === "recovery" ? hrvTab ? "hrv" : "sleep" : section;
-  const datasets = section === "health" ? ["health", "heart"] : section === "fitness" ? ["fitness", "detail"] : [primary];
-  const [rows, status] = await Promise.all([
-    db.garminRecord.findMany({
-      where: { athleteId, dataset: { in: datasets }, date: { gte: asDate(from), lte: asDate(to) },
-        ...(section === "fitness" ? { OR: [{ dataset: "fitness" }, { dataset: "detail", data: {
-          path: ["summaryDTO", "lactateThresholdHeartRate"], not: 0, gt: 0,
-        } }] } : {}) },
-      orderBy: [{ date: "asc" }, { occurredAt: "asc" }, { sourceKey: "asc" }],
-    }),
-    allowRaw ? dataStatus(athleteId, [primary]) : Promise.resolve("نمای خواندنی اشتراک‌گذاری‌شده"),
-  ]);
+  const allowRaw = access.owner;
+  const { rows, sync } = await readWellness(access, section, from, to, hrvTab);
+  const status = sync ? formatDataStatus(sync) : "نمای خواندنی اشتراک‌گذاری‌شده";
   const title = section === "fitness"
     ? selected === "load" ? "حجم و بار تمرین" : selected && Object.hasOwn(fitness, selected) ? fitness[selected as keyof typeof fitness][0] : "عملکرد ورزشی"
     : selected ? "سلامت و ریکاوری" : section === "health" ? "سلامت روزانه" : "خواب و ریکاوری";
@@ -111,11 +90,11 @@ export async function WellnessPage({ athleteId, section, query, allowRaw = true,
       <SleepView rows={rows} from={from} to={to} allowRaw={allowRaw}
         rangeControl={selected === "sleep" ? <DateRangeSelector query={query} section={section}/> : undefined}/>)}
     {section === "fitness" && <>{selected !== "load" && <FitnessView rows={rows} selected={selected}/>}
-      {(!selected || selected === "load") && <TrainingOverview athleteId={athleteId} from={from} to={to}/>}</>}
+      {(!selected || selected === "load") && <TrainingOverview access={access} from={from} to={to}/>}</>}
   </>;
 }
 
-function HealthView({ rows, from, to, selected }: { rows: GarminRecord[]; from: string; to: string; selected?: string }) {
+function HealthView({ rows, from, to, selected }: { rows: WellnessRow[]; from: string; to: string; selected?: string }) {
   const summaries = rows.filter(row => row.dataset === "health");
   const hearts = rows.filter(row => row.dataset === "heart");
   const seriesByDate = new Map(hearts.filter(row => row.date).map(row => [iso(row.date!), heartPoints(row.data)]));
@@ -165,7 +144,7 @@ function HealthView({ rows, from, to, selected }: { rows: GarminRecord[]; from: 
 }
 
 function SleepView({ rows, from, to, allowRaw, rangeControl }: {
-  rows: GarminRecord[]; from: string; to: string; allowRaw: boolean; rangeControl?: ReactNode;
+  rows: WellnessRow[]; from: string; to: string; allowRaw: boolean; rangeControl?: ReactNode;
 }) {
   const latest = rows.at(-1);
   const stage = Object.entries(sleep).filter(([key]) => /^(deep|light|rem|awake|unmeasurable)SleepSeconds$/.test(key));
@@ -208,7 +187,7 @@ function SleepView({ rows, from, to, allowRaw, rangeControl }: {
   </>;
 }
 
-function HrvView({ rows, from, to }: { rows: GarminRecord[]; from: string; to: string }) {
+function HrvView({ rows, from, to }: { rows: WellnessRow[]; from: string; to: string }) {
   const latest = rows.at(-1);
   const timestamp = (row: Value) => at(row, "readingTimeGMT");
   const value = (row: Value) => at(row, "hrvValue");
@@ -228,7 +207,7 @@ function HrvView({ rows, from, to }: { rows: GarminRecord[]; from: string; to: s
   </>;
 }
 
-function FitnessView({ rows, selected }: { rows: GarminRecord[]; selected?: string }) {
+function FitnessView({ rows, selected }: { rows: WellnessRow[]; selected?: string }) {
   return <div className="garmin-grid">{Object.entries(fitness).filter(([sport]) => !selected || selected === sport).map(([sport, metric]) => {
     const observations = rows.filter(row => sport === "threshold" ? row.dataset === "detail" : row.sourceKey.startsWith(sport + ":"))
       .flatMap(row => {
@@ -247,5 +226,3 @@ function FitnessView({ rows, selected }: { rows: GarminRecord[]; selected?: stri
     </div>;
   })}</div>;
 }
-
-export function rawSummary(data: Value) { return object(at(data, "summaryDTO")); }

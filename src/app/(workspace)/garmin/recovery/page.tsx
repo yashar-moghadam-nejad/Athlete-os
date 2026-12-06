@@ -1,12 +1,12 @@
 import { LoadingSkeleton } from "../../../../components/ui";
 import { Suspense } from "react";
 import { requireAnalytics } from "../../../../features/garmin/access";
-import { WellnessPage, type Search } from "../../../../features/garmin/wellness";
+import { WellnessPage } from "../../../../features/garmin/wellness";
+import type { RangeQuery } from "../../../../lib/analytics-range";
 
-export default async function Page({ searchParams }: { searchParams: Promise<Search> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<RangeQuery> }) {
   const access = await requireAnalytics("recovery");
-  const athleteId = access.athleteId;
   return <Suspense fallback={<LoadingSkeleton/>}>
-    <WellnessPage athleteId={athleteId} section="recovery" query={await searchParams} allowRaw={access.owner}/>
+    <WellnessPage access={access} section="recovery" query={await searchParams}/>
   </Suspense>;
 }

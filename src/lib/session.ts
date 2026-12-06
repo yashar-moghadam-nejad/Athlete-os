@@ -1,8 +1,10 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "../auth";
 import { db } from "./db";
 
-export async function getActiveUser() {
+// React deduplicates identity reads within a server render; each request reads current DB state.
+export const getActiveUser = cache(async function getActiveUser() {
   if (!process.env.AUTH_SECRET || !process.env.DATABASE_URL) return null;
   const session = await auth();
   if (!session?.user?.id || !Number.isInteger(session.user.sessionVersion)) return null;
@@ -12,7 +14,7 @@ export async function getActiveUser() {
   });
   if (!user?.isActive || user.sessionVersion !== session.user.sessionVersion) return null;
   return user;
-}
+});
 export async function requireActiveUser(allowTemporaryPassword = false) {
   const user = await getActiveUser();
   if (!user) redirect("/login");

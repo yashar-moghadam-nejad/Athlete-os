@@ -2,22 +2,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading, ActionLink } from "../../../components/ui";
 import { analyticsAccess } from "../../../features/garmin/access";
-import { WellnessPage, type Search } from "../../../features/garmin/wellness";
+import { WellnessPage } from "../../../features/garmin/wellness";
+import type { RangeQuery } from "../../../lib/analytics-range";
 import { SportCards } from "../../../features/workspace/progress";
 import { BodySummary } from "../../../features/workspace/body";
 import { SectionHeading } from "../../../features/workspace/cards";
-import { readBody } from "../../../features/body/service";
+import { readBodyPreview } from "../../../features/body/service";
 import { sharedPage } from "../../../lib/read-shared";
 
-export default async function ProgressPage({ searchParams }: { searchParams: Promise<Search> }) {
+export default async function ProgressPage({ searchParams }: { searchParams: Promise<RangeQuery> }) {
   const access = await analyticsAccess();
   if (!access || (!access.activities && !access.body)) notFound();
   const query = await searchParams;
   if (query.range || query.from || query.to) {
     if (!access.activities) notFound();
-    return <WellnessPage athleteId={access.athleteId} section="fitness" query={query} allowRaw={access.owner}/>;
+    return <WellnessPage access={access} section="fitness" query={query}/>;
   }
-  const body = access.body ? await sharedPage(readBody) : null;
+  const body = access.body ? await sharedPage(readBodyPreview) : null;
   return <><PageHeading title="پیشرفت" description="عملکرد ورزشی و ترکیب بدن"/>
     <nav className="garmin-tabs v3-chips" aria-label="بخش‌های پیشرفت">
       {access.activities && <Link className="button" href="#sports-progress">عملکرد ورزشی</Link>}
@@ -25,10 +26,10 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
     </nav>
     {access.activities && <section id="sports-progress">
       <SectionHeading title="عملکرد ورزشی" href="/performance/load" label="حجم و بار تمرین"/>
-      <SportCards athleteId={access.athleteId}/>
+      <SportCards access={access}/>
     </section>}
     {body && <section><SectionHeading title="آنالیز بدنی" href="/body"/>
-      <BodySummary rows={body.rows.slice(0, 2)}/>
+      <BodySummary rows={body.rows}/>
       {body.canEdit && <ActionLink href="/body?tab=new">ثبت تست</ActionLink>}
     </section>}
   </>;

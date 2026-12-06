@@ -1,0 +1,28 @@
+# Current architecture
+
+```mermaid
+flowchart LR
+  Browser["Persian RTL Web / PWA"] --> Web["Next.js routes, RSC and actions"]
+  Web --> Identity["Auth.js + active identity"]
+  Identity --> Policy["Athlete scope and role grants"]
+  Policy --> Reads["Garmin analytics reads / race & body services"]
+  Policy --> Write["Validated, scoped commands"]
+  Reads --> Metrics["Metric and calendar logic"]
+  Reads --> DB[(PostgreSQL / Prisma)]
+  Write --> DB
+  Garmin["Official Garmin Personal API"] --> Worker["Worker and provider adapters"]
+  Worker --> DB
+```
+
+| Path | Responsibility |
+|---|---|
+| `src/app` | Routes, layouts, Auth.js/health/readiness endpoints, redirects, request validation, and server actions. |
+| `src/components` | Shared components, forms, range controls, chart interaction, and PWA behavior. |
+| `src/features/garmin` | Authorized read services, rendering, metric definitions, provider adapter, worker, sync settings and status. |
+| `src/features/body`, `races`, `settings`, `workspace` | Athlete-scoped services and their presentation; workspace composes feature read results. |
+| `src/lib` | DB client, session, scoped transactions, calendar, input constraints. |
+| `scripts`, `prisma`, `tests` | Operator and supervisor entry points, schema/migrations, validation and synthetic workloads. |
+
+Views call services locally. Authorization derives the athlete ID from the current authenticated actor and explicit grants. Mutation scope rechecks membership and session version in the athlete transaction. Internal reader results may still hold provider JSON for owner-only display. Design an explicit, minimal data contract before any external use.
+
+New modules should keep input parsing near the boundary and domain calculations free of presentation dependencies. Reuse an existing scope and date-range resolver, define the fields the operation returns, and add cross-athlete and missing-data tests. Start from the existing feature directories. See [decisions](architecture-v4/ARCHITECTURE_DECISIONS.md), [data](DATA_MODEL.md), [security](SECURITY_MODEL.md), and [MCP readiness](MCP_READINESS.md).

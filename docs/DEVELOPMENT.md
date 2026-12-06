@@ -1,0 +1,22 @@
+# Development and validation
+
+The [README](../README.md) is the local setup sequence. Unit and integration test entry points are in [package.json](../package.json) and the [CI workflow](../.github/workflows/setup-validation.yml). DB/HTTP tests require a disposable database called `athlete_os_test`. Keep the test secrets in an ignored file or in the process environment. Never point suite tooling at a hosted database.
+
+```sh
+node --env-file=.env --test tests/{calendar,redesign,sharing-migration,viewer-migration,auth-db,garmin,garmin-db,garmin-container}.test.mjs
+node --env-file=.env tests/auth-http.test.mjs
+node --env-file=.env tests/mvp-http.test.mjs
+node --env-file=.env tests/viewer-http.test.mjs
+```
+
+For HTTP checks, serve the built app on localhost:3000. Use a disposable standalone copy with the public assets and static build outputs copied as in the Dockerfile. Run authenticated suites sequentially in independent databases or clear only the synthetic login throttle in the disposable database between suites. The database error test alters its isolated DB temporarily and restores it in cleanup.
+
+Install Playwright/Chromium and axe-core outside the app. Set `GARMIN_PLAYWRIGHT_MODULE`, `GARMIN_CHROMIUM_PATH` and `REDESIGN_AXE` to their paths. `V3_BROWSER_CHECKS=true` enables the responsive/PWA suite. `V3_TEST_DEPLOYED_SW` can point at the isolated standalone service worker to test update. Optional `V3_SCREENSHOTS` points captures at a scratch directory with synthetic fixtures only.
+
+```sh
+node --env-file=.env tests/garmin-http.test.mjs
+node --env-file=.env tests/redesign-error-http.test.mjs
+node --env-file=.env tests/redesign-performance.test.mjs
+```
+
+For comparable measurements use [the V4 benchmark protocol](architecture-v4/PERFORMANCE_BASELINE.md). Use the existing [role policy](SECURITY_MODEL.md) and [data contracts](DATA_MODEL.md) when adding tests. Open a PR for review before any release action.

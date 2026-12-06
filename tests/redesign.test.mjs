@@ -46,3 +46,19 @@ test('Visual sampling is bounded, retains extrema and explicit missing paths',()
  const result=visualSamples(points);assert.ok(result.length<3000);assert.ok(result.some(p=>p.y===10000));assert.ok(result.some(p=>p.y===null));assert.equal(points.length,20000);
  assert.equal(visualSamples(points.slice(0,20)).length,20);
 });
+
+test("FIT series keeps duplicate timestamps, signed observations and missing values in stable order", async () => {
+  const { activitySeries } = await import("../src/features/garmin/fit-series.ts");
+  const later = "2026-01-01T10:01:00Z", earlier = "2026-01-01T10:00:00Z";
+  const points = activitySeries([
+    { timestamp: later, temperature: 0 },
+    { timestamp: earlier, temperature: -2 },
+    { timestamp: "invalid", temperature: 10 },
+    { timestamp: earlier, temperature: "4" },
+  ], "temperature");
+  assert.deepEqual(points, [
+    { x: Date.parse(earlier), y: -2 },
+    { x: Date.parse(earlier), y: null },
+    { x: Date.parse(later), y: 0 },
+  ]);
+});

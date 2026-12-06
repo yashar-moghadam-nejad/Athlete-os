@@ -1,20 +1,10 @@
-# Athlete OS — Development instructions
+# Athlete OS development instructions
 
-## Product authority
-Read the current scope override in `docs/SCOPE-20261202.md` first, then `docs/BRD.md`, `docs/TECHNICAL-DESIGN.md` second, and inspect `docs/prototype.html` for approved UI. If they conflict, the latest scope override governs product behavior; flag conflicts rather than inventing requirements. Keep the prototype a reference only: never use its browser storage as the production persistence layer.
-
-## Scope
-One athlete and one coach; Persian RTL, mobile first. Races and countdown, dashboard, authentication, settings and body composition (see docs/BODY-ANALYSIS.md). Garmin Phase 2 is governed by docs/GARMIN-INTEGRATION.md; the weekly planner and Workout Builder are retired; no nutrition, billing, public registration or AI features.
-
-## Required invariants
-- Tehran timezone, Saturday–Friday calendar, Persian date display and validated date-only Gregorian storage.
-- Athlete and authorized coach can manage races; only athlete grants/revokes coach access. Enforce authorization server-side on every protected operation.
-- Only one valid primary race per athlete; no negative countdown. Follow race status rules in technical design.
-- Enforce concurrency/version and transaction rules in technical design. Never silently overwrite a concurrent edit.
-- Never commit secrets, actual user data, passwords, or database dumps. No hard-coded credentials or fake successful integrations. Do not provision production services without approval.
-
-## Development workflow
-One issue per feature branch; base staging, PR to staging, release to main after acceptance. Inspect repository before changes; propose small changes and tests. Avoid unnecessary dependencies, microservices, Redis, or public APIs. Use strict TypeScript and server-side validation. Keep dependency versions locked and report any incompatibility. Run lint, typecheck, tests and build when available; report exact commands and outcomes, including skipped checks. Do not claim tests passed unless actually run.
-
-## Setup-only first task
-Scaffold Next.js App Router with TypeScript, ESLint, Tailwind CSS, src directory, npm and lockfile. Preserve all docs and this file. Use a minimal Persian RTL landing page, no business modules yet. Verify package versions, Node compatibility and production build; then establish PostgreSQL local connectivity. Prisma/Auth.js integration, migrations and authentication are separate tasks after setup unless explicitly requested. Do not silently replace the agreed architecture. Add CI only after executable scripts are verified.
+- Start with [current scope](docs/CURRENT_SCOPE.md), [architecture](docs/ARCHITECTURE.md) and [security model](docs/SECURITY_MODEL.md). Preserve the approved V3 Persian RTL mobile-first workspace. Historical documents are design evidence. The December 2 override retired the planner and Workout Builder. Public registration, nutrition, billing, AI and new wearables require separate product approval.
+- Keep the modular monolith and its existing scripts and Darkube compatibility. Follow strict TypeScript. Reuse feature services, typed contracts, validation schemas and metric definitions. Keep localized rendering separate from domain calculations. Route handlers and actions call local services without an HTTP round trip.
+- Authenticate each protected operation and derive the athlete from current server-side role, assignment and grant. Deny by default. Keep mutation membership and session checks under the existing athlete transaction lock, and retain version checks where used. Preserve one valid primary race and enforce race status rules. Viewer may change their own password and sign out. Athlete alone controls permissions and Garmin administration. Preserve owner-only raw, GPS and FIT access.
+- Keep secrets, live records, sensitive screenshots and dumps out of Git, logs and fixtures. Keep protected HTML/API responses out of PWA caches. Use isolated synthetic data for smoke, load and migrations. An authorized deployment and live migration are separate operator actions.
+- Preserve historical migrations. Prefer additive changes with clean and populated migration checks and recovery documentation. Keep original Garmin archives, FIT bytes, full-resolution samples and precision. Preserve leases, fencing, quotas, retry/backfill and provider ownership validation. Use the official Garmin Personal API.
+- Preserve missing vs zero, source units and recorded precision. Use the existing metric registry. Group by Gregorian date-only values with Persian presentation, Asia/Tehran boundaries and Saturday–Friday weeks. Preserve provider local dates and UTC instants separately. See [data contracts](docs/DATA_MODEL.md).
+- Use a tracking issue, a feature branch based on `staging` and a PR to `staging`. Report actual results for lint, typecheck, unit/DB suites, HTTP/browser checks when relevant, and production build. Update current docs and targeted tests with each behavior or contract change. See [development](docs/DEVELOPMENT.md).
+- Design externally useful features as reusable, authorized application services with minimal outputs. Once the separate MCP phase ships a capability registration contract, register future eligible capabilities explicitly with versioned typed contracts, scopes and sensitivity. No capability should expose a database table or raw data by default. [MCP readiness](docs/MCP_READINESS.md)

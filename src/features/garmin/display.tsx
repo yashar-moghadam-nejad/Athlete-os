@@ -2,13 +2,11 @@ import { number, pretty, validISO } from "../../lib/dates";
 import { duration } from "./format";
 import { categories, type Metric, type Value } from "./metrics";
 
-export const dateLabel = (date: Date) => pretty(date.toISOString().slice(0, 10));
 const tehranTimestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
   timeZone: "Asia/Tehran", dateStyle: "medium", timeStyle: "short",
 });
 export const timeLabel = (date: Date) => tehranTimestamp.format(date);
 
-export function GarminNav() { return null; }
 
 export function MetricCard({ metric, value, note }: { metric: Metric; value: Value; note?: string }) {
   const [title, english, description, sourceUnit] = metric;

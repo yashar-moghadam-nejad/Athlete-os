@@ -1,4 +1,6 @@
 # Athlete OS — Phase 2: Garmin Connect Integration
+
+> Phase 2 design and provider research. For current behavior and sharing, see [scope](CURRENT_SCOPE.md), [security](SECURITY_MODEL.md) and [operations](GARMIN-OPERATIONS.md). Read the [MCP readiness terms note](MCP_READINESS.md) before considering external transfer.
 **Status:** Product scope approved by owner in the design conversation; technical assumptions must be validated during implementation.
 **Baseline:** staging at 400698c9d3bd0b68af586bca56af1624eb539a4b (PR #34 merged).
 **Target:** feature/garmin-integration; PR to staging. No production deployment or automatic merge.
