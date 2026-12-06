@@ -5,7 +5,7 @@ GRANT USAGE ON SCHEMA public TO :"web_role", :"worker_role";
 
 GRANT SELECT ON users, athlete_profiles, coach_assignments, viewer_assignments,
   races, body_analyses, login_throttle, auth_sessions,
-  garmin_connections, garmin_jobs, garmin_runs, garmin_records, garmin_file_links,
+  garmin_jobs, garmin_runs, garmin_records, garmin_file_links,
   garmin_files, garmin_samples TO :"web_role";
 GRANT UPDATE (display_name, updated_at, password_hash, must_change_password, session_version) ON users TO :"web_role";
 -- PostgreSQL needs UPDATE on at least one column for the athlete row lock.
@@ -16,6 +16,7 @@ GRANT INSERT, UPDATE ON login_throttle TO :"web_role";
 GRANT INSERT, DELETE ON auth_sessions TO :"web_role";
 GRANT INSERT ON security_events TO :"web_role";
 GRANT SELECT (id) ON security_events TO :"web_role";
+GRANT SELECT ("athleteId", enabled, "validatedAt", "retryAt", "lastError") ON garmin_connections TO :"web_role";
 GRANT INSERT ("athleteId"), UPDATE (enabled) ON garmin_connections TO :"web_role";
 GRANT UPDATE (fence, "leaseUntil", "dueAt", attempts) ON garmin_jobs TO :"web_role";
 

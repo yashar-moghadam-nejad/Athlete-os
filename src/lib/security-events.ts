@@ -12,18 +12,20 @@ export async function recordSecurityEvent(tx: Prisma.TransactionClient, action: 
 }
 
 type Denial = "credentials" | "login_limit" | "login_capacity" | "fit_denied" | "access_denied";
-let minute = Math.floor(Date.now() / 60_000);
+let timer: ReturnType<typeof setTimeout> | undefined;
 let denials: Partial<Record<Denial, number>> = {};
 
 export function countSecurityDenial(kind: Denial) {
-  const now = Math.floor(Date.now() / 60_000);
-  if (now !== minute) {
-    // At most one summary per minute per web process. No identifiers or user input.
-    if (Object.keys(denials).length) console.warn(JSON.stringify({
-      event: "security_denials", minute: new Date(minute * 60_000).toISOString(), counts: denials,
-    }));
-    minute = now;
-    denials = {};
-  }
   denials[kind] = (denials[kind] ?? 0) + 1;
+  if (timer) return;
+  const minute = Math.floor(Date.now() / 60_000) * 60_000;
+  timer = setTimeout(() => {
+    // At most one summary per minute per web process. No identifiers or user input.
+    console.warn(JSON.stringify({
+      event: "security_denials", minute: new Date(minute).toISOString(), counts: denials,
+    }));
+    denials = {};
+    timer = undefined;
+  }, minute + 60_000 - Date.now());
+  timer.unref();
 }

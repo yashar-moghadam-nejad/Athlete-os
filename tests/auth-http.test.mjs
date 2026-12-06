@@ -24,9 +24,9 @@ async function request(path, options = {}) {
   console.log(options.method ?? "GET", path, response.status, location ? new URL(location, origin).pathname : "");
   return response;
 }
-const post = (path, body) => request(path, {method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams(body)});
+const post = (path, body, extraHeaders) => request(path, {method:"POST",headers:{"content-type":"application/x-www-form-urlencoded",...extraHeaders},body:new URLSearchParams(body)});
 const csrf = async () => (await (await request("/api/auth/csrf")).json()).csrfToken;
-const login = async (email,password) => post("/api/auth/callback/credentials",{csrfToken:await csrf(),email,password,callbackUrl:origin+"/dashboard"});
+const login = async (email,password,headers) => post("/api/auth/callback/credentials",{csrfToken:await csrf(),email,password,callbackUrl:origin+"/dashboard"},headers);
 const isRedirect = (response,path) => {
   assert.ok([302,303,307,308].includes(response.status), "expected redirect, status "+response.status);
   assert.equal(new URL(response.headers.get("location"),origin).pathname,path);
@@ -90,6 +90,8 @@ try {
   const signout = await post("/api/auth/signout",{csrfToken:await csrf(),callbackUrl:origin+"/login"});
   assert.equal(signout.headers.get("clear-site-data"), '"cache"');
   assert.equal(await db.authSession.findUnique({ where: { id: firstSession.id } }), null);
+  for (const [key, value] of firstBrowser) jar.set(key, value);
+  assert.equal(await (await request("/api/auth/session")).json(), null);
   isRedirect(await request("/dashboard"),"/login");
   jar.clear();
   for (const [key, value] of secondBrowser) jar.set(key, value);
@@ -135,5 +137,15 @@ try {
   await db.user.update({ where: { id: coach.id }, data: { isActive: false } });
   await db.user.update({ where: { id: coach.id }, data: { isActive: true } });
   isRedirect(await request("/settings"), "/login");
+  if (process.env.TEST_TRUSTED_LOGIN_SOURCE === "true") {
+    const source = { "x-real-ip": "192.0.2.10" };
+    const account = await db.user.create({data:{email:"source-http-"+randomUUID()+"@example.invalid",displayName:"Synthetic source",role:"VIEWER",passwordHash,mustChangePassword:false}});
+    for (let attempt=0; attempt<8; attempt++) await login(account.email,"wrong",source);
+    const sameSource = await login(account.username,password,source);
+    assert.notEqual(new URL(sameSource.headers.get("location")).pathname,"/dashboard");
+    isRedirect(await login(coach.email,password,source),"/dashboard");
+    jar.clear();
+    isRedirect(await login(account.username,password),"/dashboard");
+  }
   console.log("HTTP authentication smoke checks passed.");
 } finally { await db.$disconnect(); }

@@ -3,7 +3,7 @@ import { db } from "../../lib/db";
 import { timeLabel } from "./display";
 const staleAt = (date:Date) => Date.now()-+date>Number(process.env.GARMIN_SYNC_INTERVAL_MINUTES||60)*120000;
 export async function SyncStatus({athleteId}:{athleteId:string}) {
-  const [connection,jobs]=await Promise.all([db.garminConnection.findUnique({where:{athleteId}}),db.garminJob.findMany({where:{athleteId,subject:{in:["","history"]}}})]);
+  const [connection,jobs]=await Promise.all([db.garminConnection.findUnique({where:{athleteId},select:{enabled:true,validatedAt:true,retryAt:true}}),db.garminJob.findMany({where:{athleteId,subject:{in:["","history"]}}})]);
   const latest=jobs.flatMap(j=>j.lastSuccess?[j.lastSuccess]:[]).sort((a,b)=>+b-+a)[0];
   const history=jobs.filter(j=>j.subject==="history");
   const pending=history.some(j=>j.cursor!==null || !j.lastSuccess);

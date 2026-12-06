@@ -36,7 +36,7 @@ const feedback: Record<string, string> = {
 
 export async function GarminSettings({ athleteId, result }: { athleteId: string; result?: string }) {
   const [connection, jobs, runs, coverage] = await Promise.all([
-    db.garminConnection.findUnique({ where: { athleteId } }),
+    db.garminConnection.findUnique({ where: { athleteId }, select: { enabled: true, validatedAt: true, lastError: true } }),
     db.garminJob.findMany({ where: { athleteId, subject: { in: ["", "history"] } }, orderBy: [{ dataset: "asc" }, { subject: "asc" }] }),
     db.garminRun.findMany({ where: { athleteId }, orderBy: { at: "desc" }, take: 20 }),
     db.garminRecord.groupBy({ by: ["dataset"], where: { athleteId, date: { not: null } },
