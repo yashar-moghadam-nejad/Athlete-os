@@ -1,6 +1,22 @@
 # Darkube deployment and recovery
 
-This rollout uses the existing Darkube web application and PostgreSQL database, plus a separate private Garmin worker workload. Build all images from the same reviewed commit. Preserve the existing database, Garmin profile binding and key. The web service listens on port 3000 and the worker listens on no port.
+The supported single-application rollout uses the existing Darkube application and PostgreSQL database. Preserve the database, Garmin profile binding, key, jobs and cursors. The web process listens on port 3000.
+
+## Single-application Darkube deployment
+
+Build the `staging` target and run **one replica** on port 3000 with its image entrypoint and command unchanged. The image uses tini and a root supervisor solely to start the web process as UID 1000 and Garmin scheduler children as UID 1001. The supervisor retains the platform-injected environment; both children receive explicit allowlists. Do not set a Darkube `runAsUser` override: it would prevent the required UID separation. Keep privileged mode off, disable privilege escalation and drop all capabilities except `SETUID`, `SETGID` and `KILL` so the supervisor can switch UIDs and stop both children. Do not mount writable host paths, the Docker socket or shared secret files. Use the existing PostgreSQL database and HTTPS ingress. `/api/health` is the liveness endpoint.
+
+Set these Darkube variables on the **same application**: `DATABASE_URL` (existing URL, or web role URL), `AUTH_SECRET` (existing), `AUTH_URL` (exact public HTTPS origin), `AUTH_TRUST_HOST=true` only behind verified trusted ingress, `GARMIN_SCHEDULER_ENABLED=true`, `GARMIN_PERSONAL_API_KEY` (existing secret), `GARMIN_PROFILE_ID` (existing), and `GARMIN_TERMS_CONFIRMED=true`. Optional existing variables are `GARMIN_HISTORY_START`, `GARMIN_OVERLAP_DAYS`, `GARMIN_SYNC_INTERVAL_MINUTES`, `GARMIN_SYNC_CONFIGURED`, `READINESS_TOKEN`, and `AUTH_TRUST_CLIENT_IP` (only with trusted ingress). `WEB_DATABASE_URL` and `WORKER_DATABASE_URL` optionally override `DATABASE_URL` with separate restricted PostgreSQL roles; set both when using role separation. The supervisor passes only authentication and probe settings to web, and only Garmin settings to worker. Do not set `NODE_OPTIONS`; it is not passed to either child.
+
+This change needs **no schema migration**. Retain the current database, users, histories, jobs, leases, fences and cursors. Before rollout, record the old image digest, backup status and scheduler state. Stop any independent worker or manual scheduler, then deploy one replica of this image. The database advisory lock rejects overlapping sync attempts during the handoff; old leases expire normally. Verify `/api/health`, sign-in/session revocation, worker lock and cursor progress, and that only one scheduler remains. If the new image fails, restore the previous reviewed image and its compatible environment with the scheduler disabled until a single approved scheduler is available. Do not reverse migrations or reset sync state. Rotating `AUTH_SECRET` is required if rolling back to a build before revocable sessions.
+
+The web UID cannot read the root supervisor or worker process environment through `/proc` under normal Linux ptrace access rules. The key is not placed in process arguments, files or structured application logs. This is less isolation than separate containers: the root supervisor holds both sets of secrets, the image contains both code paths, and an unsafe container runtime with privileged mode, shared process UID, broad capabilities or permissive proc access defeats the boundary. Verify Darkube's actual UID, capability, `no_new_privs` and proc policy on a synthetic deployment before accepting it. If the runtime cannot run the root supervisor and distinct unprivileged children with ordinary proc restrictions, there is no equivalent safe process boundary within this one-container design. Pause deployment and seek a platform-supported isolation option within the same paid application; if none exists, the security acceptance criterion remains unmet.
+
+The existing `worker` and `operator` targets remain available for isolated maintenance and rollback. The older two-workload instructions below describe the stronger separate-container option and do not apply to this one-application rollout.
+
+## Separate-workload reference (requires an additional application)
+
+The following procedure documents the stronger, independently deployed worker option. It is not the single-application rollout above.
 
 ## Prepare before deployment
 

@@ -121,9 +121,7 @@ A created Viewer receives no athlete access until the athlete assigns the identi
 
 ## Garmin integration and synchronization
 
-The integration uses the official Garmin Personal API, a confirmed athlete profile and applicable provider terms. Connection setup and administration are owner operations. Keep provider credentials in restricted worker secrets and never include them in the web application, source control or fixtures.
-
-The worker maintains durable sync state, applies quotas and retry/backoff rules, supports historical cursor recovery and retains original FIT and source records. The scheduler has a default five-minute interval; availability of newly recorded data depends on the provider, device, configuration and successful synchronization. An authorized operator can invoke `npm run garmin:sync` with the appropriate worker configuration. Do not start a competing scheduler or manually modify live sync state.
+The integration uses the official Garmin Personal API, a confirmed athlete profile and applicable provider terms. Connection setup and administration are owner operations. Keep provider credentials in restricted worker secrets and never include them in the web process, source control or fixtures. The worker maintains durable sync state, applies quotas and retry/backoff rules, and resumes historical cursors. The `staging` image runs its scheduler under a separate UID and process environment within the same container. An authorized operator can invoke `npm run garmin:sync`; do not start a competing scheduler.
 
 [Garmin capabilities](docs/integrations/GARMIN-CAPABILITIES.md) · [Garmin operations](docs/integrations/GARMIN-OPERATIONS.md) · [Provider and MCP constraints](docs/integrations/MCP_READINESS.md)
 
@@ -147,23 +145,14 @@ Database tests require a migrated disposable database. Browser and HTTP tests us
 
 ## Docker and Darkube
 
-The current staging Dockerfile defines separate images for the web service, worker and operator. Build from the same reviewed commit:
+The `staging` target packages the web and Garmin supervisor in one image and one running container. The `worker` target remains available for a separately deployed scheduler; the `operator` target runs one-shot migrations and account tasks. Build from the same reviewed commit:
 
 ```sh
-docker build --target staging -t athlete-os:web .
-docker build --target worker -t athlete-os:worker .
+docker build --target staging -t athlete-os:staging .
 docker build --target operator -t athlete-os:operator .
 ```
 
-| Target | Responsibility |
-| --- | --- |
-| `staging` | Standalone web application on port 3000; web-only secrets; no scheduler. |
-| `worker` | Private Garmin scheduler; worker-only credentials; no public listening port. |
-| `operator` | Restricted one-shot migrations and account administration. |
-
-Use `/api/health` for liveness and the authenticated internal `/api/readiness` probe for database readiness when configured. Use the reviewed deployment procedure for role grants, migration ordering, one-scheduler ownership, secret separation, verification and rollback. A combined-runtime deployment or a change to the workload layout requires separate review; the live configuration is not certified by this document.
-
-[Darkube deployment and rollback](docs/operations/DEPLOYMENT.md) · [Hosted verification checklist](docs/security/INFRASTRUCTURE_VERIFICATION.md)
+Darkube uses the existing application, PostgreSQL database, port 3000 and trusted HTTPS ingress. Use `/api/health` for liveness and an authenticated internal `/api/readiness` probe when configured. [Rollout, variables and rollback](docs/operations/DEPLOYMENT.md)
 
 ## Security, privacy and recovery
 

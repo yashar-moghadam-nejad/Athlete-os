@@ -12,6 +12,7 @@ const log = (event, fields = {}) => console.log(JSON.stringify({
 export async function supervise({
   workerScript, schedulerEnabled, intervalMs = tickMs,
   workerTimeoutMs = maxWorkerMs, shutdownGraceMs = graceMs,
+  workerEnv = process.env, workerUid, workerGid, stopSignal,
 }) {
   log("scheduler_configured", { enabled: schedulerEnabled, ...(schedulerEnabled ? { intervalMs } : {}) });
   if (!schedulerEnabled) return 0;
@@ -40,7 +41,8 @@ export async function supervise({
       return;
     }
     const started = performance.now();
-    worker = spawn(process.execPath, [workerScript], { stdio: ["ignore", "inherit", "inherit"] });
+    worker = spawn(process.execPath, [workerScript], { stdio: ["ignore", "inherit", "inherit"],
+      env: workerEnv, uid: workerUid, gid: workerGid });
     worker.once("spawn", () => log("scheduler_worker_launched"));
     worker.on("error", () => log("child_process_error", { role: "worker" }));
     worker.once("close", (code, signal) => {
@@ -71,6 +73,7 @@ export async function supervise({
   const onInt = () => stop("SIGINT");
   process.on("SIGTERM", onTerm);
   process.on("SIGINT", onInt);
+  stopSignal?.addEventListener("abort", onTerm, { once: true });
   try {
     tick();
     await finished;
@@ -79,6 +82,7 @@ export async function supervise({
   } finally {
     process.off("SIGTERM", onTerm);
     process.off("SIGINT", onInt);
+    stopSignal?.removeEventListener("abort", onTerm);
   }
 }
 

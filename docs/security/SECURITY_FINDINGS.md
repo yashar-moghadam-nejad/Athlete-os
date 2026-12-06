@@ -38,6 +38,8 @@ Critical and High denote credible broad compromise or severe harm at reachable t
 - **Impact.** A web-process compromise in this topology also exposes the injected Garmin Personal API key. The worker inherits web-only configuration, including the Auth.js secret when injected. Impact depends on independently obtaining process access and on the deployed topology. No runtime credential exposure was observed.
 - **Remediation.** Plan separate web, worker and operator workloads with separate identities, role-scoped DB access, environment-scoped credentials and worker-only Garmin egress. Environment allowlisting can reduce accidental propagation while preparing a stronger process boundary. Establish a controlled scheduler handoff that keeps the same Garmin owner, leases and cursors. Test that secrets are absent from unrelated processes and that single-scheduler continuity and rollback hold.
 
+**Single-container follow-up.** The one-application Darkube staging image now starts separate UID 1000 web and UID 1001 worker processes from a root supervisor with explicit environment allowlists. This fixes the startup failure while keeping the web fail-closed guard. Residual risk remains: supervisor compromise reveals both credentials, and container runtime privileges or permissive proc policy can bypass this process boundary. A separate worker container remains the stronger deployment boundary. Validate actual Darkube restrictions before deployment; source changes alone do not prove hosted isolation.
+
 ### AOS-04 — Historical analytics have no practical per-request work budget
 
 **Medium · Web and database availability · High confidence · Source-confirmed, throughput/deployment impact unmeasured · 4–7 days.** CWE-400, OWASP API4.

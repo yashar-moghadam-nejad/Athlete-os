@@ -1,5 +1,6 @@
 name: Setup validation
 on:
+  workflow_dispatch:
   push:
     branches: [staging]
   pull_request:
@@ -66,13 +67,13 @@ jobs:
         env:
           TEST_TRUSTED_LOGIN_SOURCE: 'true'
         run: |
-          export AUTH_SECRET="$(openssl rand -hex 32)"
+          export AUTH_SECRET="synthetic-auth-secret-$(openssl rand -hex 32)"
           export READINESS_TOKEN="$(openssl rand -hex 32)"
           export V3_TEST_DEPLOYED_SW="$RUNNER_TEMP/athlete-browser/.next/standalone/public/sw.js"
           install -D -m 0644 public/sw.js "$V3_TEST_DEPLOYED_SW"
-          docker run -d --name athlete-check --network host \
+          docker run -d --name athlete-check --network host --security-opt no-new-privileges --cap-drop ALL --cap-add SETUID --cap-add SETGID --cap-add KILL \
             --mount "type=bind,src=$V3_TEST_DEPLOYED_SW,dst=/app/public/sw.js,readonly" \
-            -e DATABASE_URL=postgres://athlete_test_web@localhost:5432/athlete_os_test -e READINESS_TOKEN -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e AUTH_TRUST_HOST=true -e AUTH_TRUST_CLIENT_IP=true athlete-os:check
+            -e DATABASE_URL=postgres://athlete_test_web@localhost:5432/athlete_os_test -e WORKER_DATABASE_URL=postgres://athlete_test_worker@localhost:5432/athlete_os_test -e READINESS_TOKEN -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e AUTH_TRUST_HOST=true -e AUTH_TRUST_CLIENT_IP=true -e GARMIN_PERSONAL_API_KEY=synthetic-garmin-key -e GARMIN_PROFILE_ID=synthetic-profile -e GARMIN_TERMS_CONFIRMED=true -e GARMIN_SCHEDULER_ENABLED=true athlete-os:check
           trap 'docker rm -f athlete-check' EXIT
           for i in $(seq 1 30); do
             if curl --fail --silent http://localhost:3000/api/health; then break; fi
@@ -81,7 +82,14 @@ jobs:
           curl --fail --silent http://localhost:3000/api/health | grep '"status":"ok"'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/readiness)" = 404
           curl --fail --silent -H "Authorization: Bearer $READINESS_TOKEN" http://localhost:3000/api/readiness | grep '"status":"ok"'
-          docker exec athlete-check sh -ec 'test ! -e /app/operator && test -z "${GARMIN_PERSONAL_API_KEY:-}"'
+          docker cp tests/container-isolation.mjs athlete-check:/tmp/container-isolation.mjs
+          docker cp tests/container-worker-fixture.mjs athlete-check:/tmp/container-worker-fixture.mjs
+          docker cp tests/synthetic-worker.mjs athlete-check:/tmp/synthetic-worker.mjs
+          docker exec -d athlete-check node /tmp/container-worker-fixture.mjs
+          sleep 1
+          docker exec -u 1000 athlete-check node /tmp/container-isolation.mjs web
+          docker exec -u 1001 athlete-check node /tmp/container-isolation.mjs worker
+          test "$(docker inspect athlete-check --format '{{.HostConfig.Privileged}}')" = false
 
           curl --fail --silent http://localhost:3000/login | grep 'dir="rtl"'
           for route in dashboard races body settings change-password; do
@@ -93,10 +101,21 @@ jobs:
           if ! node tests/mvp-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/garmin-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/viewer-http.test.mjs; then docker logs athlete-check; exit 1; fi
+          docker stats --no-stream --format 'Container memory: {{.MemUsage}}; CPU: {{.CPUPerc}}' athlete-check
+          docker logs athlete-check 2>&1 | grep '"event":"scheduler_worker_launched"'
+          docker restart -t 45 athlete-check
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000/api/health; then break; fi
+            sleep 1
+          done
+          docker stop -t 45 athlete-check
+          docker logs athlete-check 2>&1 | tail -25
+          test "$(docker inspect --format '{{.State.ExitCode}}' athlete-check)" = 0
+          docker logs athlete-check 2>&1 | grep '"event":"shutdown_finished","exitCode":0'
 
       - name: Check runtime secret binding guards and degraded readiness
         run: |
-          if docker run --rm -e GARMIN_PERSONAL_API_KEY=synthetic-fixture athlete-os:check; then exit 1; fi
+          if docker run --rm -e DATABASE_URL=postgres://synthetic.invalid/test -e AUTH_SECRET=synthetic-fixture -e GARMIN_SCHEDULER_ENABLED=true athlete-os:check; then exit 1; fi
           if docker run --rm -e AUTH_SECRET=synthetic-fixture athlete-os:worker-check; then exit 1; fi
           export AUTH_SECRET="$(openssl rand -hex 32)" READINESS_TOKEN="$(openssl rand -hex 32)"
           docker run -d --name athlete-degraded --network host \
