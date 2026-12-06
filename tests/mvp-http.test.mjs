@@ -80,7 +80,7 @@ try {
   const bodyPath="/body?tab=new";
   const bodyPage=await a(bodyPath);assert.equal(bodyPage.status,200);
   const paper=await bodyPage.text();
-  assert.ok(paper.includes("Segmental S.L.M")&&paper.includes("Study Impedance"));
+  assert.ok(paper.includes("آنالیز سگمنتال")&&paper.includes("امپدانس"));
   const paperForm=[...paper.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)].find(m=>m[0].includes('name="operation" value="create"'))?.[0];
   assert.ok(paperForm);
   const decode=s=>s.replace(/&quot;/g,'"').replace(/&#x27;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");

@@ -44,7 +44,7 @@ jobs:
       - run: npm run test:garmin
         env:
           TEST_WORKER_DATABASE_URL: postgres://athlete_test_worker@localhost:5432/athlete_os_test
-      - run: node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs tests/security-migration.test.mjs
+      - run: node --test tests/calendar.test.mjs tests/body-entry.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs tests/security-migration.test.mjs
       - name: Build deployment image
         run: |
           time docker build -t athlete-os:check .

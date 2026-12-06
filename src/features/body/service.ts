@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { asDate,ascii,parseCalendar,iso,today } from "../../lib/dates";
+import { asDate,iso,today } from "../../lib/dates";
 import { withScope,DomainError,type Actor } from "../../lib/domain";
 import { uuid,version } from "../../lib/validation";
-import { allFields,type Values,numeric } from "./fields";
+import type { Values } from "./fields";
+import { validateBody,BodyValidationError } from "./entry-validation";
 import type { BodyAnalysis, Prisma } from "@prisma/client";
 import type { Entry } from "./analytics";
 
@@ -14,34 +15,9 @@ function serialize(row:Pick<BodyAnalysis, keyof typeof bodyFields>):Entry{
   return {id:row.id,testDate:iso(row.testDate),testTime:row.testTime,device:row.device,values:row.values as Values,version:row.version};
 }
 function parse(form:FormData){
-  const f=(k:string)=>{const raw=form.get(k);return typeof raw==="string"?raw.trim():"";};
-  const date=parseCalendar(f("testDate"),f("calendar"));
-  if(!date||date>today())throw new DomainError("invalid");
-  const time=ascii(f("testTime"));
-  if(time&&!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time))throw new DomainError("invalid");
-  const device=z.string().trim().min(1).max(100).parse(f("device"));
-  const values:Values={};
-  for(const field of allFields){
-    const raw=f(field.key);if(!raw)continue;
-    if(field.kind==="number"){
-      const str=ascii(raw).replace("٫",".").replace("−","-");
-      if(!/^[+-]?\d+(?:\.\d+)?$/.test(str))throw new DomainError("invalid");
-      const value=Number(str);
-      if(!Number.isFinite(value)||value<(field.min??0)||value>(field.max??1000000)||(field.integer&&!Number.isInteger(value)))throw new DomainError("invalid");
-      values[field.key]=value;
-    }else if(field.kind==="date"){
-      const previous=parseCalendar(raw,"gregorian");
-      if(!previous||previous>date)throw new DomainError("invalid");values[field.key]=previous;
-    }else if(field.kind==="select"){
-      if(!field.choices?.includes(raw))throw new DomainError("invalid");values[field.key]=raw;
-    }else values[field.key]=z.string().max(field.key==="notes"?4000:200).parse(raw);
-  }
-  if(numeric(values,"weight")===null)throw new DomainError("invalid");
-  for(const key of Object.keys(values).filter(k=>k.endsWith("Min"))){
-    const lo=numeric(values,key),hi=numeric(values,key.slice(0,-3)+"Max");
-    if(lo!==null&&hi!==null&&lo>hi)throw new DomainError("invalid");
-  }
-  return {testDate:asDate(date),testTime:time?time.length===5?time+":00":time:null,device,values};
+  const {errors,date,time,device,values}=validateBody(form,today());
+  if(Object.keys(errors).length||!date)throw new BodyValidationError(errors);
+  return {testDate:asDate(date),testTime:time,device,values};
 }
 export async function bodyEntries(tx: Prisma.TransactionClient, athleteId: string, take?: number) {
   const rows = await tx.bodyAnalysis.findMany({ where: { athleteId }, orderBy: bodyOrder, select: bodyFields, take });
