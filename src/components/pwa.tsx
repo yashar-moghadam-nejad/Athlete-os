@@ -39,6 +39,15 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     }).catch(() => { /* Online use remains available if service workers are disabled. */ });
     return () => { active = false; cleanup.forEach(remove => remove()); };
   }, []);
+  useEffect(() => {
+    const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("athlete-os-session") : null;
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) window.location.reload(); };
+    if (channel) channel.onmessage = event => {
+      if (event.data === "signed-out" && location.pathname !== "/login") window.location.reload();
+    };
+    window.addEventListener("pageshow", restore);
+    return () => { channel?.close(); window.removeEventListener("pageshow", restore); };
+  }, []);
   async function install() {
     if (!prompt) return;
     setPrompt(null);
@@ -59,4 +68,25 @@ export function PwaProvider({ children }: { children: ReactNode }) {
 export function InstallButton() {
   const install = useContext(InstallContext);
   return install && <button type="button" className="button primary" onClick={() => void install().catch(() => {})}>نصب برنامه</button>;
+}
+
+export function SignedOut() {
+  useEffect(() => {
+    if (typeof BroadcastChannel === "function") {
+      const channel = new BroadcastChannel("athlete-os-session");
+      channel.postMessage("signed-out");
+      channel.close();
+    }
+    // Preserve public offline shells and remove any private entries from app-owned caches.
+    if ("caches" in window) void caches.keys().then(keys => Promise.all(keys
+      .filter(key => key.startsWith("athlete-os-"))
+      .map(async key => {
+        if (!key.startsWith("athlete-os-offline-")) return caches.delete(key);
+        const cache = await caches.open(key);
+        await Promise.all((await cache.keys()).filter(request =>
+          request.url !== new URL("/pwa/offline-v1.html", location.origin).href,
+        ).map(request => cache.delete(request)));
+      }))).catch(() => {});
+  }, []);
+  return null;
 }

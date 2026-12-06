@@ -37,7 +37,7 @@ export async function GarminSettings({ athleteId, result }: { athleteId: string;
       _min: { date: true }, _max: { date: true } }),
   ]);
   const interval = process.env.GARMIN_SYNC_INTERVAL_MINUTES || "60";
-  const configured = process.env.GARMIN_SYNC_CONFIGURED === "true" || Boolean(process.env.GARMIN_PERSONAL_API_KEY);
+  const configured = process.env.GARMIN_SYNC_CONFIGURED === "true";
   return <div id="garmin"><Panel title="اتصال Garmin Connect"><SyncStatus athleteId={athleteId}/>
     {result && feedback[result] && <p role="status">{feedback[result]}</p>}
     <p>{!connection ? "اتصال اعتبارسنجی نشده است." : !connection.enabled ? "همگام‌سازی غیرفعال است." :

@@ -1,11 +1,17 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { asDate, diff, iso, today } from "../../lib/dates";
 import { db } from "../../lib/db";
 import { analyticsAthlete, type AnalyticsAccess } from "./access";
 import { at, num } from "./metrics";
+import { assertAnalyticsWindow, budgetedQuery } from "./analytics-budget";
 
-const wellnessSelect = { dataset: true, date: true, occurredAt: true, data: true, sourceKey: true } satisfies Prisma.GarminRecordSelect;
-export type WellnessRow = Prisma.GarminRecordGetPayload<{ select: typeof wellnessSelect }>;
+export type WellnessRow = {
+  dataset: string;
+  date: Date | null;
+  occurredAt: Date | null;
+  data: Prisma.JsonValue;
+  sourceKey: string;
+};
 
 async function dataStatus(athleteId: string, datasets: string[]) {
   const [connection, jobs] = await Promise.all([
@@ -20,18 +26,35 @@ export async function readWellness(access: AnalyticsAccess, section: "health" | 
   const athleteId = analyticsAthlete(access, section === "fitness" ? "activities" : section);
   const primary = section === "recovery" ? hrvTab ? "hrv" : "sleep" : section;
   const datasets = section === "health" ? ["health", "heart"] : section === "fitness" ? ["fitness", "detail"] : [primary];
+  assertAnalyticsWindow(from, to);
+  const maxRows = 2048;
+  const maxBytes = 16 * 1024 * 1024;
   const [rows, sync] = await Promise.all([
-    db.garminRecord.findMany({
-      where: { athleteId, dataset: { in: datasets }, date: { gte: asDate(from), lte: asDate(to) },
-        ...(section === "fitness" ? { OR: [{ dataset: "fitness" }, { dataset: "detail", data: {
-          path: ["summaryDTO", "lactateThresholdHeartRate"], not: 0, gt: 0,
-        } }] } : {}) },
-      select: wellnessSelect,
-      orderBy: [{ date: "asc" }, { occurredAt: "asc" }, { sourceKey: "asc" }],
-    }),
+    budgetedQuery(tx => tx.$queryRaw<(WellnessRow & { overBudget: boolean })[]>`
+      WITH selected AS MATERIALIZED (
+        SELECT dataset, date, "occurredAt", "sourceKey",
+          CASE WHEN dataset = 'detail'
+            THEN jsonb_build_object('summaryDTO', jsonb_build_object('lactateThresholdHeartRate',
+              data #> '{summaryDTO,lactateThresholdHeartRate}'))
+            ELSE data END AS data
+        FROM garmin_records
+        WHERE "athleteId" = ${athleteId}::uuid AND dataset IN (${Prisma.join(datasets)})
+          AND date BETWEEN ${from}::date AND ${to}::date
+          AND (dataset <> 'detail' OR (jsonb_typeof(data #> '{summaryDTO,lactateThresholdHeartRate}') = 'number'
+            AND data #> '{summaryDTO,lactateThresholdHeartRate}' > '0'::jsonb))
+        ORDER BY date, "occurredAt", "sourceKey" LIMIT ${maxRows + 1}
+      )
+      SELECT dataset, date, "occurredAt", "sourceKey", over_budget AS "overBudget",
+        CASE WHEN over_budget THEN NULL ELSE data END AS data
+      FROM selected
+      CROSS JOIN (SELECT COUNT(*) > ${maxRows} OR
+        COALESCE(SUM(octet_length(data::text)), 0) > ${maxBytes} AS over_budget FROM selected) budget
+      ORDER BY date, "occurredAt", "sourceKey"
+    `),
     access.owner ? dataStatus(athleteId, [primary]) : null,
   ]);
-  return { rows, sync };
+  const overBudget = rows[0]?.overBudget ?? false;
+  return { rows: overBudget ? [] : rows, sync, overBudget };
 }
 
 export const healthMetrics = [

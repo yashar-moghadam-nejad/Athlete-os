@@ -11,6 +11,9 @@ import { claim, processJob, reprocessFit, retryParseFailures } from "../src/feat
 test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry and shared FIT content", async () => {
   assert.equal(new URL(process.env.DATABASE_URL ?? "").pathname, "/athlete_os_test");
   const db = new PrismaClient();
+  const workerUrl = process.env.TEST_WORKER_DATABASE_URL;
+  if (workerUrl) assert.equal(new URL(workerUrl).pathname, "/athlete_os_test");
+  const runtime = workerUrl ? new PrismaClient({ datasourceUrl: workerUrl }) : db;
   const who = await db.user.create({ data: {
     email: randomUUID() + "@example.invalid", displayName: "Synthetic runner", role: "ATHLETE",
     passwordHash: "fixture-no-login", athleteProfile: { create: {} },
@@ -24,22 +27,22 @@ test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry 
   };
   const get = payload => ({ get: async () => Buffer.from(JSON.stringify(payload)) });
   const only = { athleteId };
-  const claimAndRun = async client => processJob(db, await claim(db, athleteId), client, config);
+  const claimAndRun = async client => processJob(runtime, await claim(runtime, athleteId), client, config);
   try {
     await db.garminConnection.create({ data: { athleteId, providerId: "123" } });
     await makeJob("health", "history");
     await makeJob("health");
-    const concurrent = await Promise.all([claim(db, athleteId), claim(db, athleteId)]);
+    const concurrent = await Promise.all([claim(runtime, athleteId), claim(runtime, athleteId)]);
     assert.equal(concurrent.filter(Boolean).length, 1);
     const stale = concurrent.find(Boolean);
     await db.garminJob.update({ where: { athleteId_dataset_subject: { athleteId, dataset: stale.dataset, subject: stale.subject } },
       data: { leaseUntil: new Date(0) } });
-    const job = await claim(db, athleteId);
+    const job = await claim(runtime, athleteId);
     assert.ok(job.fence > stale.fence);
     const daily = { calendarDate: "2024-02-29", userProfileId: 123, totalKilocalories: 850, totalSteps: 0, future: { anything: true } };
-    assert.deepEqual(await processJob(db, job, get(daily), config),
+    assert.deepEqual(await processJob(runtime, job, get(daily), config),
       { inserted: 1, updated: 0, unchanged: 0, error: null, status: "succeeded" });
-    assert.equal((await processJob(db, stale, get({ ...daily, totalKilocalories: 10 }), config)).error, "lease_lost");
+    assert.equal((await processJob(runtime, stale, get({ ...daily, totalKilocalories: 10 }), config)).error, "lease_lost");
     await db.garminJob.deleteMany({ where: only });
     for (const value of [850, 850, 1620, 2840]) {
       await makeJob("health", "history");
@@ -107,7 +110,7 @@ test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry 
     assert.equal(links.length, 3);
     assert.equal(links[0].hash, links[1].hash);
     assert.equal(links[2].status, "decode_failed");
-    assert.equal(await reprocessFit(db, athleteId, "100"), 1);
+    assert.equal(await reprocessFit(runtime, athleteId, "100"), 1);
     assert.equal(await db.garminSample.count({ where: { athleteId, dataset: "fit", series: "recordMesgs" } }), 2);
     await makeJob("health");
     await db.garminJob.updateMany({ where: { athleteId, dataset: "health" },
@@ -119,14 +122,23 @@ test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry 
     const catchUp = await db.garminJob.findFirst({ where: { athleteId, dataset: "health" } });
     assert.equal(catchUp.cursor.day, "2024-02-22");
     await db.garminJob.deleteMany({ where: { athleteId, dataset: "health" } });
+    await makeJob("health", "history");
+    await db.garminJob.updateMany({ where: { athleteId, dataset: "health" },
+      data: { cursor: { day: "2024-02-29", end: "2024-02-29" } } });
+    assert.equal((await claimAndRun({ get: async () => { throw new GarminError("response_size"); } })).error, "response_size");
+    const oversized = await db.garminJob.findFirstOrThrow({ where: { athleteId, dataset: "health" } });
+    assert.deepEqual(oversized.cursor, { day: "2024-02-29", end: "2024-02-29" });
+    assert.equal(oversized.dueAt.getUTCFullYear(), 9999);
+    assert.equal(oversized.leaseUntil, null);
     await makeJob("catalog");
     assert.equal((await claimAndRun({ get: async () => { throw new GarminError("quota", new Date(Date.now() + 120_000)); } })).error, "quota");
-    assert.equal(await claim(db, athleteId), null);
+    assert.equal(await claim(runtime, athleteId), null);
   } finally {
     await db.garminConnection.delete({ where: only });
     await db.athleteProfile.delete({ where: { id: athleteId } });
     await db.user.delete({ where: { id: who.id } });
     await db.$disconnect();
+    if (runtime !== db) await runtime.$disconnect();
   }
 });
 

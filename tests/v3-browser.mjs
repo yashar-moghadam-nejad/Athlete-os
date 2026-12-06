@@ -143,10 +143,20 @@ export async function verifyV3Browser({ page, browser, origin, viewer, grantScre
     await page.context().setOffline(false);
     await page.getByRole("link", { name: "تلاش دوباره" }).click();
     await page.getByRole("heading", { name: "وضعیت امروز" }).waitFor();
+    const otherTab = await page.context().newPage();
+    await otherTab.goto(origin + "/dashboard");
+    await otherTab.getByRole("heading", { name: "وضعیت امروز" }).waitFor();
+    await page.evaluate(async () => {
+      const stale = await caches.open("athlete-os-private-fixture");
+      await stale.put("/synthetic-private-fixture", new Response("synthetic"));
+    });
     await page.getByRole("link", { name: "بیشتر", exact: true }).click();
     await page.getByRole("button", { name: "خروج از حساب", exact: true }).click();
     await page.getByRole("heading", { name: "ورود به حساب کاربری" }).waitFor();
     assert.equal((await page.request.get(origin + "/dashboard", { maxRedirects: 0 })).status(), 307);
+    await otherTab.getByRole("heading", { name: "ورود به حساب کاربری" }).waitFor();
+    await otherTab.close();
+    await page.waitForFunction(async () => !(await caches.has("athlete-os-private-fixture")));
 
     await page.getByLabel("نام کاربری یا ایمیل").fill(viewer.username.toUpperCase());
     await page.getByLabel("رمز عبور", { exact: true }).fill(secret);

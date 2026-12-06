@@ -1,3 +1,4 @@
+import { rangeTooDense } from "./analytics-budget";
 import { readTrainingVolume } from "./activity-read";
 import type { AnalyticsAccess } from "./access";
 import { asDate, iso, number, plus, pretty, today } from "../../lib/dates";
@@ -8,8 +9,9 @@ import { at, num } from "./metrics";
 import type { Metric } from "./metrics";
 
 export async function TrainingOverview({ access, from, to, comparison = false }: { access: AnalyticsAccess; from: string; to: string; comparison?: boolean }) {
-  const { days, previousFrom, previousTo, current, daily, summary, previousDuration, previousWeekDuration } =
-    await readTrainingVolume(access, from, to, comparison);
+  const volume = await readTrainingVolume(access, from, to, comparison);
+  if (!volume) return <p className="feedback warning" role="alert">{rangeTooDense}</p>;
+  const { days, previousFrom, previousTo, current, daily, summary, previousDuration, previousWeekDuration } = volume;
   const { duration: seconds, sports } = summary, before = previousDuration;
   const series = sports.map(({ group }) => ({
     metric: [sportName(group), group, "مدت ثبت‌شده جلسات مستقل؛ بخش‌های فرزند دوباره شمرده نمی‌شوند", "s"] as Metric,

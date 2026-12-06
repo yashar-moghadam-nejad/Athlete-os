@@ -62,3 +62,11 @@ test("FIT series keeps duplicate timestamps, signed observations and missing val
     { x: Date.parse(later), y: 0 },
   ]);
 });
+
+test("multi-year analytics history can be browsed in bounded, contiguous windows", () => {
+  const first = resolveAnalyticsRange({ range: "custom", from: "2015-01-01", to: "2025-01-01" }, "health", "2026-01-01");
+  assert.equal(first.from, "2015-01-01");
+  assert.equal(first.to, "2016-01-01");
+  assert.equal(first.next, "2016-01-02");
+  assert.ok(first.error);
+});

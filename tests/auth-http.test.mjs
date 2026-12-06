@@ -37,6 +37,7 @@ const assertSession = async (id,version) => {
   const session = await response.json();
   assert.equal(session?.user?.id === id,true,"session must identify authenticated user");
   assert.equal(session?.user?.sessionVersion,version);
+  assert.equal(session?.user?.sessionId,undefined);
 };
 try {
   const password=randomBytes(24).toString("hex");
@@ -79,7 +80,43 @@ try {
   isRedirect(await login(athlete.email,newPassword),"/dashboard");
   await assertSession(athlete.id,1);
   assert.equal((await request("/dashboard")).status,200);
-  await post("/api/auth/signout",{csrfToken:await csrf(),callbackUrl:origin+"/login"});
+  const firstSession = await db.authSession.findFirstOrThrow({ where: { userId: athlete.id } });
+  const firstBrowser = new Map(jar);
+  jar.clear();
+  isRedirect(await login(athlete.email,newPassword),"/dashboard");
+  const secondBrowser = new Map(jar);
+  jar.clear();
+  for (const [key, value] of firstBrowser) jar.set(key, value);
+  const signout = await post("/api/auth/signout",{csrfToken:await csrf(),callbackUrl:origin+"/login"});
+  assert.equal(signout.headers.get("clear-site-data"), '"cache"');
+  assert.equal(await db.authSession.findUnique({ where: { id: firstSession.id } }), null);
+  isRedirect(await request("/dashboard"),"/login");
+  jar.clear();
+  for (const [key, value] of secondBrowser) jar.set(key, value);
+  await assertSession(athlete.id,1);
+  const settings = await (await request("/settings")).text();
+  const logoutForm = [...settings.matchAll(/<form[^>]*>.*?<\/form>/gs)].find(([html]) => html.includes("خروج از حساب"))?.[0];
+  const logoutId = logoutForm?.match(/name="(\$ACTION_ID_[a-f0-9]+)"/)?.[1];
+  assert.ok(logoutId, "logout action must be present");
+  const logoutBody = new FormData();
+  logoutBody.set(logoutId, "");
+  isRedirect(await request("/settings",{method:"POST",body:logoutBody}),"/login");
+  assert.equal(await db.authSession.count({ where: { userId: athlete.id } }), 0);
+  assert.equal(await db.securityEvent.count({ where: { actorId: athlete.id, action: "sign_out" } }), 2);
+
+  const viewer = await db.user.create({data:{email:"viewer-http-"+randomUUID()+"@example.invalid",displayName:"Synthetic viewer",role:"VIEWER",passwordHash,mustChangePassword:false}});
+  const denied = await login("unknown-"+randomUUID()+"@example.invalid","wrong");
+  const wrong = await login(athlete.email,"wrong");
+  assert.equal(new URL(denied.headers.get("location")).search, new URL(wrong.headers.get("location")).search);
+  for (let attempt=0; attempt<12; attempt++) {
+    await login(attempt % 2 ? athlete.email : athlete.username,"wrong");
+  }
+  const limited = await login(athlete.email,newPassword);
+  assert.notEqual(new URL(limited.headers.get("location")).pathname,"/dashboard");
+  isRedirect(await login(viewer.username,password),"/dashboard");
+  await assertSession(viewer.id,0);
+  await db.authSession.updateMany({ where: { userId: viewer.id }, data: { expiresAt: new Date(0) } });
+  assert.equal((await (await request("/api/auth/session")).json())?.user, undefined);
   isRedirect(await request("/dashboard"),"/login");
   jar.clear();
   isRedirect(await login(coach.email,password),"/dashboard");
@@ -95,5 +132,8 @@ try {
     assert.equal(new URL(denied.headers.get("location"),origin).searchParams.get("access"),"denied");
   }
   assert.equal((await request("/settings")).status,200);
+  await db.user.update({ where: { id: coach.id }, data: { isActive: false } });
+  await db.user.update({ where: { id: coach.id }, data: { isActive: true } });
+  isRedirect(await request("/settings"), "/login");
   console.log("HTTP authentication smoke checks passed.");
 } finally { await db.$disconnect(); }

@@ -12,23 +12,14 @@ const supervisor = new URL("../scripts/container-start.mjs", import.meta.url);
 
 async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), "athlete-supervisor-"));
-  const app = join(dir, "server.js");
   const workerDir = join(dir, "operator", "scripts");
   const worker = join(workerDir, "garmin-sync.mjs");
   const main = join(dir, "container-start.mjs");
   const log = 'const log = (event, fields = {}) => console.log(JSON.stringify({ event, ...fields }));';
-  const webExit = join(dir, "web-exit");
   const workerExit = join(dir, "worker-exit");
   await mkdir(workerDir, { recursive: true });
   await Promise.all([
     copyFile(supervisor, main),
-    writeFile(app, `
-      const { existsSync } = require("node:fs");
-      ${log}
-      process.on("SIGTERM", () => { log("fixture_web_stop"); process.exit(0); });
-      setInterval(() => { if (existsSync(${JSON.stringify(webExit)})) process.exit(23); }, 15);
-      log("fixture_web_ready");
-    `),
     writeFile(worker, `
       import { existsSync } from "node:fs";
       ${log}
@@ -53,7 +44,7 @@ async function fixture(t) {
   });
 
   function launch({ fromContainer = false, enabled = true, stubborn = false, ...overrides } = {}) {
-    const options = { webScript: app, workerScript: worker, schedulerEnabled: enabled,
+    const options = { workerScript: worker, schedulerEnabled: enabled,
       intervalMs: 120, workerTimeoutMs: 4_000, shutdownGraceMs: 500, ...overrides };
     const args = fromContainer ? [main] : ["--input-type=module", "-e",
       `import { supervise } from ${JSON.stringify(supervisor.href)}; process.exitCode = await supervise(${JSON.stringify(options)});`];
@@ -84,17 +75,14 @@ async function fixture(t) {
     return { child, done, events, seen, until };
   }
 
-  return { launch, webExit, workerExit };
+  return { launch, workerExit };
 }
 
-test("container startup defaults to web only even when the Settings indicator is true", async t => {
+test("worker scheduler defaults to disabled even when the web Settings indicator is true", async t => {
   const { launch } = await fixture(t);
   const run = launch({ fromContainer: true, enabled: false });
-  await run.seen("scheduler_configured", item => item.enabled === false);
-  await run.seen("fixture_web_ready");
-  run.child.kill("SIGTERM");
   assert.deepEqual(await run.done, [0, null]);
-  assert.ok(run.events.some(item => item.event === "fixture_web_stop"));
+  assert.ok(run.events.some(item => item.event === "scheduler_configured" && item.enabled === false));
   assert.ok(run.events.every(item => item.event !== "scheduler_worker_launched"));
 });
 
@@ -105,18 +93,15 @@ test("container start and restart launch a Worker immediately on the five-minute
     await run.seen("scheduler_configured", item => item.enabled && item.intervalMs === 300_000);
     await run.seen("fixture_worker_ready");
     await run.seen("fixture_worker_stderr", item => item.stream === "stderr");
-    await run.seen("fixture_web_ready");
     run.child.kill("SIGTERM");
     assert.deepEqual(await run.done, [0, null]);
     assert.ok(run.events.some(item => item.event === "fixture_worker_stop"));
-    assert.ok(run.events.some(item => item.event === "fixture_web_stop"));
   }
 });
 
-test("busy ticks skip and a failed Worker waits for the next tick without stopping the web app", async t => {
+test("busy ticks skip and a failed worker waits for the next tick", async t => {
   const { launch, workerExit } = await fixture(t);
   const run = launch();
-  await run.seen("fixture_web_ready");
   await run.seen("fixture_worker_ready");
   await run.until(events => events.filter(item => item.event === "scheduler_tick_skipped").length >= 2, "two busy ticks");
   assert.equal(run.events.filter(item => item.event === "scheduler_worker_launched").length, 1);
@@ -126,20 +111,19 @@ test("busy ticks skip and a failed Worker waits for the next tick without stoppi
   const firstExit = run.events.findIndex(item => item.event === "child_exited" && item.role === "worker");
   const secondLaunch = run.events.findLastIndex(item => item.event === "scheduler_worker_launched");
   assert.ok(secondLaunch > firstExit);
-  assert.ok(run.events.every(item => item.event !== "child_exited" || item.role !== "web"));
   run.child.kill("SIGTERM");
   assert.deepEqual(await run.done, [0, null]);
 });
 
-test("an unresponsive Worker is bounded and a web crash shuts down the remaining child", async t => {
-  const { launch, webExit } = await fixture(t);
+test("an unresponsive worker is bounded and scheduler shutdown stops the current child", async t => {
+  const { launch } = await fixture(t);
   const run = launch({ stubborn: true, workerTimeoutMs: 600, shutdownGraceMs: 150 });
   await run.seen("fixture_worker_ready");
   await run.seen("scheduler_worker_timeout");
   await run.seen("child_exited", item => item.role === "worker" && item.signal === "SIGKILL");
   await run.until(events => events.filter(item => item.event === "fixture_worker_ready").length >= 2, "Worker following timeout");
-  await writeFile(webExit, "");
-  assert.deepEqual(await run.done, [23, null]);
-  assert.ok(run.events.some(item => item.event === "shutdown_started" && item.reason === "web_exited"));
+  run.child.kill("SIGTERM");
+  assert.deepEqual(await run.done, [0, null]);
+  assert.ok(run.events.some(item => item.event === "shutdown_started" && item.reason === "SIGTERM"));
   assert.equal(run.events.filter(item => item.event === "child_exited" && item.role === "worker").length, 2);
 });

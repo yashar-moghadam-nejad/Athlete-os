@@ -1,3 +1,4 @@
+import { rangeTooDense } from "./analytics-budget";
 import type { ReactNode } from "react";
 import { duration } from "./format";
 import { TrainingOverview } from "./training";
@@ -71,7 +72,7 @@ export async function WellnessPage({ access, section, query, selected, navigatio
   const { from, to, range, anchor } = resolveAnalyticsRange(query, section);
   const hrvTab = param(query, "tab") === "hrv";
   const allowRaw = access.owner;
-  const { rows, sync } = await readWellness(access, section, from, to, hrvTab);
+  const { rows, sync, overBudget } = await readWellness(access, section, from, to, hrvTab);
   const status = sync ? formatDataStatus(sync) : "نمای خواندنی اشتراک‌گذاری‌شده";
   const title = section === "fitness"
     ? selected === "load" ? "حجم و بار تمرین" : selected && Object.hasOwn(fitness, selected) ? fitness[selected as keyof typeof fitness][0] : "عملکرد ورزشی"
@@ -81,9 +82,10 @@ export async function WellnessPage({ access, section, query, selected, navigatio
       <Link className="button" aria-current={!hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from:anchor, to, tab:"sleep"})}>خواب</Link>
       <Link className="button" aria-current={hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from:anchor, to, tab:"hrv"})}>تغییرپذیری ضربان (HRV)</Link>
     </nav>}
-    {selected !== "sleep" && <DateRangeSelector query={query} section={section}/>}
+    {(selected !== "sleep" || overBudget) && <DateRangeSelector query={query} section={section}/>}
     <p className="muted"><DayLabel value={from}/> تا <DayLabel value={to}/> · {status}</p>
     {section === "health" && to === today() && <p className="muted">روز جاری هنوز کامل نشده است.</p>}
+    {overBudget ? <p className="feedback warning" role="alert">{rangeTooDense}</p> : <>
     {!rows.length && <p className="panel">در بازه انتخاب‌شده داده‌ای ثبت نشده است.</p>}
     {section === "health" && <HealthView rows={rows} from={from} to={to} selected={selected}/>}
     {section === "recovery" && (hrvTab ? <HrvView rows={rows} from={from} to={to}/> :
@@ -91,6 +93,7 @@ export async function WellnessPage({ access, section, query, selected, navigatio
         rangeControl={selected === "sleep" ? <DateRangeSelector query={query} section={section}/> : undefined}/>)}
     {section === "fitness" && <>{selected !== "load" && <FitnessView rows={rows} selected={selected}/>}
       {(!selected || selected === "load") && <TrainingOverview access={access} from={from} to={to}/>}</>}
+    </>}
   </>;
 }
 

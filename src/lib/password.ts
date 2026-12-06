@@ -14,8 +14,7 @@ export function dummyPasswordHash() {
   return dummy;
 }
 
-// Atomic fixed window, bounded keys (global login or existing account ID only).
-// Deliberately global for two accounts; no untrusted forwarded-IP dependency.
+// Atomic five-minute window. Callers must bound the set of possible keys.
 export async function consumeAttempt(key: string, limit: number) {
   const rows = await db.$queryRaw<{ attempts: number }[]>`
     INSERT INTO login_throttle (key, window_start, attempts) VALUES (${key}, now(), 1)

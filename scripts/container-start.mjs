@@ -10,54 +10,27 @@ const log = (event, fields = {}) => console.log(JSON.stringify({
 }));
 
 export async function supervise({
-  webScript, workerScript, schedulerEnabled, intervalMs = tickMs,
+  workerScript, schedulerEnabled, intervalMs = tickMs,
   workerTimeoutMs = maxWorkerMs, shutdownGraceMs = graceMs,
 }) {
-  const children = new Set();
+  log("scheduler_configured", { enabled: schedulerEnabled, ...(schedulerEnabled ? { intervalMs } : {}) });
+  if (!schedulerEnabled) return 0;
+
   let worker;
-  let interval;
+  let runTimer;
+  let killTimer;
   let stopping = false;
-  let exitCode = 0;
   let finish;
   const finished = new Promise(resolve => { finish = resolve; });
 
-  function stopChild(entry) {
-    if (entry.killTimer) return;
-    clearTimeout(entry.runTimer);
-    entry.child.kill("SIGTERM");
-    entry.killTimer = setTimeout(() => {
-      log("child_force_stopped", { role: entry.role });
-      entry.child.kill("SIGKILL");
+  function stopChild() {
+    if (!worker || killTimer) return;
+    clearTimeout(runTimer);
+    worker.kill("SIGTERM");
+    killTimer = setTimeout(() => {
+      log("child_force_stopped", { role: "worker" });
+      worker.kill("SIGKILL");
     }, shutdownGraceMs);
-  }
-
-  function stop(reason, code = 0) {
-    if (stopping) return;
-    stopping = true;
-    exitCode = code;
-    clearInterval(interval);
-    log("shutdown_started", { reason });
-    for (const entry of children) stopChild(entry);
-    if (!children.size) finish();
-  }
-
-  function startChild(role, path) {
-    // Direct Node children keep application and Worker logs on the container streams.
-    const child = spawn(process.execPath, [path], { stdio: ["ignore", "inherit", "inherit"] });
-    const entry = { child, role };
-    const started = performance.now();
-    children.add(entry);
-    child.on("error", () => log("child_process_error", { role }));
-    child.once("close", (code, signal) => {
-      clearTimeout(entry.runTimer);
-      clearTimeout(entry.killTimer);
-      children.delete(entry);
-      log("child_exited", { role, code, signal, durationMs: Math.round(performance.now() - started) });
-      if (role === "worker") worker = undefined;
-      if (role === "web" && !stopping) stop("web_exited", code || 1);
-      if (stopping && !children.size) finish();
-    });
-    return entry;
   }
 
   function tick() {
@@ -66,33 +39,43 @@ export async function supervise({
       log("scheduler_tick_skipped", { reason: "worker_running" });
       return;
     }
-    const entry = startChild("worker", workerScript);
-    worker = entry;
-    entry.child.once("spawn", () => log("scheduler_worker_launched"));
-    entry.runTimer = setTimeout(() => {
+    const started = performance.now();
+    worker = spawn(process.execPath, [workerScript], { stdio: ["ignore", "inherit", "inherit"] });
+    worker.once("spawn", () => log("scheduler_worker_launched"));
+    worker.on("error", () => log("child_process_error", { role: "worker" }));
+    worker.once("close", (code, signal) => {
+      clearTimeout(runTimer);
+      clearTimeout(killTimer);
+      worker = undefined;
+      killTimer = undefined;
+      log("child_exited", { role: "worker", code, signal, durationMs: Math.round(performance.now() - started) });
+      if (stopping) finish();
+    });
+    runTimer = setTimeout(() => {
       log("scheduler_worker_timeout", { timeoutMs: workerTimeoutMs });
-      stopChild(entry);
+      stopChild();
     }, workerTimeoutMs);
+  }
+
+  const interval = setInterval(tick, intervalMs);
+  function stop(reason) {
+    if (stopping) return;
+    stopping = true;
+    clearInterval(interval);
+    log("shutdown_started", { reason });
+    if (worker) stopChild();
+    else finish();
   }
 
   const onTerm = () => stop("SIGTERM");
   const onInt = () => stop("SIGINT");
   process.on("SIGTERM", onTerm);
   process.on("SIGINT", onInt);
-
   try {
-    const web = startChild("web", webScript);
-    web.child.once("spawn", () => {
-      if (stopping) return;
-      log("scheduler_configured", { enabled: schedulerEnabled, ...(schedulerEnabled ? { intervalMs } : {}) });
-      if (schedulerEnabled) {
-        interval = setInterval(tick, intervalMs);
-        tick();
-      }
-    });
+    tick();
     await finished;
-    log("shutdown_finished", { exitCode });
-    return exitCode;
+    log("shutdown_finished", { exitCode: 0 });
+    return 0;
   } finally {
     process.off("SIGTERM", onTerm);
     process.off("SIGINT", onInt);
@@ -100,9 +83,13 @@ export async function supervise({
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exitCode = await supervise({
-    webScript: fileURLToPath(new URL("./server.js", import.meta.url)),
-    workerScript: fileURLToPath(new URL("./operator/scripts/garmin-sync.mjs", import.meta.url)),
-    schedulerEnabled: process.env.GARMIN_SCHEDULER_ENABLED === "true",
-  });
+  if (process.env.AUTH_SECRET || process.env.READINESS_TOKEN) {
+    console.error("Worker startup refused web-only configuration");
+    process.exitCode = 1;
+  } else {
+    process.exitCode = await supervise({
+      workerScript: fileURLToPath(new URL("./operator/scripts/garmin-sync.mjs", import.meta.url)),
+      schedulerEnabled: process.env.GARMIN_SCHEDULER_ENABLED === "true",
+    });
+  }
 }

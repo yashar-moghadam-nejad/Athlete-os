@@ -128,3 +128,27 @@ test("sleep metadata without a session stays separate from sleep measurements", 
   assert.equal(session.sourceKey, "12");
   assert.equal(session.data.sleepTimeSeconds, 0);
 });
+
+test("provider transport enforces advertised and streamed byte ceilings and accepts original bytes", async () => {
+  const token = "fixture." + Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url") + ".signature";
+  const original = Uint8Array.of(3, 5, 8);
+  let mode = "accepted";
+  let canceled = false;
+  const client = new GarminClient("fixture", async (_url, options) => {
+    if (options.method === "POST") return new Response(token);
+    if (mode === "accepted") return new Response(original);
+    const body = new ReadableStream({
+      pull(controller) { controller.enqueue(new Uint8Array(600_000)); },
+      cancel() { canceled = true; },
+    });
+    return new Response(body, {
+      headers: mode === "advertised" ? { "content-length": "1048577" } : {},
+    });
+  });
+  assert.deepEqual(await client.get("/fixture", "health"), Buffer.from(original));
+  for (mode of ["advertised", "streamed"]) {
+    canceled = false;
+    await assert.rejects(client.get("/fixture", "health"), { code: "response_size" });
+    assert.equal(canceled, true);
+  }
+});

@@ -1,4 +1,5 @@
 import { diff, jalali, parseCalendar, plus, today, validISO, weekStart } from "./dates.ts";
+export const maxAnalyticsDays = 366;
 export type RangeQuery = Record<string, string | string[] | undefined>;
 export const param = (q: RangeQuery, k: string) => typeof q[k] === "string" ? q[k] : undefined;
 export function monthStart(date: string, offset = 0) {
@@ -26,6 +27,10 @@ export function resolveAnalyticsRange(query: RangeQuery, section: string, curren
     if (end < from) { error = "تاریخ پایان باید پس از شروع باشد؛ امروز نمایش داده می‌شود."; from = current; end = current; }
   }
   if (!validISO(from) || from < "1980-01-01") from = "1980-01-01";
+  if (range === "custom" && diff(end, from) >= maxAnalyticsDays) {
+    end = plus(from, maxAnalyticsDays - 1);
+    error = "بازه به ۳۶۶ روز محدود شد. برای ادامه تاریخچه، بازه بعد را انتخاب کنید.";
+  }
   const to = end > current ? current : end;
   const length = diff(end, from) + 1;
   const shift = (direction: number) => months || range === "year"
