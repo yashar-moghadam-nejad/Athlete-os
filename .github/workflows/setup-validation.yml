@@ -71,7 +71,7 @@ jobs:
           export READINESS_TOKEN="$(openssl rand -hex 32)"
           export V3_TEST_DEPLOYED_SW="$RUNNER_TEMP/athlete-browser/.next/standalone/public/sw.js"
           install -D -m 0644 public/sw.js "$V3_TEST_DEPLOYED_SW"
-          docker run -d --name athlete-check --network host --security-opt no-new-privileges --cap-drop ALL --cap-add SETUID --cap-add SETGID \
+          docker run -d --name athlete-check --network host --security-opt no-new-privileges --cap-drop ALL --cap-add SETUID --cap-add SETGID --cap-add KILL \
             --mount "type=bind,src=$V3_TEST_DEPLOYED_SW,dst=/app/public/sw.js,readonly" \
             -e DATABASE_URL=postgres://athlete_test_web@localhost:5432/athlete_os_test -e WORKER_DATABASE_URL=postgres://athlete_test_worker@localhost:5432/athlete_os_test -e READINESS_TOKEN -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e AUTH_TRUST_HOST=true -e AUTH_TRUST_CLIENT_IP=true -e GARMIN_PERSONAL_API_KEY=synthetic-garmin-key -e GARMIN_PROFILE_ID=synthetic-profile -e GARMIN_TERMS_CONFIRMED=true -e GARMIN_SCHEDULER_ENABLED=true athlete-os:check
           trap 'docker rm -f athlete-check' EXIT
