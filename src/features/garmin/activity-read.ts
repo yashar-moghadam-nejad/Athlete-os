@@ -4,7 +4,8 @@ import { asDate, diff, iso, plus, validISO, weekStart } from "../../lib/dates";
 import { db } from "../../lib/db";
 import { analyticsAthlete, type AnalyticsAccess } from "./access";
 import { at, object } from "./metrics";
-import { trainingSummary } from "./training-summary";
+import { assertAnalyticsWindow, budgetedQuery } from "./analytics-budget";
+import { trainingSummary, type TrainingRow } from "./training-summary";
 
 export const activityGroups: Record<string, string> = {
   running: "دویدن", cycling: "دوچرخه‌سواری", swimming: "شنا", multisport: "چندورزشی",
@@ -104,11 +105,23 @@ export async function readTrainingVolume(access: AnalyticsAccess, from: string, 
   const athleteId = analyticsAthlete(access, "activities");
   const days = diff(to, from) + 1;
   const previousFrom = plus(from, comparison ? -7 : -days), previousTo = plus(to, comparison ? -7 : -days);
-  const rows = await db.garminRecord.findMany({
-    where: { athleteId, dataset: "activity", parentId: null, date: { gte: asDate(previousFrom), lte: asDate(to) } },
-    orderBy: { date: "asc" },
-    select: { date: true, occurredAt: true, parentId: true, groupKey: true, duration: true, distance: true, data: true },
-  });
+  assertAnalyticsWindow(from, to);
+  const rowLimit = 8192;
+  const rows = await budgetedQuery(tx => tx.$queryRaw<(TrainingRow & {
+    date: Date; occurredAt: Date | null; data: Prisma.JsonObject;
+  })[]>`
+    SELECT date, "occurredAt", "parentId", "groupKey", duration, distance,
+      jsonb_build_object(
+        'activityTrainingLoad', CASE WHEN jsonb_typeof(data->'activityTrainingLoad') = 'number' THEN data->'activityTrainingLoad' END,
+        'trainingEffect', CASE WHEN jsonb_typeof(data->'trainingEffect') = 'number' THEN data->'trainingEffect' END,
+        'anaerobicTrainingEffect', CASE WHEN jsonb_typeof(data->'anaerobicTrainingEffect') = 'number' THEN data->'anaerobicTrainingEffect' END
+      ) AS data
+    FROM garmin_records
+    WHERE "athleteId" = ${athleteId}::uuid AND dataset = 'activity' AND "parentId" IS NULL
+      AND date BETWEEN ${previousFrom}::date AND ${to}::date
+    ORDER BY date, "occurredAt", "sourceKey" LIMIT ${rowLimit + 1}
+  `);
+  if (rows.length > rowLimit) return null;
   const current = rows.filter(r => r.date && iso(r.date) >= from);
   const previous = rows.filter(r => r.date && iso(r.date) >= previousFrom && iso(r.date) <= previousTo);
   const daily = new Map<string, Map<string, number>>();

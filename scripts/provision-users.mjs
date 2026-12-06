@@ -18,6 +18,7 @@ try {
     const athlete = await tx.user.create({ data: { email: accounts.athlete.email, displayName: accounts.athlete.displayName, passwordHash: athleteHash, role: "ATHLETE", athleteProfile: { create: {} } }, include: { athleteProfile: true } });
     const coach = await tx.user.create({ data: { email: accounts.coach.email, displayName: accounts.coach.displayName, passwordHash: coachHash, role: "COACH" } });
     await tx.coachAssignment.create({ data: { athleteId: athlete.athleteProfile.id, coachUserId: coach.id } });
+    await tx.securityEvent.createMany({ data: [athlete.id, coach.id].map(subjectId => ({ action: "account_provision", subjectId })) });
   });
   console.log("Initial accounts provisioned.");
 } catch {

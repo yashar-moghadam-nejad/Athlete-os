@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { rangeTooDense } from "./analytics-budget";
+import { cache, type ReactNode } from "react";
 import { duration } from "./format";
 import { TrainingOverview } from "./training";
 import { DateRangeSelector } from "../../components/date-range";
@@ -18,11 +19,13 @@ const absoluteDate = (value: Value) => {
   return Number.isFinite(+timestamp) ? timestamp : null;
 };
 
+const chartDays = cache((from: string, to: string) => Array.from({ length: diff(to, from) + 1 }, (_, index) => {
+  const key = plus(from, index);
+  const date = asDate(key);
+  return { key, x: +date, label: chartDay.format(date) };
+}));
 function pointsByDay(from: string, to: string, values: Map<string, number | null>): Point[] {
-  return Array.from({ length: diff(to, from) + 1 }, (_, index) => {
-    const date = asDate(plus(from, index));
-    return { x: +date, label: chartDay.format(date), y: values.get(iso(date)) ?? null };
-  });
+  return chartDays(from, to).map(({ key, x, label }) => ({ x, label, y: values.get(key) ?? null }));
 }
 function localValues(rows: WellnessRow[], key: string) {
   return new Map(rows.filter(r => r.date).map(r => [iso(r.date!), num(at(r.data, key))]));
@@ -71,7 +74,7 @@ export async function WellnessPage({ access, section, query, selected, navigatio
   const { from, to, range, anchor } = resolveAnalyticsRange(query, section);
   const hrvTab = param(query, "tab") === "hrv";
   const allowRaw = access.owner;
-  const { rows, sync } = await readWellness(access, section, from, to, hrvTab);
+  const { rows, sync, overBudget } = await readWellness(access, section, from, to, hrvTab);
   const status = sync ? formatDataStatus(sync) : "نمای خواندنی اشتراک‌گذاری‌شده";
   const title = section === "fitness"
     ? selected === "load" ? "حجم و بار تمرین" : selected && Object.hasOwn(fitness, selected) ? fitness[selected as keyof typeof fitness][0] : "عملکرد ورزشی"
@@ -81,9 +84,10 @@ export async function WellnessPage({ access, section, query, selected, navigatio
       <Link className="button" aria-current={!hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from:anchor, to, tab:"sleep"})}>خواب</Link>
       <Link className="button" aria-current={hrvTab ? "page" : undefined} href={"?" + new URLSearchParams({range, from:anchor, to, tab:"hrv"})}>تغییرپذیری ضربان (HRV)</Link>
     </nav>}
-    {selected !== "sleep" && <DateRangeSelector query={query} section={section}/>}
+    {(selected !== "sleep" || overBudget) && <DateRangeSelector query={query} section={section}/>}
     <p className="muted"><DayLabel value={from}/> تا <DayLabel value={to}/> · {status}</p>
     {section === "health" && to === today() && <p className="muted">روز جاری هنوز کامل نشده است.</p>}
+    {overBudget ? <p className="feedback warning" role="alert">{rangeTooDense}</p> : <>
     {!rows.length && <p className="panel">در بازه انتخاب‌شده داده‌ای ثبت نشده است.</p>}
     {section === "health" && <HealthView rows={rows} from={from} to={to} selected={selected}/>}
     {section === "recovery" && (hrvTab ? <HrvView rows={rows} from={from} to={to}/> :
@@ -91,6 +95,7 @@ export async function WellnessPage({ access, section, query, selected, navigatio
         rangeControl={selected === "sleep" ? <DateRangeSelector query={query} section={section}/> : undefined}/>)}
     {section === "fitness" && <>{selected !== "load" && <FitnessView rows={rows} selected={selected}/>}
       {(!selected || selected === "load") && <TrainingOverview access={access} from={from} to={to}/>}</>}
+    </>}
   </>;
 }
 

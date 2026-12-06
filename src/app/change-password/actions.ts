@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { signOut } from "../../auth";
+import { recordSecurityEvent } from "../../lib/security-events";
 import { db } from "../../lib/db";
 import { consumeAttempt, hashPassword, verifyPassword } from "../../lib/password";
 import { requireActiveUser } from "../../lib/session";
@@ -17,9 +18,19 @@ export async function changePassword(form: FormData) {
   const stored = await db.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
   if (!stored || !await verifyPassword(stored.passwordHash, parsed.data.current)) redirect("/change-password?error=invalid");
   const passwordHash = await hashPassword(parsed.data.password);
-  const updated = await db.user.updateMany({ where: { id: user.id, isActive: true, sessionVersion: user.sessionVersion }, data: {
-    passwordHash, mustChangePassword: false, sessionVersion: { increment: 1 },
-  } });
-  if (updated.count !== 1) redirect("/login");
-  await signOut({ redirectTo: "/login?changed=1" });
+  const updated = await db.$transaction(async tx => {
+    const result = await tx.user.updateMany({
+      where: { id: user.id, isActive: true, sessionVersion: user.sessionVersion,
+        sessions: { some: { id: user.sessionId, expiresAt: { gt: new Date() } } } },
+      data: { passwordHash, mustChangePassword: false, sessionVersion: { increment: 1 } },
+    });
+    if (result.count) {
+      await tx.authSession.deleteMany({ where: { userId: user.id } });
+      await recordSecurityEvent(tx, "password_change", user.id);
+    }
+    return result.count;
+  });
+  if (updated !== 1) redirect("/login");
+  await signOut("/login?changed=1");
+  redirect("/login?changed=1");
 }

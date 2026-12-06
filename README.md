@@ -64,7 +64,7 @@ These operations require a trusted operator environment with a migrated database
 
 ## Garmin integration and synchronization
 
-Garmin configuration is an owner action that requires the official Personal API key, confirmed profile ID and the applicable account terms. Keep the key in trusted runtime secrets. The worker observes recorded sync state, applies quotas/backoff and resumes durable cursors. Use `npm run garmin:sync` for an explicitly authorized invocation with a configured database. The staging image can start the supervisor's five-minute scheduler using `GARMIN_SCHEDULER_ENABLED=true`. See [environment variables and maintenance](docs/GARMIN-OPERATIONS.md) and [provider restrictions](docs/MCP_READINESS.md).
+Garmin configuration is an owner action that requires the official Personal API key, confirmed profile ID and the applicable account terms. Keep the key in trusted runtime secrets. The worker observes recorded sync state, applies quotas/backoff and resumes durable cursors. Use `npm run garmin:sync` for an explicitly authorized invocation with a configured database. The dedicated `worker` image starts the five-minute scheduler with `GARMIN_SCHEDULER_ENABLED=true`. Keep the Garmin key and owner identifier out of the web and account operator workloads. See [environment variables and maintenance](docs/GARMIN-OPERATIONS.md) and [provider restrictions](docs/MCP_READINESS.md).
 
 ## Tests and production build
 
@@ -74,7 +74,7 @@ npm run typecheck
 npm run build
 npm run test:auth-db
 npm run test:garmin
-node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs
+node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs tests/security-migration.test.mjs
 npm audit --omit=dev --audit-level=high
 ```
 
@@ -82,11 +82,11 @@ The DB tests need a migrated disposable database. HTTP and browser validation us
 
 ## Docker and Darkube
 
-`docker build --target staging -t athlete-os:staging .` packages the standalone web server, optional scheduler and operator commands. The `runner` stage is web-only. Darkube uses the existing app, a private database, port 3000, trusted HTTPS ingress and runtime secrets. Run migrations separately only for a separately authorized rollout that needs them. Use `/api/health` for liveness and `/api/readiness` for schema and DB readiness. [Rollout and rollback](docs/DEPLOYMENT.md)
+`docker build --target staging -t athlete-os:staging .` packages the standalone web server. Build `worker` for the private scheduler and `operator` for one-shot migrations and account tools. Darkube uses the existing web app, a private database, port 3000 and trusted HTTPS ingress. Use `/api/health` for liveness and an authenticated internal `/api/readiness` probe for DB availability. [Rollout and rollback](docs/DEPLOYMENT.md)
 
 ## Security, privacy and recovery
 
-Server actions and readers derive scope from current identity and grants. Passwords are hashed and original FIT/GPS stays owner-only. The PWA caches a public offline document. Protect database backups and include identity, domain and Garmin storage in restore checks. [Security model](docs/SECURITY_MODEL.md) · [Backup and recovery](docs/BACKUP-RECOVERY.md)
+Server actions and readers derive scope from current identity and grants. Login budgets are scoped per account, password hashes use Argon2id and session retirement is enforced in PostgreSQL. Original FIT and GPS stay owner-only. The PWA caches a public offline document. Protect database backups and include identity, domain and Garmin storage in restore checks. [Security model](docs/SECURITY_MODEL.md) · [Backup and recovery](docs/BACKUP-RECOVERY.md) · [Remediation report](docs/security/REMEDIATION_REPORT.md)
 
 ## Workflow and contributions
 

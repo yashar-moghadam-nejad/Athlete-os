@@ -98,12 +98,20 @@ try {
   const form = [...settings.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)].find(match => match[0].includes("ادامه دریافت تاریخچه"));
   const action = form?.[0].match(/name="(\$ACTION_ID_[a-f0-9]+)"/)?.[1];
   assert.ok(action);
-  const submit = request => {
+  const submit = (request, operation = "sync") => {
     const body = new FormData();
     body.set(action, "");
-    body.set("operation", "sync");
+    body.set("operation", operation);
     return request("/settings", { method: "POST", body });
   };
+  const otherAthleteId = thief.athleteProfile.id;
+  assert.equal(await db.garminConnection.findUnique({ where: { athleteId: otherAthleteId } }), null);
+  assert.match((await submit(other, "invalid-fixture-command")).headers.get("location"), /garmin=invalid$/);
+  assert.equal(await db.garminConnection.findUnique({ where: { athleteId: otherAthleteId } }), null);
+  assert.equal(await db.garminJob.count({ where: { athleteId: otherAthleteId } }), 0);
+  const beforeInvalid = await db.garminJob.findMany({ where: { athleteId } });
+  assert.match((await submit(own, "invalid-fixture-command")).headers.get("location"), /garmin=invalid$/);
+  assert.deepEqual(await db.garminJob.findMany({ where: { athleteId } }), beforeInvalid);
   await submit(assigned);
   assert.equal((await db.garminJob.findFirst({ where: { athleteId } })).dueAt.getUTCFullYear(), 2100);
   assert.match((await submit(own)).headers.get("location"), /garmin=queued$/);
@@ -112,6 +120,8 @@ try {
   assert.equal(file.status, 200);
   assert.match(file.headers.get("cache-control"), /private, no-store/);
   assert.deepEqual(Buffer.from(await file.arrayBuffer()), bytes);
+  assert.equal(await db.securityEvent.count({ where: { actorId: athlete.id, action: "fit_download" } }), 1);
+  assert.equal(await db.securityEvent.count({ where: { actorId: athlete.id, action: "garmin_sync" } }), 1);
   for (const browser of [assigned, other]) assert.equal((await browser(fit)).status, 404);
   assert.equal((await other("/garmin/activities/67?tab=raw")).status, 404);
   for (const path of ["/garmin/health", "/garmin/activities/67?tab=raw"]) {

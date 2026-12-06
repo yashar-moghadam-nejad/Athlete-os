@@ -1,3 +1,4 @@
+import { recordSecurityEvent } from "../../lib/security-events";
 import { z } from "zod";
 import { db } from "../../lib/db";
 import { assertActor,DomainError,type Actor,withScope } from "../../lib/domain";
@@ -28,12 +29,18 @@ export async function changeCoach(actor:Actor,form:FormData){
     if((active?.coachUserId??"")!==expected)throw new DomainError("conflict");
     if(operation==="revoke"){
       if(!active||active.coachUserId!==id)throw new DomainError("conflict");
-      await tx.coachAssignment.update({where:{id:active.id},data:{revokedAt:new Date()}});return;
+      await tx.coachAssignment.update({where:{id:active.id},data:{revokedAt:new Date()}});
+      await recordSecurityEvent(tx, "coach_revoke", actor.id, id);
+      return;
     }
     if(!await tx.user.findFirst({where:{id,role:"COACH",isActive:true}}))throw new DomainError("invalid");
     if(active?.coachUserId===id)return;
-    if(active)await tx.coachAssignment.update({where:{id:active.id},data:{revokedAt:new Date()}});
+    if(active) {
+      await tx.coachAssignment.update({where:{id:active.id},data:{revokedAt:new Date()}});
+      await recordSecurityEvent(tx, "coach_revoke", actor.id, active.coachUserId);
+    }
     await tx.coachAssignment.create({data:{athleteId:s.athleteId,coachUserId:id}});
+    await recordSecurityEvent(tx, "coach_grant", actor.id, id);
   },true);
 }
 
@@ -43,5 +50,7 @@ export async function changeAnalyticsSharing(actor:Actor,form:FormData) {
   return withScope(actor,async(tx,s)=>{
     const result=await tx.coachAssignment.updateMany({where:{id:assignmentId,athleteId:s.athleteId,revokedAt:null,sharingVersion:version},data:{shareActivities:form.get("activities")==="on",shareRecovery:form.get("recovery")==="on",shareHealth:form.get("health")==="on",sharingVersion:{increment:1}}});
     if(result.count!==1)throw new DomainError("conflict");
+    const assignment = await tx.coachAssignment.findUniqueOrThrow({ where: { id: assignmentId }, select: { coachUserId: true } });
+    await recordSecurityEvent(tx, "coach_sharing", actor.id, assignment.coachUserId);
   },true);
 }

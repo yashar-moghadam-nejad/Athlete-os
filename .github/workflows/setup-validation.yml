@@ -30,29 +30,44 @@ jobs:
       - run: npm ci
       - run: npm run db:generate
       - run: npm run db:migrate
+      - run: npm run db:migrate
+      - name: Configure disposable runtime roles
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE ROLE athlete_test_web LOGIN; CREATE ROLE athlete_test_worker LOGIN;'
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v web_role=athlete_test_web -v worker_role=athlete_test_worker -f scripts/runtime-grants.sql
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
       - run: npm run check:db
       - run: npm run test:auth-db
       - run: npm run test:garmin
-      - run: node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs
+        env:
+          TEST_WORKER_DATABASE_URL: postgres://athlete_test_worker@localhost:5432/athlete_os_test
+      - run: node --test tests/calendar.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs tests/security-migration.test.mjs
       - name: Build deployment image
         run: |
           time docker build -t athlete-os:check .
+          docker build --target worker -t athlete-os:worker-check .
+          docker build --target operator -t athlete-os:operator-check .
           docker image inspect athlete-os:check --format 'Image bytes: {{.Size}}'
       - name: Smoke test container
+        env:
+          TEST_TRUSTED_LOGIN_SOURCE: 'true'
         run: |
           export AUTH_SECRET="$(openssl rand -hex 32)"
-          docker run -d --name athlete-check --network host -e DATABASE_URL -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e AUTH_TRUST_HOST=true athlete-os:check
+          export READINESS_TOKEN="$(openssl rand -hex 32)"
+          docker run -d --name athlete-check --network host \
+            -e DATABASE_URL=postgres://athlete_test_web@localhost:5432/athlete_os_test -e READINESS_TOKEN -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e AUTH_TRUST_HOST=true -e AUTH_TRUST_CLIENT_IP=true athlete-os:check
           trap 'docker rm -f athlete-check' EXIT
           for i in $(seq 1 30); do
             if curl --fail --silent http://localhost:3000/api/health; then break; fi
             sleep 2
           done
           curl --fail --silent http://localhost:3000/api/health | grep '"status":"ok"'
-          curl --fail --silent http://localhost:3000/api/readiness | grep '"status":"ok"'
-          docker logs athlete-check 2>&1 | grep '"event":"scheduler_configured","enabled":false'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/readiness)" = 404
+          curl --fail --silent -H "Authorization: Bearer $READINESS_TOKEN" http://localhost:3000/api/readiness | grep '"status":"ok"'
+          docker exec athlete-check sh -ec 'test ! -e /app/operator && test -z "${GARMIN_PERSONAL_API_KEY:-}"'
+
           curl --fail --silent http://localhost:3000/login | grep 'dir="rtl"'
           for route in dashboard races body settings change-password; do
             curl --silent --dump-header - --output /dev/null "http://localhost:3000/$route" | grep -Ei '^location: .*\/login'
@@ -64,19 +79,36 @@ jobs:
           if ! node tests/garmin-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/viewer-http.test.mjs; then docker logs athlete-check; exit 1; fi
 
-      - name: Smoke test enabled in-container Garmin scheduler
+      - name: Check runtime secret binding guards and degraded readiness
+        run: |
+          if docker run --rm -e GARMIN_PERSONAL_API_KEY=synthetic-fixture athlete-os:check; then exit 1; fi
+          if docker run --rm -e AUTH_SECRET=synthetic-fixture athlete-os:worker-check; then exit 1; fi
+          export AUTH_SECRET="$(openssl rand -hex 32)" READINESS_TOKEN="$(openssl rand -hex 32)"
+          docker run -d --name athlete-degraded --network host \
+            -e DATABASE_URL=postgres://athlete_test_web@localhost:5432/athlete_os_missing_test \
+            -e AUTH_SECRET -e READINESS_TOKEN -e PORT=3121 -e AUTH_URL=http://localhost:3121 athlete-os:check
+          trap 'docker rm -f athlete-degraded' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3121/api/health; then break; fi
+            sleep 1
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 2.5 \
+            -H "Authorization: Bearer $READINESS_TOKEN" http://localhost:3121/api/readiness)" = 503
+          curl --fail --silent http://localhost:3121/api/health
+
+      - name: Smoke test dedicated Garmin scheduler
         run: |
           set -euo pipefail
-          export AUTH_SECRET="$(openssl rand -hex 32)"
           docker run -d --name athlete-scheduler-check --network host --memory=1g \
-            -e DATABASE_URL -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e AUTH_TRUST_HOST=true \
-            -e GARMIN_SCHEDULER_ENABLED=true athlete-os:check
+            -e DATABASE_URL=postgres://athlete_test_worker@localhost:5432/athlete_os_test \
+            -e GARMIN_SCHEDULER_ENABLED=true athlete-os:worker-check
           trap 'docker rm -f athlete-scheduler-check' EXIT
+          docker exec athlete-scheduler-check sh -ec 'test ! -e /app/server.js && test -z "${AUTH_SECRET:-}"'
           verify_startup() {
             for i in $(seq 1 30); do
               local logged
               logged="$(docker logs athlete-scheduler-check 2>&1 | grep -c '"event":"worker_finished"' || true)"
-              if [ "$logged" -ge "$1" ] && curl --fail --silent http://localhost:3000/api/readiness; then
+              if [ "$logged" -ge "$1" ]; then
                 return 0
               fi
               sleep 1
@@ -93,13 +125,16 @@ jobs:
           test "$(docker inspect --format '{{.State.ExitCode}}' athlete-scheduler-check)" = 0
           docker logs athlete-scheduler-check 2>&1 | grep '"event":"shutdown_finished","exitCode":0'
 
-      - name: Verify staging operator tools in built image
+      - name: Verify operator tools in dedicated image
         run: |
           set -euo pipefail
           node --input-type=module -e 'import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); try { await c.query("CREATE DATABASE athlete_os_operator_test"); } finally { await c.end(); }'
           export DATABASE_URL=postgres://postgres@localhost:5432/athlete_os_operator_test
-          docker run --rm --network host -e DATABASE_URL athlete-os:check npm --prefix /app/operator run db:migrate
-          docker run --rm --network host -e DATABASE_URL athlete-os:check npm --prefix /app/operator run db:migrate
-          node --input-type=module -e 'import {randomBytes} from "node:crypto"; const account=(role)=>({email:role+"@example.invalid",displayName:"Synthetic "+role,password:randomBytes(24).toString("hex")}); process.stdout.write(JSON.stringify({athlete:account("athlete"),coach:account("coach")}))' | docker run --rm -i --network host -e DATABASE_URL athlete-os:check node /app/operator/scripts/provision-users.mjs
-          node --input-type=module -e 'import {randomBytes} from "node:crypto"; process.stdout.write(JSON.stringify({username:"fixture-viewer",email:"viewer@example.invalid",displayName:"Synthetic Viewer",password:randomBytes(24).toString("hex")}))' | docker run --rm -i --network host -e DATABASE_URL athlete-os:check node /app/operator/scripts/provision-viewer.mjs
+          docker run --rm --network host -e DATABASE_URL athlete-os:operator-check npm --prefix /app/operator run db:migrate
+          docker run --rm --network host -e DATABASE_URL athlete-os:operator-check npm --prefix /app/operator run db:migrate
+          docker run --rm --network host -e DATABASE_URL athlete-os:operator-check npm --prefix /app/operator run check:db
+          node --input-type=module -e 'import {randomBytes} from "node:crypto"; const account=(role)=>({email:role+"@example.invalid",displayName:"Synthetic "+role,password:randomBytes(24).toString("hex")}); process.stdout.write(JSON.stringify({athlete:account("athlete"),coach:account("coach")}))' | docker run --rm -i --network host -e DATABASE_URL athlete-os:operator-check node /app/operator/scripts/provision-users.mjs
+          node --input-type=module -e 'import {randomBytes} from "node:crypto"; process.stdout.write(JSON.stringify({username:"fixture-viewer",email:"viewer@example.invalid",displayName:"Synthetic Viewer",password:randomBytes(24).toString("hex")}))' | docker run --rm -i --network host -e DATABASE_URL athlete-os:operator-check node /app/operator/scripts/provision-viewer.mjs
           node --input-type=module -e 'import assert from "node:assert/strict"; import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); try { const r=await c.query("SELECT count(*)::int AS n FROM users WHERE must_change_password AND is_active"); assert.equal(r.rows[0].n,3); const v=await c.query("SELECT role, username FROM users WHERE username = $1", ["fixture-viewer"]); assert.deepEqual(v.rows,[{role:"VIEWER",username:"fixture-viewer"}]); const grants=await c.query("SELECT count(*)::int AS n FROM viewer_assignments"); assert.equal(grants.rows[0].n,0); const a=await c.query("SELECT count(*)::int AS n FROM coach_assignments WHERE revoked_at IS NULL"); assert.equal(a.rows[0].n,1); } finally { await c.end(); }'
+          node --input-type=module -e 'import {randomBytes} from "node:crypto"; process.stdout.write(JSON.stringify({email:"viewer@example.invalid",password:randomBytes(24).toString("hex")}))' | docker run --rm -i --network host -e DATABASE_URL athlete-os:operator-check node /app/operator/scripts/reset-password.mjs
+          test "$(psql "$DATABASE_URL" -Atc "SELECT count(*) FROM security_events WHERE action IN ('account_provision','password_reset')")" = 4

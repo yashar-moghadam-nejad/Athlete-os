@@ -20,6 +20,12 @@ const errors: Record<string, string> = {
   invalid_shape: "ساختار پاسخ نیاز به بررسی دارد؛ پاسخ اصلی بایگانی شد.",
   invalid_json: "پاسخ JSON نامعتبر بود.",
   database_failure: "ثبت داده در پایگاه داده انجام نشد؛ تاریخ دریافت حفظ شد.",
+  response_size: "پاسخ گارمین از سقف دریافت گذشت؛ موقعیت دریافت حفظ شد.",
+  json_budget: "پردازش پاسخ گارمین از سقف مجاز گذشت؛ پاسخ اصلی بایگانی شد.",
+  batch_budget: "تعداد رکوردها از سقف یک نوبت گذشت؛ موقعیت دریافت حفظ شد.",
+  sample_budget: "تعداد نمونه‌ها از سقف یک نوبت گذشت؛ موقعیت دریافت حفظ شد.",
+  fit_archive_size: "حجم بازشدهٔ فایل از سقف مجاز گذشت؛ بایگانی اصلی حفظ شد.",
+  fit_decode_budget: "تعداد پیام‌های FIT از سقف مجاز گذشت؛ فایل اصلی حفظ شد.",
   fit_archive: "ساختار فایل فشرده نیاز به بررسی دارد.",
   pagination_stalled: "گارمین صفحه تکراری برگرداند؛ تاریخچه در همین نقطه متوقف شد.",
 };
@@ -30,14 +36,14 @@ const feedback: Record<string, string> = {
 
 export async function GarminSettings({ athleteId, result }: { athleteId: string; result?: string }) {
   const [connection, jobs, runs, coverage] = await Promise.all([
-    db.garminConnection.findUnique({ where: { athleteId } }),
+    db.garminConnection.findUnique({ where: { athleteId }, select: { enabled: true, validatedAt: true, lastError: true } }),
     db.garminJob.findMany({ where: { athleteId, subject: { in: ["", "history"] } }, orderBy: [{ dataset: "asc" }, { subject: "asc" }] }),
     db.garminRun.findMany({ where: { athleteId }, orderBy: { at: "desc" }, take: 20 }),
     db.garminRecord.groupBy({ by: ["dataset"], where: { athleteId, date: { not: null } },
       _min: { date: true }, _max: { date: true } }),
   ]);
   const interval = process.env.GARMIN_SYNC_INTERVAL_MINUTES || "60";
-  const configured = process.env.GARMIN_SYNC_CONFIGURED === "true" || Boolean(process.env.GARMIN_PERSONAL_API_KEY);
+  const configured = process.env.GARMIN_SYNC_CONFIGURED === "true";
   return <div id="garmin"><Panel title="اتصال Garmin Connect"><SyncStatus athleteId={athleteId}/>
     {result && feedback[result] && <p role="status">{feedback[result]}</p>}
     <p>{!connection ? "اتصال اعتبارسنجی نشده است." : !connection.enabled ? "همگام‌سازی غیرفعال است." :

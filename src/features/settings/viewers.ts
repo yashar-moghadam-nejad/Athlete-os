@@ -1,3 +1,4 @@
+import { recordSecurityEvent } from "../../lib/security-events";
 import { z } from "zod";
 import { DomainError, withScope, type Actor } from "../../lib/domain";
 import { usernamePattern } from "../../lib/identity.mjs";
@@ -28,6 +29,7 @@ export function changeViewer(actor: Actor, form: FormData) {
       if (!viewer || viewer.viewerAssignment) throw new DomainError("invalid");
       const result = await tx.viewerAssignment.createMany({ data: { viewerUserId: viewer.id, athleteId }, skipDuplicates: true });
       if (result.count !== 1) throw new DomainError("conflict");
+      await recordSecurityEvent(tx, "viewer_assign", actor.id, viewer.id);
       return;
     }
     const viewerUserId = uuid.parse(form.get("viewerUserId"));
@@ -40,5 +42,6 @@ export function changeViewer(actor: Actor, form: FormData) {
       data: { ...grants, revokedAt: operation === "revoke" ? new Date() : null, version: { increment: 1 } },
     });
     if (result.count !== 1) throw new DomainError("conflict");
+    await recordSecurityEvent(tx, `viewer_${operation}`, actor.id, viewerUserId);
   }, true);
 }

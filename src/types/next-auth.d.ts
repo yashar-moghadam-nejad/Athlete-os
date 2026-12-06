@@ -6,5 +6,5 @@ declare module "next-auth" {
   interface User { sessionVersion: number }
 }
 declare module "next-auth/jwt" {
-  interface JWT { sessionVersion?: number }
+  interface JWT { sessionVersion?: number; sessionId?: string; absoluteExpiry?: number }
 }

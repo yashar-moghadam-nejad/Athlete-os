@@ -12,16 +12,16 @@ export const messages:Record<string,string>={
   inactive:"فقط مسابقه برنامه‌ریزی‌شده امروز یا آینده می‌تواند هدف اصلی باشد.",
   failure:"عملیات انجام نشد. دوباره تلاش کنید.",
 };
-export type Actor={id:string;role:Role;sessionVersion:number};
+export type Actor={id:string;role:Role;sessionVersion:number;sessionId:string};
 export type Scope={actor:Actor;athleteId:string;viewer:ViewerAssignment|null};
 type ViewerRead = "dashboard" | "shareBody" | "shareRaces";
 export async function requireActor():Promise<Actor> {
   const user=await getActiveUser();
   if(!user || user.mustChangePassword) throw new DomainError("login");
-  return {id:user.id,role:user.role,sessionVersion:user.sessionVersion};
+  return {id:user.id,role:user.role,sessionVersion:user.sessionVersion,sessionId:user.sessionId};
 }
 export async function assertActor(tx:Prisma.TransactionClient,actor:Actor) {
-  const current=await tx.user.findUnique({where:{id:actor.id},select:{role:true,isActive:true,mustChangePassword:true,sessionVersion:true}});
+  const current=await tx.user.findFirst({where:{id:actor.id,sessions:{some:{id:actor.sessionId,expiresAt:{gt:new Date()}}}},select:{role:true,isActive:true,mustChangePassword:true,sessionVersion:true}});
   if(!current?.isActive || current.mustChangePassword || current.sessionVersion!==actor.sessionVersion || current.role!==actor.role) throw new DomainError("login");
 }
 // Scope is determined on the server. Resolve candidate, serialize on the athlete,

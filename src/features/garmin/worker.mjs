@@ -129,6 +129,7 @@ async function persistSamples(tx, key, dataset, data) {
   if (!["heart", "sleep", "hrv", "fit", "detail"].includes(dataset)) return;
   await tx.garminSample.deleteMany({ where: key });
   const samples = sampleRows(dataset, data);
+  if (samples.length > 300_000) throw new GarminError("sample_budget");
   for (let offset = 0; offset < samples.length; offset += 1000) {
     await tx.garminSample.createMany({ data: samples.slice(offset, offset + 1000).map(sample => ({ ...key, ...sample })) });
   }
@@ -182,13 +183,14 @@ export async function saveFiles(tx, job, files, hash, observedAt) {
     const status = file.messages ? "decoded" : "decode_failed";
     await tx.garminFileLink.upsert({ where: { athleteId_activityId_hash: link },
       create: { ...link, parserVersion, status }, update: { parserVersion, status } });
-    statuses.push(status);
+    statuses.push(file.decodeError ?? status);
     if (file.messages) {
       // Preserve whole decoded message arrays and their original indices for deterministic replay.
       await persist(tx, job, { sourceKey: job.subject + ":" + file.hash, data: file.messages }, hash, observedAt);
     }
   }
-  return statuses.includes("decode_failed") ? "fit_decode" : statuses.length ? null : "no_fit";
+  return statuses.includes("fit_decode_budget") ? "fit_decode_budget"
+    : statuses.includes("fit_decode") || statuses.includes("decode_failed") ? "fit_decode" : statuses.length ? null : "no_fit";
 }
 
 function archiveKey(job, cursor) {
@@ -210,13 +212,13 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
     const observedAt = new Date();
     let bytes;
     try {
-      bytes = await client.get(requestFor(job.dataset, job.subject, cursor));
+      bytes = await client.get(requestFor(job.dataset, job.subject, cursor), job.dataset);
     } catch (error) {
       if (!(error.code === "missing" && missingAllowed.has(job.dataset))) throw error;
     }
     const binary = job.dataset === "fit";
     let payload;
-    let invalidJson = false;
+    let jsonError;
     if (bytes) {
       // Parse errors still archive exact response bytes for offline reprocessing.
       let semanticJson;
@@ -227,7 +229,10 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
           try {
             payload = decodeJson(bytes);
             semanticJson = canonicalJson(bytes);
-          } catch { invalidJson = true; }
+          } catch (error) {
+            payload = undefined;
+            jsonError = error.code === "json_budget" ? error.code : "invalid_json";
+          }
         }
       }
       hash = sha(semanticJson ?? bytes);
@@ -249,12 +254,19 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
       try {
         files = extractFit(bytes).map(file => {
           try { return { ...file, messages: decodeFit(file.bytes) }; }
-          catch { return file; }
+          catch (error) { return { ...file, decodeError: error.code === "fit_decode_budget" ? error.code : "fit_decode" }; }
         });
-      } catch { fitError = "fit_archive"; }
+      } catch (error) {
+        if (error.code === "fit_archive_size") throw error;
+        fitError = "fit_archive";
+      }
     } else if (bytes) {
-      if (invalidJson) throw new GarminError("invalid_json");
+      if (jsonError) throw new GarminError(jsonError);
       records = normalize(job.dataset, job.subject, cursor, payload);
+      const recordLimit = job.dataset === "catalog" ? 1024 : job.dataset === "activity" ? 99 : 64;
+      if (records.length > recordLimit) throw new GarminError("batch_budget");
+      if (job.dataset === "detail" && records.some(row =>
+        (asObject(row.data.metadataDTO).childIds?.length ?? 0) > 256)) throw new GarminError("batch_budget");
       if (job.dataset === "activity" && records.length && cursor.pageHash === hash) {
         throw new GarminError("pagination_stalled");
       }
@@ -274,7 +286,7 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
       const error = binary && bytes ? fitError ?? await saveFiles(tx, job, files, hash, observedAt) : null;
       await tx.garminRun.create({ data: { athleteId: job.athleteId, dataset: job.dataset, ...counts, error } });
       await tx.garminJob.update({ where: { athleteId_dataset_subject: taskKey(job) }, data: {
-        ...progress(job, cursor, records.length, config, hash),
+        ...(error === "fit_decode_budget" ? { cursor, dueAt: parked } : progress(job, cursor, records.length, config, hash)),
         attempts: 0, leaseUntil: null, lastError: error,
         ...(error ? {} : { lastSuccess: observedAt }),
       } });

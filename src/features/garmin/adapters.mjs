@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Decoder, Stream } from "@garmin/fitsdk";
-import { unzipSync } from "fflate";
+import { Unzip, UnzipInflate } from "fflate";
 import { GarminError } from "./client.mjs";
 
 export const dailyDatasets = ["health", "heart", "sleep", "hrv", "fitness"];
@@ -17,13 +17,29 @@ export const id = value => /^\d+$/.test(String(value)) ? String(value) : null;
 export const numeric = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 
 export function decodeJson(bytes) {
-  return JSON.parse(bytes.toString("utf8"), (_, value, context) =>
+  const text = bytes.toString("utf8");
+  let depth = 0, entries = 0, inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const character = text[i];
+    if (inString) {
+      if (character === "\\") i++;
+      else if (character === '"') inString = false;
+      continue;
+    }
+    if (character === '"') inString = true;
+    if (character === "{" || character === "[") depth++;
+    if (character === "}" || character === "]") depth--;
+    if (character === "," || character === ":") entries++;
+    if (depth > 64 || entries > 300_000) throw new GarminError("json_budget");
+  }
+  return JSON.parse(text, (_, value, context) =>
     typeof value === "number" && !Number.isSafeInteger(value) && /^-?\d+$/.test(context.source)
       ? context.source : typeof value === "number" && !Number.isFinite(value) ? context.source : value);
 }
 
 // Use exact decimal tokens for semantic identity, independent of IEEE-754 rounding.
 function canonicalNumber(source) {
+  if (source.length > 128) throw new GarminError("json_budget");
   const match = /^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/.exec(source);
   const fraction = match[3] ?? "";
   const digits = (match[2] + fraction).replace(/^0+/, "");
@@ -188,23 +204,58 @@ export function providerIds(dataset, input) {
   return field ? [...new Set(rows.map(row => id(asObject(row)[field])).filter(Boolean))] : [];
 }
 
+const maxFitBytes = 24 * 1024 * 1024;
+const maxExpandedBytes = 48 * 1024 * 1024;
+const maxFitMessages = 300_000;
+
 export function extractFit(bytes) {
+  if (bytes.length > maxFitBytes) throw new GarminError("fit_archive_size");
   if (Buffer.from(bytes.subarray(8, 12)).toString() === ".FIT") return [{ bytes, hash: sha(bytes) }];
-  let size = 0;
-  const entries = unzipSync(bytes, { filter: entry => {
-    if (!/\.fit$/i.test(entry.name)) return false;
-    size += entry.originalSize;
-    if (size > 128 * 1024 * 1024) throw new GarminError("fit_archive_size");
-    return true;
-  } });
-  return Object.values(entries).map(buffer => ({ bytes: buffer, hash: sha(buffer) }));
+  let expanded = 0;
+  let entries = 0;
+  let pending = 0;
+  const files = [];
+  const unzip = new Unzip(entry => {
+    if (++entries > 32) throw new GarminError("fit_archive_size");
+    if (!/\.fit$/i.test(entry.name)) return;
+    if (entry.originalSize > maxFitBytes) throw new GarminError("fit_archive_size");
+    const chunks = [];
+    let length = 0;
+    pending++;
+    entry.ondata = (error, bytes, final) => {
+      if (error) throw new GarminError("fit_archive");
+      length += bytes.length;
+      expanded += bytes.length;
+      if (length > maxFitBytes || expanded > maxExpandedBytes) throw new GarminError("fit_archive_size");
+      chunks.push(bytes);
+      if (final) {
+        if (entry.originalSize !== undefined && entry.originalSize !== length) throw new GarminError("fit_archive");
+        const file = Buffer.concat(chunks, length);
+        files.push({ bytes: new Uint8Array(file.buffer, file.byteOffset, file.byteLength), hash: sha(file) });
+        pending--;
+      }
+    };
+    entry.start();
+  });
+  unzip.register(UnzipInflate);
+  // A small compressed chunk also bounds transient decompressor output before the callback.
+  for (let offset = 0; offset < bytes.length; offset += 2048) {
+    unzip.push(bytes.subarray(offset, offset + 2048), offset + 2048 >= bytes.length);
+  }
+  if (pending) throw new GarminError("fit_archive");
+  return files;
 }
 
 export function decodeFit(bytes) {
+  if (bytes.length > maxFitBytes) throw new GarminError("fit_decode_budget");
   const stream = Stream.fromBuffer(bytes);
   const decoder = new Decoder(stream);
   if (!decoder.checkIntegrity()) throw new GarminError("fit_decode");
-  const { messages, errors } = decoder.read({ applyScaleAndOffset: true, expandSubFields: true, includeUnknownData: true, mergeHeartRates: false });
+  let messageCount = 0;
+  const { messages, errors } = decoder.read({ mesgListener() {
+    if (++messageCount > maxFitMessages) throw new GarminError("fit_decode_budget");
+  }, applyScaleAndOffset: true, expandSubFields: true, includeUnknownData: true, mergeHeartRates: false });
+  if (messageCount > maxFitMessages) throw new GarminError("fit_decode_budget");
   if (errors.length) throw new GarminError("fit_decode");
   return JSON.parse(JSON.stringify(messages, (_, value) => typeof value === "bigint" ? value.toString() : value));
 }

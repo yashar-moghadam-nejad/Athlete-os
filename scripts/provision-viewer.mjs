@@ -15,7 +15,11 @@ const db = new PrismaClient();
 try {
   const { password, ...identity } = account.parse(JSON.parse(readFileSync(0, "utf8")));
   const passwordHash = await hash(password, { type: argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
-  await db.user.create({ data: { ...identity, passwordHash, role: "VIEWER", mustChangePassword: true } });
+  await db.$transaction(async tx => {
+    const viewer = await tx.user.create({ data: { ...identity, passwordHash, role: "VIEWER", mustChangePassword: true },
+      select: { id: true } });
+    await tx.securityEvent.create({ data: { action: "account_provision", subjectId: viewer.id } });
+  });
   console.log("Viewer identity created. The athlete must assign and grant access.");
 } catch {
   console.error("Viewer provisioning failed. Check input, identifier availability, and database access.");
