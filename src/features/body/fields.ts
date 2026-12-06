@@ -3,7 +3,7 @@ export type Value=number|string;
 export type Values=Record<string,Value>;
 export type Field={key:string;label:string;unit?:string;kind:"number"|"text"|"select"|"date";choices?:string[];min?:number;max?:number;integer?:boolean};
 export const segments=[["la","Lt. Arm"],["ra","Rt. Arm"],["ll","Lt. Leg"],["rl","Rt. Leg"],["tr","Trunk"]] as const;
-export const frequencies=["5","50","250"] as const;
+export const frequencies=["5","20","50","100","250","500","1000"] as const;
 export const n=(key:string,label:string,unit="",min=0,max=1000000,integer=false):Field=>({key,label,unit,kind:"number",min,max,integer});
 export const t=(key:string,label:string):Field=>({key,label,kind:"text"});
 export const s=(key:string,label:string,choices:string[]):Field=>({key,label,kind:"select",choices});
