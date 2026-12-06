@@ -67,7 +67,7 @@ Closure comments on each issue record the evidence. Historical issues and origin
 
 Current guides have topic directories and one [documentation index](../README.md). Archived V2, V3 and V4 evidence and screenshots remain available, including the immutable V3 originals. Contribution and security policies, agent workflow, Unreleased changelog, four issue forms and the PR template reflect the proposed governance. Application, database schema, migration history, Dockerfile, Compose file, operator scripts and package metadata are identical to the staging baseline.
 
-The existing validation and audit jobs now run for PRs to both permanent branches and pushes to staging. Validation still builds the web, worker and operator images and uses disposable PostgreSQL. It now runs the existing Chromium and axe suite during the existing web smoke test with isolated tool dependencies and no production credentials. Timed performance and failure-recovery checks were executed locally. CI runs only validation.
+The existing validation and audit jobs now run for PRs to both permanent branches and pushes to staging. Validation still builds the web, worker and operator images and uses disposable PostgreSQL. It now runs the existing Chromium and axe suite during the existing web smoke test using the runner’s Chrome, isolated tool dependencies and no production credentials. The initial workflow run showed the pinned Playwright browser installer does not support the runner’s Ubuntu 26.04 image. Timed performance and failure-recovery checks were executed locally. CI runs only validation.
 
 ## Validation evidence
 

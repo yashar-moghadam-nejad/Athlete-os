@@ -54,8 +54,8 @@ jobs:
         run: |
           tools="$RUNNER_TEMP/athlete-browser"
           npm install --prefix "$tools" --no-save playwright@1.58.2 axe-core@4.10.3
-          "$tools/node_modules/.bin/playwright" install --with-deps chromium
-          chromium="$(node --input-type=module -e 'const {chromium}=await import(process.argv[1]); console.log(chromium.executablePath());' "$tools/node_modules/playwright/index.mjs")"
+          chromium="$(command -v google-chrome || command -v chromium)"
+          "$chromium" --version
           {
             echo "GARMIN_PLAYWRIGHT_MODULE=$tools/node_modules/playwright/index.mjs"
             echo "GARMIN_CHROMIUM_PATH=$chromium"
