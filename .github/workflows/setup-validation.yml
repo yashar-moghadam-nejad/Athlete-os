@@ -68,7 +68,10 @@ jobs:
         run: |
           export AUTH_SECRET="$(openssl rand -hex 32)"
           export READINESS_TOKEN="$(openssl rand -hex 32)"
+          export V3_TEST_DEPLOYED_SW="$RUNNER_TEMP/athlete-browser/.next/standalone/public/sw.js"
+          install -D -m 0644 public/sw.js "$V3_TEST_DEPLOYED_SW"
           docker run -d --name athlete-check --network host \
+            --mount "type=bind,src=$V3_TEST_DEPLOYED_SW,dst=/app/public/sw.js,readonly" \
             -e DATABASE_URL=postgres://athlete_test_web@localhost:5432/athlete_os_test -e READINESS_TOKEN -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e AUTH_TRUST_HOST=true -e AUTH_TRUST_CLIENT_IP=true athlete-os:check
           trap 'docker rm -f athlete-check' EXIT
           for i in $(seq 1 30); do
@@ -88,8 +91,6 @@ jobs:
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/training)" = 404
           if ! node tests/auth-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/mvp-http.test.mjs; then docker logs athlete-check; exit 1; fi
-          docker cp athlete-check:/app/public/sw.js "$RUNNER_TEMP/athlete-service-worker.js"
-          export V3_TEST_DEPLOYED_SW="$RUNNER_TEMP/athlete-service-worker.js"
           if ! node tests/garmin-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/viewer-http.test.mjs; then docker logs athlete-check; exit 1; fi
 
