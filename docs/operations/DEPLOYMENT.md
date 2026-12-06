@@ -4,9 +4,9 @@ This rollout uses the existing Darkube web application and PostgreSQL database, 
 
 ## Prepare before deployment
 
-1. Confirm the database, running image digest, scheduler owner and current secret scopes in Darkube. Record job counts, active leases, fences and cursor checkpoints in a restricted operator location. Confirm a tested backup and access to the prior approved images and configuration. If the target predates V3, follow the [V3 rollout](redesign-v3/DELIVERY.md#migration-instructions).
+1. Confirm the database, running image digest, scheduler owner and current secret scopes in Darkube. Record job counts, active leases, fences and cursor checkpoints in a restricted operator location. Confirm a tested backup and access to the prior approved images and configuration. If the target predates V3, follow the [V3 rollout](../archive/redesign-v3/DELIVERY.md#migration-instructions).
 2. Build the `staging` web target, `worker` worker target and `operator` one-shot target. Use the reviewed image digests for Darkube. Keep the image entrypoints and commands. The web and worker run as the unprivileged image user in separate workloads.
-3. Create distinct PostgreSQL login roles with no inherited privileged roles for web and worker. Use an operator/owner connection for migrations and a dedicated backup identity. Ensure TLS and session-mode pooling or a direct connection for the worker advisory lock. Rehearse the role setup on a disposable restore first. See the [owner checklist](security/INFRASTRUCTURE_VERIFICATION.md).
+3. Create distinct PostgreSQL login roles with no inherited privileged roles for web and worker. Use an operator/owner connection for migrations and a dedicated backup identity. Ensure TLS and session-mode pooling or a direct connection for the worker advisory lock. Rehearse the role setup on a disposable restore first. See the [owner checklist](../security/INFRASTRUCTURE_VERIFICATION.md).
 
 | Workload | Runtime settings |
 |---|---|
@@ -48,4 +48,6 @@ The script grants access to the current public schema. Inspect inherited members
 - If the worker fails, stop it and wait for shutdown/lease expiry. Restore the prior reviewed worker or scheduler with its approved compatible DB identity and the same Garmin key, profile, history and interval settings. Allow one scheduler only. Prefer the previous standalone worker invocation where available. If a rollback requires the older combined runtime, its original credential-scoping risk returns until the isolated worker is restored. Record the exception and keep the rollback window short.
 - Keep the existing database and migrated data in place on an image rollback. Never reset jobs, rewind cursors or run destructive schema reversal. Restore from the verified backup only for a separately assessed data integrity incident. See [backup and recovery](BACKUP-RECOVERY.md).
 
-Initial users and Viewer provisioning run from the operator image using `npm --prefix /app/operator run db:provision` or `node /app/operator/scripts/provision-viewer.mjs`. Password recovery uses `node /app/operator/scripts/reset-password.mjs`. [Provisioning input](../README.md#initial-users-and-account-recovery)
+Initial users and Viewer provisioning run from the operator image using `npm --prefix /app/operator run db:provision` or `node /app/operator/scripts/provision-viewer.mjs`. Password recovery uses `node /app/operator/scripts/reset-password.mjs`. [Provisioning input](../../README.md#initial-users-and-account-recovery)
+
+Before promoting a build from staging, follow the [reviewed version and release workflow](../releases/README.md). Record the approved commit and image digests in the operator record.

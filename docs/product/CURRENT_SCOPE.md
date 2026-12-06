@@ -1,6 +1,6 @@
 # Current product scope
 
-Athlete OS is a private Persian RTL, mobile-first workspace for the athlete and accounts the athlete authorizes. Accounts are operator-created. The five destinations are Today, Activities, Health and Recovery, Progress, and More. V3 establishes the approved interface and legacy route compatibility. [Approved V3 delivery](redesign-v3/DELIVERY.md)
+Athlete OS is a private Persian RTL, mobile-first workspace for the athlete and accounts the athlete authorizes. Accounts are operator-created. The five destinations are Today, Activities, Health and Recovery, Progress, and More. V3 establishes the approved interface and legacy route compatibility. [Approved V3 delivery](../archive/redesign-v3/DELIVERY.md)
 
 | Area | Implemented behavior |
 |---|---|
@@ -12,4 +12,4 @@ Athlete OS is a private Persian RTL, mobile-first workspace for the athlete and 
 | Settings and installation | Account/password, managed Coach/Viewer grants, owner Garmin connection, install help and public offline fallback. |
 | Garmin | Official Garmin Personal API ingestion, historical cursor recovery, raw archive and FIT retention, scheduled or operator execution. |
 
-See the [authorization matrix](SECURITY_MODEL.md) for role boundaries. The [December 2 scope decision](archive/SCOPE-20261202.md) retired the weekly training planner and Workout Builder. Weekly summaries from already-recorded activities remain in scope. Nutrition, additional wearables, public signup, billing, AI and MCP are outside the current product. Historical design references remain in the [archive](archive/README.md).
+See the [authorization matrix](../security/SECURITY_MODEL.md) for role boundaries. The [December 2 scope decision](../archive/SCOPE-20261202.md) retired the weekly training planner and Workout Builder. Weekly summaries from already-recorded activities remain in scope. Nutrition, additional wearables, public signup, billing, AI and MCP are outside the current product. Historical design references remain in the [archive](../archive/README.md).

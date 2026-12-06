@@ -1,6 +1,6 @@
 # Development and validation
 
-The [README](../README.md) is the local setup sequence. Unit and integration test entry points are in [package.json](../package.json) and the [CI workflow](../.github/workflows/setup-validation.yml). DB/HTTP tests require a disposable database called `athlete_os_test`. Keep the test secrets in an ignored file or in the process environment. Never point suite tooling at a hosted database.
+The [README](../../README.md) is the local setup sequence. Unit and integration test entry points are in [package.json](../../package.json) and the [CI workflow](../../.github/workflows/setup-validation.yml). DB/HTTP tests require a disposable database called `athlete_os_test`. Keep the test secrets in an ignored file or in the process environment. Never point suite tooling at a hosted database.
 
 ```sh
 node --env-file=.env --test tests/{calendar,redesign,sharing-migration,viewer-migration,security-migration,auth-db,garmin,garmin-db,garmin-container}.test.mjs
@@ -19,4 +19,4 @@ node --env-file=.env tests/redesign-error-http.test.mjs
 node --env-file=.env tests/redesign-performance.test.mjs
 ```
 
-For comparable measurements use [the V4 benchmark protocol](architecture-v4/PERFORMANCE_BASELINE.md). Use the existing [role policy](SECURITY_MODEL.md) and [data contracts](DATA_MODEL.md) when adding tests. Open a PR for review before any release action.
+For comparable measurements use [the V4 benchmark protocol](../archive/architecture-v4/PERFORMANCE_BASELINE.md). Use the existing [role policy](../security/SECURITY_MODEL.md) and [data contracts](../architecture/DATA_MODEL.md) when adding tests. Open a PR for review before any release action.

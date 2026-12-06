@@ -1,0 +1,42 @@
+name: Epic
+description: Coordinate a multi-issue initiative
+labels: ["type: feature"]
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic examples. Keep credentials, private athlete data and sensitive logs out of the issue.
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective and expected outcome
+      description: "Describe the user or operational outcome and how to measure it."
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope, child issues and dependencies
+      description: "Link existing child issues and describe sequencing, constraints and work outside the epic."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: "List the observable conditions for closing this issue."
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Testing and deployment verification
+      description: "Describe relevant synthetic fixtures, checks and any separate hosted verification."
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and privacy considerations
+      description: "Identify roles, sensitive data and isolation requirements. Use the private channel for sensitive details."
+    validations:
+      required: true

@@ -2,7 +2,7 @@
 
 ## Deploy the dedicated scheduler
 
-Use the `worker` image target on a private Darkube workload with a worker-only database identity and the existing provider settings. The web service and operator jobs use separate images and secret bindings. The [deployment and rollback sequence](DEPLOYMENT.md) covers scheduler handoff, role grants and preserving database state.
+Use the `worker` image target on a private Darkube workload with a worker-only database identity and the existing provider settings. The web service and operator jobs use separate images and secret bindings. The [deployment and rollback sequence](../operations/DEPLOYMENT.md) covers scheduler handoff, role grants and preserving database state.
 
 The scheduler checks immediately on startup and every five minutes. Each check starts a fresh worker and skips its tick if the previous worker is still running. The same PostgreSQL advisory lock applies to every replica and manual invocation. Dataset intervals, retry deadlines, persisted cursors and fences remain in the database. The supervisor asks a worker to stop after six minutes and kills an unresponsive worker after a further 20 seconds. Allow at least 25 seconds for workload termination.
 

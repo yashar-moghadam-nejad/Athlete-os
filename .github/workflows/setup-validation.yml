@@ -1,15 +1,15 @@
 name: Setup validation
 on:
   push:
-    branches: [feature/cloud-setup]
-  pull_request:
     branches: [staging]
+  pull_request:
+    branches: [main, staging]
 permissions:
   contents: read
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:16
@@ -50,7 +50,19 @@ jobs:
           docker build --target worker -t athlete-os:worker-check .
           docker build --target operator -t athlete-os:operator-check .
           docker image inspect athlete-os:check --format 'Image bytes: {{.Size}}'
-      - name: Smoke test container
+      - name: Install browser and accessibility tools outside the application
+        run: |
+          tools="$RUNNER_TEMP/athlete-browser"
+          npm install --prefix "$tools" --no-save playwright@1.58.2 axe-core@4.10.3
+          "$tools/node_modules/.bin/playwright" install --with-deps chromium
+          chromium="$(node --input-type=module -e 'const {chromium}=await import(process.argv[1]); console.log(chromium.executablePath());' "$tools/node_modules/playwright/index.mjs")"
+          {
+            echo "GARMIN_PLAYWRIGHT_MODULE=$tools/node_modules/playwright/index.mjs"
+            echo "GARMIN_CHROMIUM_PATH=$chromium"
+            echo "REDESIGN_AXE=$tools/node_modules/axe-core/axe.min.js"
+            echo "V3_BROWSER_CHECKS=true"
+          } >> "$GITHUB_ENV"
+      - name: Smoke test container and check browser accessibility
         env:
           TEST_TRUSTED_LOGIN_SOURCE: 'true'
         run: |
@@ -76,6 +88,8 @@ jobs:
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/training)" = 404
           if ! node tests/auth-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/mvp-http.test.mjs; then docker logs athlete-check; exit 1; fi
+          docker cp athlete-check:/app/public/sw.js "$RUNNER_TEMP/athlete-service-worker.js"
+          export V3_TEST_DEPLOYED_SW="$RUNNER_TEMP/athlete-service-worker.js"
           if ! node tests/garmin-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/viewer-http.test.mjs; then docker logs athlete-check; exit 1; fi
 

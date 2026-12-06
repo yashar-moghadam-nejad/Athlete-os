@@ -22,4 +22,4 @@ Started from `staging` at `99b8d1896722d3f74cddc819395b4b18d818c15c`, which merg
 - Public readiness denies untrusted requests before database work. The PWA's offline cache holds the public shell and the browser tests confirmed removal of synthetic stale private cache entries after UI logout. Physical-device restoration behavior remains open.
 - No additional confirmed finding was identified in the modified code during this review. The live environment, image OS packages, backup recovery, operator access controls and Garmin terms/payload observations remain outside the verified scope. [Owner checklist](INFRASTRUCTURE_VERIFICATION.md)
 
-[Validation report](VALIDATION_REPORT.md) · [Darkube deployment and rollback](../DEPLOYMENT.md) · [Security architecture](../SECURITY_MODEL.md) · [MCP prerequisites](../MCP_READINESS.md)
+[Validation report](VALIDATION_REPORT.md) · [Darkube deployment and rollback](../operations/DEPLOYMENT.md) · [Security architecture](SECURITY_MODEL.md) · [MCP prerequisites](../integrations/MCP_READINESS.md)
