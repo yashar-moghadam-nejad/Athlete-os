@@ -7,7 +7,8 @@ const processes = readdirSync("/proc").filter(pid => /^\d+$/.test(pid)).flatMap(
   try {
     const status = readFileSync(`/proc/${pid}/status`, "utf8");
     const uid = Number(status.match(/^Uid:\s+(\d+)/m)?.[1]);
-    const cmd = readFileSync(`/proc/${pid}/cmdline`, "utf8");
+    let cmd = "";
+    try { cmd = readFileSync(`/proc/${pid}/cmdline`, "utf8"); } catch {}
     return [{ pid, uid, cmd, status }];
   } catch { return []; }
 });
