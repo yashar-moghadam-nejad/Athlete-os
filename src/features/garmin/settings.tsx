@@ -64,7 +64,7 @@ export async function GarminSettings({ athleteId, result }: { athleteId: string;
     <section><h3>پوشش اطلاعات ذخیره‌شده</h3>
       <p className="metric-note">اولین و آخرین تاریخ مشاهده و تعداد داده‌های موجود؛ به معنی پوشش پیوسته یا تکمیل تاریخچه نیست. تاریخ‌ها به تقویم شمسی نمایش داده می‌شوند.</p>
       {!coverage ? <p role="alert" className="feedback warning">محاسبه پوشش در این نوبت ممکن نبود. این وضعیت به معنی نبود داده نیست.</p> : <>
-      <div className="garmin-table" tabIndex={0} role="region" aria-label="پوشش مجموعه‌ها"><table><thead><tr><th>مجموعه</th><th>اولین مشاهده</th><th>آخرین مشاهده</th><th>تعداد</th><th>آخرین دریافت موفق</th><th>وضعیت دریافت</th></tr></thead>
+      <div className="garmin-table" tabIndex={0} role="region" aria-label="پوشش مجموعه‌ها"><table><thead><tr><th>مجموعه</th><th>اولین مشاهده</th><th>آخرین مشاهده</th><th>تعداد رکورد / فعالیت</th><th>آخرین دریافت موفق</th><th>وضعیت دریافت</th></tr></thead>
         <tbody>{[...Object.keys(labels), "fit_raw"].map(dataset => {
           const period = coverage.datasets.find(row => row.dataset === dataset);
           const source = dataset === "fit_raw" ? "fit" : dataset;
@@ -79,7 +79,8 @@ export async function GarminSettings({ athleteId, result }: { athleteId: string;
             <td>{number(period?.count ?? 0)}</td>
             <td>{recent ? timeLabel(recent) : "—"}</td>
             <td>{status?.lastError ? errors[status.lastError] ?? "نیاز به بررسی اجرا" :
-              related.some(job => job.leaseUntil && job.leaseUntil > new Date()) ? "در حال اجرا" :
+              coverage.failures.some(job => job.dataset === source) ? "بخشی از دریافت نیاز به بررسی دارد" :
+              coverage.active.some(job => job.dataset === source) ? "در حال اجرا" :
               !connection?.enabled ? "دریافت غیرفعال یا ثبت نشده" :
               history?.lastSuccess && !history.cursor ? "تاریخچه پردازش شده؛ کامل بودن نامشخص" :
               history?.cursor ? "تاریخچه در حال تکمیل" :
