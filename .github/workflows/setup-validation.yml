@@ -238,6 +238,6 @@ jobs:
       - run: npm ci
       - run: npm run db:generate
       - run: node scripts/validate-api-coverage.mjs
-      - run: node --test tests/api-coverage.test.mjs
+      - run: node --test tests/api-coverage.test.mjs tests/v6-body-projection.test.mjs
       - name: V6 release coverage (fail closed until implemented)
         run: node scripts/validate-api-coverage.mjs --release
