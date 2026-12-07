@@ -11,12 +11,12 @@ const state=globalThis as typeof globalThis & {integrationAdmission?:{inFlight:n
 const gate=state.integrationAdmission??={inFlight:0,start:Date.now(),count:0};
 const headers={"Cache-Control":"private, no-store, max-age=0","Pragma":"no-cache","Vary":"Authorization",
  "X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Type":"application/json; charset=utf-8"};
-function response(data:unknown,status=200){
+function response(data:unknown,status=200):Response{
  const body=JSON.stringify(data);
  if(Buffer.byteLength(body,"utf8")>MAX_RESPONSE)return error("response_too_large",413);
  return new Response(body,{status,headers:{...headers,...(status===429?{"Retry-After":"60"}:{}),...(status===401?{"WWW-Authenticate":"Bearer"}:{})}});
 }
-function error(code:string,status:number){return response({error:{code}},status);}
+function error(code:string,status:number):Response{return response({error:{code}},status);}
 function limited(){countSecurityDenial("integration_limit");return error("rate_limited",429);}
 function denied(){countSecurityDenial("integration_denied");return error("unauthorized",401);}
 class InvalidBody extends Error {}
