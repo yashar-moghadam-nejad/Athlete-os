@@ -7,6 +7,7 @@ const commands = {
   migrate: ["node_modules/prisma/build/index.js", "migrate", "deploy", "--schema", join(root, "prisma/schema.prisma")],
   status: ["node_modules/prisma/build/index.js", "migrate", "status", "--schema", join(root, "prisma/schema.prisma")],
   "check-db": ["scripts/check-db.mjs"],
+  "audit-provider-shape": ["scripts/audit-provider-shape.mjs", "--confirm-local-audit"],
   provision: ["scripts/provision-users.mjs"],
   "provision-viewer": ["scripts/provision-viewer.mjs"],
   "reset-password": ["scripts/reset-password.mjs"],

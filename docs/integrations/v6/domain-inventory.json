@@ -8172,7 +8172,7 @@
     },
     {
       "path": "src/features/garmin/worker.mjs",
-      "git_blob_sha": "c3c0a31d7d1f4e961377f9b598254237f490627c"
+      "git_blob_sha": "66282b4e9f2c184ceb8558ba0bf2e7397b759a25"
     },
     {
       "path": "src/features/garmin/metrics.ts",
@@ -11163,5 +11163,14 @@
   "external_approvals": [
     "Provider-backed live access is deliberately disabled in application authorization and database constraint; no actual provider/owner transfer approval.",
     "No external MCP site changes or production migration are authorized."
-  ]
+  ],
+  "provider_shape_contract": {
+    "path": "src/features/garmin/provider-shape-contract.mjs",
+    "paths": 2626,
+    "monitor": "bounded count-only worker warnings",
+    "operator": "root-only read-only normalized data field shape report",
+    "actual_stored_data_review": "pending",
+    "contract_git_blob": "a998ac3ca470d3182cca7e45368047e51857ae73",
+    "evidence": null
+  }
 }

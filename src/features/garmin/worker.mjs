@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { GarminError } from "./client.mjs";
+import { monitorProviderShape } from "./provider-shape.mjs";
 import { asObject, canonicalJson, dailyDatasets, date, decodeFit, decodeJson, extractFit,
   id, normalize, providerIds, requestFor, sampleRows, sha, shift, tehranDay } from "./adapters.mjs";
 
@@ -142,6 +143,7 @@ async function persist(tx, job, row, hash, observedAt) {
   if (!existing) {
     await tx.garminRecord.create({ data: { ...key, ...row, sourceHash: hash, observedAt } });
     await persistSamples(tx, key, job.dataset, row.data);
+    monitorProviderShape(job.dataset,row.data);
     return "inserted";
   }
   const version = row.providerVersion;
@@ -159,7 +161,7 @@ async function persist(tx, job, row, hash, observedAt) {
     || Object.entries(updates).some(([key, value]) =>
       value instanceof Date ? +value !== +existing[key] : value !== existing[key]);
   await tx.garminRecord.update({ where, data: { ...updates, data, sourceHash: hash, observedAt } });
-  if (changed) await persistSamples(tx, key, job.dataset, data);
+  if (changed) { await persistSamples(tx, key, job.dataset, data); monitorProviderShape(job.dataset,data); }
   return changed ? "updated" : "unchanged";
 }
 

@@ -58,10 +58,12 @@ cpSync(join(source, "prisma"), join(destination, "prisma"), { recursive: true })
 mkdirSync(join(destination, "node_modules/.bin"), { recursive: true });
 symlinkSync("../prisma/build/index.js", join(destination, "node_modules/.bin/prisma"));
 mkdirSync(join(destination, "scripts"), { recursive: true });
-for (const name of ["provision-users.mjs", "provision-viewer.mjs", "reset-password.mjs", "check-db.mjs", "runtime-grants.sql"]) {
+for (const name of ["provision-users.mjs", "provision-viewer.mjs", "reset-password.mjs", "check-db.mjs", "runtime-grants.sql", "audit-provider-shape.mjs"]) {
   cpSync(join(source, "scripts", name), join(destination, "scripts", name));
 }
 mkdirSync(join(destination, "src/lib"), { recursive: true });
 cpSync(join(source, "src/lib/identity.mjs"), join(destination, "src/lib/identity.mjs"));
+mkdirSync(join(destination, "src/features/garmin"), { recursive: true });
+for(const name of ["provider-shape.mjs","provider-shape-contract.mjs"])cpSync(join(source,"src/features/garmin",name),join(destination,"src/features/garmin",name));
 cpSync(join(source, "scripts/admin.mjs"), join(destination, "admin.mjs"));
 console.log("Packaged " + installed.size + " locked administrative packages.");

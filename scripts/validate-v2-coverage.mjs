@@ -1,4 +1,6 @@
 import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {sourceShapeContract} from "../src/features/garmin/provider-shape-contract.mjs";
 import {Profile} from "@garmin/fitsdk";
 import {registry,datasetNames,permitted} from "../src/features/integration/v2/registry.ts";
 import {fitDefinitions} from "../src/features/integration/v2/fit-contract.ts";
@@ -32,6 +34,25 @@ export function validateV2(data,{release=false,profile=profileInventory,spec=ope
  const mapped=profile.messages.flatMap(m=>m.fields.filter(f=>f.status==="projection-only").map(f=>f.v2.dataset+"."+f.v2.field));
  const registered=Object.entries(fitDefinitions).flatMap(([d,def])=>def.fields.filter(f=>f.id!=="element_index"&&f.id!=="zone_index").map(f=>d+"."+f.id));
  check(same(mapped,registered),"FIT reverse runtime mapping drift");
+ const shapeBytes=readFileSync(new URL("src/features/garmin/provider-shape-contract.mjs",root));
+ const shapeHash=createHash("sha1").update("blob "+shapeBytes.length+"\0").update(shapeBytes).digest("hex");
+ const shape=data.provider_shape_contract;
+ check(shape?.paths===sourceShapeContract.length&&shape?.contract_git_blob===shapeHash,"Provider JSON shape contract drift");
+ const shapeIndex=new Map(sourceShapeContract.map(([d,p,k,s,r,m])=>[JSON.stringify([d,...p]),{k,s,r,m}]));
+ check(shapeIndex.size===sourceShapeContract.length,"Duplicate provider JSON path classification");
+ for(const [d,p,k,s,r,m] of sourceShapeContract){
+  check(Array.isArray(k)&&k.length>0&&typeof r==="string"&&r.length>0&&["structural","excluded","projection-only","exposed","pending"].includes(s),"Invalid provider shape classification "+d+"."+p.join("."));
+  for(const x of m)check(registry[x.dataset]?.fields.some(f=>f.id===x.field),"Unknown provider shape mapping "+d+"."+p.join("."));
+ }
+ for(const m of profile.messages)for(const f of m.fields){
+  const e=shapeIndex.get(JSON.stringify(["fit",m.series,null,f.field,...(f.array?[null]:[])]));
+  check(e?.s===f.status&&JSON.stringify(e?.m)===JSON.stringify(f.v2?[f.v2]:[]),"FIT shape classification drift "+m.series+"."+f.field);
+ }
+ for(const f of data.registered_body_fields)check(shapeIndex.get(JSON.stringify(["body",f.field]))?.s===f.status,"Body shape classification drift "+f.field);
+ for(const f of data.registered_garmin_fields){
+  const parts=f.field.split("."),targets=["health","sleep","hrv"].includes(f.dataset)?[[f.dataset,...parts]]:f.dataset==="activity"||f.dataset==="activity.summary"?[["activity",...parts],["detail","summaryDTO",...parts]]:f.dataset==="heart.summary"?[["heart",...parts]]:f.dataset==="fitness.source"?[["fitness",...parts]]:f.dataset==="catalog"?[["catalog",...parts]]:[];
+  for(const t of targets)check(shapeIndex.get(JSON.stringify(t))?.s===f.status,"Registered Garmin shape classification drift "+f.dataset+"."+f.field);
+ }
  const entries=[...data.models.flatMap(m=>m.fields),...data.registered_body_fields,...data.registered_garmin_fields,...data.calculated];
  for(const e of entries){
   check(Array.isArray(e.v2),"Missing explicit V2 mapping "+e.source);
@@ -68,6 +89,8 @@ export function validateV2(data,{release=false,profile=profileInventory,spec=ope
   const pending=profile.messages.flatMap(m=>m.fields).filter(f=>f.status==="pending");
   check(!pending.length,"V6 FIT profile has "+pending.length+" unreviewed fields");
   check(data.unresolved.length===0,"V6 technical source inventory gaps remain documented");
+  const evidence=shape?.evidence;
+  check(shape?.actual_stored_data_review==="complete"&&evidence?.complete===true&&evidence?.review_required===false&&evidence?.unreviewed_paths===0&&evidence?.type_drift_paths===0&&evidence?.truncated===false&&Number.isInteger(evidence?.rows_scanned)&&evidence.rows_scanned>0&&evidence.contract_git_blob===shapeHash&&/^[a-f0-9]{64}$/.test(evidence.report_sha256??"")&&Number.isFinite(Date.parse(evidence.audited_at??""))&&typeof evidence.reviewed_by==="string"&&evidence.reviewed_by.trim().length>0,"V6 actual stored provider shape audit evidence missing or stale");
  }
  return failures;
 }

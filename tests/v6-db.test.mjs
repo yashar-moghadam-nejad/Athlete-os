@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {randomUUID,randomBytes} from "node:crypto";
 import {PrismaClient} from "@prisma/client";
+import pg from "pg";
+import {auditStoredShapes} from "../scripts/audit-provider-shape.mjs";
 import {readProvider} from "../src/features/integration/v2/provider-read.ts";
 import {readManual} from "../src/features/integration/v2/source.ts";
 import {querySchema,runQuery} from "../src/features/integration/v2/query.ts";
@@ -84,6 +86,8 @@ test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 F
   console.log("V6 PostgreSQL FIT field matrix:",verifiedFields,"source fields verified");
   await db.bodyAnalysis.create({data:{athleteId:aid,testDate:day,device:"Synthetic",values:{weight:80,mbf:16,notes:"hidden"},createdBy:a.id,updatedBy:a.id}});
   assert.equal((await readManual(web,aid,query("body_composition")))[0].ffm,64);assert.equal((await readManual(web,bid,query("body_composition"))).length,0);
+  const auditClient=new pg.Client({connectionString:process.env.DATABASE_URL});await auditClient.connect();
+  try{const report=await auditStoredShapes(auditClient,aid);assert.equal(report.complete,true);assert.ok(report.review_required);assert.ok(report.findings.some(f=>f.path.includes("futureSecret")));assert.ok(!JSON.stringify(report).includes("hidden note"));assert.ok(!JSON.stringify(report).includes(aid));assert.ok(!JSON.stringify(report).includes(bid));assert.ok(report.rows_scanned>=20000);const limited=await auditStoredShapes(auditClient,aid,{maxRows:1});assert.equal(limited.complete,false);}finally{await auditClient.end();}
   const cred={athleteId:aid,name:"fixture",tokenHash:randomBytes(32).toString("hex"),expiresAt:new Date(Date.now()+3600000)};
   await assert.rejects(db.integrationCredential.create({data:{...cred,mode:"live",scopes:[registry.fit_samples.scope]}}));
   await assert.rejects(db.integrationCredential.create({data:{...cred,mode:"synthetic",scopes:["activities",registry.fit_samples.scope]}}));
