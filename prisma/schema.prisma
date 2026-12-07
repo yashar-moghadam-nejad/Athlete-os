@@ -79,6 +79,7 @@ model AthleteProfile {
   races       Race[]
 
   bodyAnalyses BodyAnalysis[]
+  integrationCredentials IntegrationCredential[]
   garminConnection GarminConnection?
 
   @@map("athlete_profiles")
@@ -308,4 +309,36 @@ model SecurityEvent {
 
   @@index([at])
   @@map("security_events")
+}
+
+model IntegrationCredential {
+  id String @id @default(uuid()) @db.Uuid
+  athleteId String @map("athlete_id") @db.Uuid
+  athlete AthleteProfile @relation(fields: [athleteId], references: [id], onDelete: Restrict)
+  name String @db.VarChar(80)
+  tokenHash String @unique @map("token_hash") @db.Char(64)
+  mode String @db.VarChar(12)
+  scopes String[] @default([])
+  garminConfirmedAt DateTime? @map("garmin_confirmed_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  lastAccessAt DateTime? @map("last_access_at") @db.Timestamptz(3)
+  windowStart DateTime @default(now()) @map("window_start") @db.Timestamptz(3)
+  requests Int @default(0)
+  events IntegrationAccessEvent[]
+  @@index([athleteId, revokedAt, expiresAt])
+  @@map("integration_credentials")
+}
+
+model IntegrationAccessEvent {
+  id String @id @default(uuid()) @db.Uuid
+  credentialId String @map("credential_id") @db.Uuid
+  credential IntegrationCredential @relation(fields: [credentialId], references: [id], onDelete: Restrict)
+  at DateTime @default(now()) @db.Timestamptz(3)
+  operation String @db.VarChar(24)
+  dataset String? @db.VarChar(24)
+  outcome String @db.VarChar(24)
+  @@index([credentialId, at])
+  @@map("integration_access_events")
 }

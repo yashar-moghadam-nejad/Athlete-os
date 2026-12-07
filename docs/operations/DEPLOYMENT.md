@@ -100,3 +100,7 @@ The script grants access to the current public schema. Inspect inherited members
 Initial users and Viewer provisioning run from the operator image using `npm --prefix /app/operator run db:provision` or `node /app/operator/scripts/provision-viewer.mjs`. Password recovery uses `node /app/operator/scripts/reset-password.mjs`. [Provisioning input](../../README.md#initial-users-and-account-recovery)
 
 Before promoting a build from staging, follow the [reviewed version and release workflow](../releases/README.md). Record the approved commit and image digests in the operator record.
+
+## V5 integration rollout (owner approval required)
+
+The additive migration `202612070001_integration_api` creates two integration tables without seeding credentials or permissions. After the approved image is available, follow the root-only manual administration workflow above and reapply `scripts/runtime-grants.sql` for scoped runtime roles; the Garmin worker receives no integration privileges. Do not start a second application. Verify authenticated synthetic API access and existing web login/scheduler before any live consent. No new Darkube secret is required for V5. Rollback: revoke integration credentials in Settings, remove the bridge secret from Sites, restore the previous image and compatible runtime environment, leave additive tables and all historical records intact. [Full instructions](../integrations/AI_INTEGRATION.md).

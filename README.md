@@ -10,7 +10,7 @@ The application has a Persian, right-to-left, mobile-first interface and is inst
 
 ## Project status and functionality
 
-V3 established the current product experience. V4 is a development candidate focused on application services, analytics performance, maintainability and operational tooling. The `staging` branch is the active integration branch; `main` is reserved for owner-approved releases. Features described here reflect the staging implementation, not a guarantee of hosted deployment or release readiness.
+V3 established the current product experience. V4 is a development candidate focused on application services, analytics performance, maintainability and operational tooling. V5 adds a synthetic-first, owner-controlled read-only analytical integration API for the existing external MCP bridge. Real-data access is disabled until explicitly authorized. The `staging` branch is the active integration branch; `main` is reserved for owner-approved releases. Features described here reflect the staging implementation, not a guarantee of hosted deployment or release readiness.
 
 | Workspace | What it provides |
 | --- | --- |
@@ -30,6 +30,10 @@ The athlete remains in control of their data. Access is determined by the curren
 | Viewer | Read-only access to explicitly granted areas; can change their own password and sign out. |
 
 [Full scope](docs/product/CURRENT_SCOPE.md) · [Authorization matrix](docs/security/SECURITY_MODEL.md) · [V4 delivery evidence](docs/archive/architecture-v4/DELIVERY_REPORT.md)
+
+## AI integration (V5)
+
+[Integration API, authentication and existing ChatGPT Sites bridge setup](docs/integrations/AI_INTEGRATION.md) · [OpenAPI](docs/integrations/openapi-v1.json) · [Validation and security](docs/security/INTEGRATION_VALIDATION.md). No database exposure, new service, or new MCP server is needed. The owner provisions a scoped, expiring credential in Settings; Garmin-derived data requires separate terms confirmation.
 
 ## Screenshots
 

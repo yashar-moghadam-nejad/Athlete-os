@@ -14,6 +14,9 @@ GRANT INSERT, UPDATE ON coach_assignments, viewer_assignments TO :"web_role";
 GRANT INSERT, UPDATE, DELETE ON races, body_analyses TO :"web_role";
 GRANT INSERT, UPDATE ON login_throttle TO :"web_role";
 GRANT INSERT, DELETE ON auth_sessions TO :"web_role";
+-- Integration administration and bookkeeping are web-only; worker receives no grants.
+GRANT SELECT, INSERT, UPDATE ON integration_credentials TO :"web_role";
+GRANT SELECT, INSERT ON integration_access_events TO :"web_role";
 GRANT INSERT ON security_events TO :"web_role";
 GRANT SELECT (id) ON security_events TO :"web_role";
 GRANT SELECT ("athleteId", enabled, "validatedAt", "retryAt", "lastError") ON garmin_connections TO :"web_role";

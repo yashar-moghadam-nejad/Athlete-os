@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ViewerSettings } from "./viewer-settings";
+import { IntegrationSettings } from "../../../features/integration/settings";
 import { athleteProfile } from "../../../features/garmin/access";
 import { GarminSettings } from "../../../features/garmin/settings";
 import { ActionLink, PageHeading, Panel } from "../../../components/ui";
@@ -36,6 +37,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     {athlete && <ViewerSettings actor={user}/>}
     <Panel title="نصب برنامه"><ActionLink href="/install">راهنمای نصب</ActionLink></Panel>
     {athlete && <GarminSettings athleteId={athlete.id} result={garmin}/>}
+    {athlete && <IntegrationSettings/>}
     {user.role !== "VIEWER" && <details className="panel v3-detail-disclosure"><summary>تنظیمات نمایش</summary>
       <div className="setting-row"><span>زبان</span><span>فارسی</span></div>
       <div className="setting-row"><span>تقویم</span><span>شمسی</span></div>

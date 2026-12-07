@@ -28,3 +28,7 @@ The one-application Darkube deployment uses a single image with web and Garmin s
 Views call services locally. Authorization derives the athlete ID from the current authenticated actor and explicit grants. Mutation scope rechecks membership and session version in the athlete transaction. Internal reader results may still hold provider JSON for owner-only display. Design an explicit, minimal data contract before any external use.
 
 New modules should keep input parsing near the boundary and domain calculations free of presentation dependencies. Reuse an existing scope and date-range resolver, define the fields the operation returns, and add cross-athlete and missing-data tests. Start from the existing feature directories. See [decisions](../archive/architecture-v4/ARCHITECTURE_DECISIONS.md), [data](DATA_MODEL.md), [security](../security/SECURITY_MODEL.md), and [MCP readiness](../integrations/MCP_READINESS.md).
+
+## V5 analytical integration
+
+The existing Sites-hosted MCP bridge calls the versioned HTTPS integration routes in the web process. Dedicated integration credentials resolve an athlete and explicit scopes independently of Auth.js. A small registry validates structured queries, bounded SQL projects only permitted scalar fields, and the query engine filters and aggregates before limiting. Synthetic credentials bypass athlete-record reads entirely. No additional application, scheduler, public database access or MCP server is introduced. [Architecture and contract](../integrations/AI_INTEGRATION.md).

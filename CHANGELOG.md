@@ -4,6 +4,8 @@
 
 ### Added
 
+- V5 read-only analytical integration API, five explicitly registered datasets, synthetic mode, owner-only expiring and revocable hashed credentials, and Persian integration settings.
+
 - Authorized Garmin read services, bounded dashboard body and race queries, and request-local identity reuse.
 - Viewer provisioning and account recovery in the dedicated operator image.
 - Restored manual Prisma migrations and account administration in the single-Darkube image under a root-only directory; no automatic migration on startup.
