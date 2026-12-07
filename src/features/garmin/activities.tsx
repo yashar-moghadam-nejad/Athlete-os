@@ -78,6 +78,7 @@ export async function ActivitiesPage({ access, query }: { access: AnalyticsAcces
     {rows.length ? rows.map(row => <ActivityLink key={row.sourceKey} row={row} context={queryString(group, type, page).toString()}/>)
       : <p className="panel">در این بازه جلسه مستقلی ثبت نشده است.</p>}
     <nav className="garmin-tabs" aria-label="صفحه‌بندی فعالیت‌ها">
+      {aggregate._count > 0 && <span className="muted">صفحه {number(page)} از {number(Math.ceil(aggregate._count / activityPageSize))}</span>}
       {page > 1 && <Link className="button" href={pageUrl(page - 1)}>صفحه پیشین</Link>}
       {page * activityPageSize < aggregate._count && <Link className="button" href={pageUrl(page + 1)}>صفحه بعد</Link>}
     </nav>
