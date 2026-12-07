@@ -11,6 +11,7 @@ Base: `f3337b283d37275413b2ec7fcb071b6d483d1bf3`. Source inventory, not producti
 | V5 datasets | 5 |
 | V5 dataset-field pairs | 25 |
 | New callable V6 datasets / fields | 0 / 0 |
+| Internal body projection fields (not callable) | 161 |
 
 [Machine-readable inventory](domain-inventory.json) contains preliminary source mappings, privacy classes and pending/excluded decisions. Not a complete V6 dictionary.
 
@@ -45,3 +46,6 @@ After npm ci and npm run db:generate, run node scripts/validate-api-coverage.mjs
 
 ## Deployment and rollback
 Do not deploy as V6. Existing V5 runtime unchanged. No schema changes. Revert audit/governance commit only if necessary; preserve historical migrations and Garmin data. A later complete V6 must keep V5 base URL, then migrate a separately approved synthetic bridge configuration.
+
+## Internal body projection checkpoint
+`src/features/integration/v2/body-projection.ts` implements a fixed allowlist of 160 registered numeric, enumerated and date fields plus calculated FFM. Units are explicit, missing/invalid values are null, and numeric precision and zero are preserved. Unknown keys, free text, identifiers, raw JSON and duplicate or oversized field requests are denied. `v2:body_composition:read` is a proposed version-distinct scope constant only; it is not issued or authorized by this change. Eleven registered text fields remain excluded or pending individual review, and all eligible fields remain pending in the inventory until authenticated runtime projections and OpenAPI are verified. No routes, database access, live scopes or credentials changed. CI runs `node --test tests/api-coverage.test.mjs tests/v6-body-projection.test.mjs`; the release gate remains intentionally failing. Local full-repository verification is unavailable due to DNS; consult the actual CI run for test results.
