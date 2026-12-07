@@ -43,6 +43,7 @@ export async function createConnection(actor:Actor,form:FormData){
  },true);
 }
 export async function revokeConnections(actor:Actor,form:FormData){
+ if(form.get("confirmed")!=="yes"||!["revoke","emergency"].includes(String(form.get("operation"))))throw new DomainError("invalid");
  const all=form.get("operation")==="emergency";
  const id=all?undefined:z.uuid().parse(form.get("id"));
  return withScope(actor,async(tx,s)=>{
@@ -55,7 +56,7 @@ export async function revokeConnections(actor:Actor,form:FormData){
 }
 type Locked={id:string};
 async function current(tx:Prisma.TransactionClient,tokenHash:string){
- const lock=await tx.$queryRaw<Locked[]>`SELECT id FROM integration_credentials WHERE token_hash=${tokenHash} FOR UPDATE`;
+ const lock=await tx.$queryRaw<Locked[]>`SELECT id FROM integration_credentials WHERE token_hash=${tokenHash}::char(64) FOR UPDATE`;
  if(!lock.length)return null;
  const c=await tx.integrationCredential.findUnique({where:{id:lock[0].id},select:{
   id:true,athleteId:true,mode:true,scopes:true,garminConfirmedAt:true,expiresAt:true,revokedAt:true,windowStart:true,requests:true,

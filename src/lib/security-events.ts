@@ -11,7 +11,7 @@ export async function recordSecurityEvent(tx: Prisma.TransactionClient, action: 
   await tx.securityEvent.create({ data: { action, actorId, subjectId }, select: { id: true } });
 }
 
-type Denial = "credentials" | "login_limit" | "login_capacity" | "fit_denied" | "access_denied";
+type Denial = "credentials" | "login_limit" | "login_capacity" | "fit_denied" | "access_denied" | "integration_denied" | "integration_limit" | "integration_failure";
 type DenialLog = { timer?: ReturnType<typeof setTimeout>; counts: Partial<Record<Denial, number>> };
 const runtime = globalThis as typeof globalThis & { athleteSecurityDenials?: DenialLog };
 const log = runtime.athleteSecurityDenials ??= { counts: {} };
