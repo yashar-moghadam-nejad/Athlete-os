@@ -35,13 +35,14 @@ export async function readLive(tx:Prisma.TransactionClient,athleteId:string,q:Qu
  let raw:Raw[];
  if(q.dataset==="activities"){
   raw=await tx.$queryRaw<Raw[]>`
-   SELECT date,"observedAt","sourceKey","groupKey","typeKey",duration,distance,
+   SELECT COALESCE(("occurredAt" AT TIME ZONE 'Asia/Tehran')::date,date) AS date,"observedAt","sourceKey","groupKey","typeKey",duration,distance,
     ${scalar(Prisma.sql`data->'averageHR'`)} AS "avgHr"
    FROM garmin_records WHERE "athleteId"=${athleteId}::uuid AND dataset='activity' AND "parentId" IS NULL
-    AND date BETWEEN ${from}::date AND ${to}::date
+    AND (("occurredAt" >= (${from}::date::timestamp AT TIME ZONE 'Asia/Tehran')
+     AND "occurredAt" < ((${to}::date+1)::timestamp AT TIME ZONE 'Asia/Tehran'))
+     OR ("occurredAt" IS NULL AND date BETWEEN ${from}::date AND ${to}::date))
    ORDER BY date,"occurredAt" ASC NULLS LAST,"sourceKey" LIMIT ${MAX_ROWS+1}`;
- }else if(q.dataset==="daily_health"||q.dataset==="recovery"){
-  const datasets=q.dataset==="daily_health"?["health","fitness"]:["health","heart","sleep","hrv"];
+ }else if(q.dataset==="daily_health"){
   raw=await tx.$queryRaw<Raw[]>`
    SELECT date,dataset,"observedAt","sourceKey",
     ${scalar(Prisma.sql`data->'totalSteps'`)} AS steps,
@@ -49,12 +50,18 @@ export async function readLive(tx:Prisma.TransactionClient,athleteId:string,q:Qu
     ${scalar(Prisma.sql`data->'bmrKilocalories'`)} AS resting,
     ${scalar(Prisma.sql`data->'totalKilocalories'`)} AS total,
     ${scalar(Prisma.sql`data->'vo2MaxPreciseValue'`)} AS precise,
-    ${scalar(Prisma.sql`data->'vo2MaxValue'`)} AS vo2,
+    ${scalar(Prisma.sql`data->'vo2MaxValue'`)} AS vo2
+   FROM garmin_records WHERE "athleteId"=${athleteId}::uuid AND dataset IN ('health','fitness')
+    AND (dataset<>'fitness' OR "sourceKey" LIKE 'generic:%')
+    AND date BETWEEN ${from}::date AND ${to}::date
+   ORDER BY date,"occurredAt" ASC NULLS LAST,"sourceKey" LIMIT ${MAX_ROWS+1}`;
+ }else if(q.dataset==="recovery"){
+  raw=await tx.$queryRaw<Raw[]>`
+   SELECT date,dataset,"observedAt","sourceKey",
     ${scalar(Prisma.sql`data->'sleepTimeSeconds'`)} AS sleep,
     ${scalar(Prisma.sql`data #> '{hrvSummary,lastNightAvg}'`)} AS hrv,
     ${scalar(Prisma.sql`data->'restingHeartRate'`)} AS rhr
-   FROM garmin_records WHERE "athleteId"=${athleteId}::uuid AND dataset IN (${Prisma.join(datasets)})
-    AND (dataset<>'fitness' OR "sourceKey" LIKE 'generic:%')
+   FROM garmin_records WHERE "athleteId"=${athleteId}::uuid AND dataset IN ('health','heart','sleep','hrv')
     AND date BETWEEN ${from}::date AND ${to}::date
    ORDER BY date,"occurredAt" ASC NULLS LAST,"sourceKey" LIMIT ${MAX_ROWS+1}`;
  }else if(q.dataset==="body_composition"){

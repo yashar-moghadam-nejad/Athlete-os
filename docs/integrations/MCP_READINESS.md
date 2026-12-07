@@ -26,3 +26,7 @@ Sequence for the next implementation task:
 3. Define a versioned registry with explicit registration per module. Each capability declares input/output schemas, allowed roles, grant scope, sensitivity, provenance and limits. Default to denied. Never register arbitrary Prisma queries or raw provider fields.
 4. Implement one read-only capability and check consent, scope, redaction, cross-athlete isolation, missing values, error mapping, bounded ranges and cursor semantics before adding more. Test revocation and platform session isolation in a disposable environment.
 5. Register future eligible features using the same reviewed contracts. Preserve account mutations and Garmin controls inside their existing web/operator boundaries pending separate authorization.
+
+## V5 candidate
+
+The owner has confirmed the existing external Sites-hosted MCP bridge and synthetic tools operate. V5 introduces the application-side API only; provider-specific live activation remains a separate explicit gate. See [AI integration](AI_INTEGRATION.md) and [validation](../security/INTEGRATION_VALIDATION.md). Do not build another MCP server.
