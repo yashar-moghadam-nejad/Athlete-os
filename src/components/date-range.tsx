@@ -4,6 +4,7 @@ import { diff, plus, pretty, today } from "../lib/dates";
 import { resolveAnalyticsRange, type RangeQuery } from "../lib/analytics-range";
 
 const presets = [["day", "روز"], ["week", "هفته"], ["month", "ماه"], ["quarter", "سه ماه"], ["half", "شش ماه"], ["year", "سال"]] as const;
+const activityPresets = [["all", "تمام تاریخچه"], ...presets] as const;
 const rangeKeys = new Set(["range", "from", "to", "calendar", "page"]);
 export function DateRangeSelector({ query, section }: { query: RangeQuery; section: string }) {
   const r = resolveAnalyticsRange(query, section);
@@ -19,14 +20,14 @@ export function DateRangeSelector({ query, section }: { query: RangeQuery; secti
     return "?" + p;
   };
   return <section className="v3-date-range" aria-label="انتخاب بازه تاریخ">
-    <nav className="range-presets" aria-label="بازه‌های آماده">{presets.map(([value, name]) =>
+    <nav className="range-presets" aria-label="بازه‌های آماده">{(section === "activities" ? activityPresets : presets).map(([value, name]) =>
       <Link key={value} className="button" aria-current={r.range === value ? "page" : undefined}
         href={href(value, r.anchor)} prefetch={false}>{name}</Link>)}</nav>
     <div className="range-nav">
-      <Link className="button" href={href(r.range, r.previous)} prefetch={false}>بازه قبل</Link>
-      <Link className="button" href={href(r.range)} prefetch={false}>بازه جاری</Link>
-      {r.next <= today() && <Link className="button" href={href(r.range, r.next)} prefetch={false}>بازه بعد</Link>}
-      <span className="muted">{pretty(r.from)} — {pretty(r.to)}{r.partial ? " · دوره جاری ناقص" : ""}</span>
+      {r.range !== "all" && r.previous >= "1980-01-01" && <Link className="button" href={href(r.range, r.previous)} prefetch={false}>بازه قبل</Link>}
+      {r.range !== "all" && <Link className="button" href={href(r.range)} prefetch={false}>بازه جاری</Link>}
+      {r.range !== "all" && r.next <= today() && <Link className="button" href={href(r.range, r.next)} prefetch={false}>بازه بعد</Link>}
+      <span className="muted">{r.range === "all" ? "تمام تاریخچه" : <>{pretty(r.from)} — {pretty(r.to)}{r.partial ? " · دوره جاری ناقص" : ""}</>}</span>
     </div>
     <details className="v3-date-custom" open={r.range === "custom" || Boolean(r.error) || undefined}>
       <summary>بازه سفارشی</summary>
