@@ -4,13 +4,16 @@ import {Submit} from "../../components/mvp-forms";
 import {createIntegration,type CreateState} from "./actions";
 import {datasetNames} from "./registry";
 import {labels} from "./labels";
+import {datasetNames as v2Names,registry as v2Registry} from "./v2/registry";
 
 const initial:CreateState={};
 export function CreateIntegrationForm(){
  const [mode,setMode]=useState("synthetic"),[show,setShow]=useState(false),[copy,setCopy]=useState(false);
+ const [version,setVersion]=useState("v1");
  const [state,action]=useActionState(createIntegration,initial);
  return <><form action={action}>
   <label className="field">نام اتصال<input name="name" required maxLength={80} placeholder="ChatGPT Sites"/></label>
+  <label className="field">نسخه API<select name="version" value={version} onChange={e=>setVersion(e.target.value)}><option value="v1">V5 / API v1</option><option value="v2">V6 / API v2 (پیش‌نمایش)</option></select></label>
   <label className="field">نوع اتصال<select name="mode" value={mode} onChange={e=>setMode(e.target.value)}>
    <option value="synthetic">آزمایشی (داده ساختگی)</option><option value="live">داده واقعی (نیازمند تأیید)</option>
   </select></label>
@@ -18,7 +21,7 @@ export function CreateIntegrationForm(){
    <option value="1">۱ روز</option><option value="7">۷ روز</option><option value="30">۳۰ روز</option><option value="90">۹۰ روز</option>
   </select></label>
   <fieldset><legend>مجوز مشاهده داده‌ها</legend>
-   {datasetNames.map(key=><label className="setting-row" key={key}><span>{labels[key]}</span><input type="checkbox" name={key}/></label>)}
+   {version==="v2"?v2Names.filter(key=>mode!=="live"||!v2Registry[key].provider).map(key=><label className="setting-row" key={key}><span>{key}</span><input type="checkbox" name={v2Registry[key].scope}/></label>):datasetNames.map(key=><label className="setting-row" key={key}><span>{labels[key]}</span><input type="checkbox" name={key}/></label>)}
   </fieldset>
   {mode==="live"&&<><p className="muted">داده‌های انتخاب‌شده به سرویس خارجی منتقل می‌شوند. مجوزهای دیگر غیرفعال می‌مانند.</p>
    <label className="setting-row"><span>انتقال داده‌های واقعی انتخاب‌شده را تأیید می‌کنم</span><input name="confirmLive" type="checkbox" required/></label>

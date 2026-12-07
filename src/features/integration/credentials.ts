@@ -4,16 +4,17 @@ import {z} from "zod";
 import {db} from "../../lib/db";
 import {withScope,DomainError,type Actor} from "../../lib/domain";
 import {datasetNames,isDataset,registry,type Dataset} from "./registry";
+import {datasetNames as v2Names,registry as v2Registry} from "./v2/registry";
 
 const hash=(token:string)=>createHash("sha256").update(token,"utf8").digest("hex");
 export const tokenPattern=/^aos_v1_[A-Za-z0-9_-]{43}$/;
-const token=()=> "aos_v1_"+randomBytes(32).toString("base64url");
+const token=(version:"v1"|"v2")=> "aos_"+version+"_"+randomBytes(32).toString("base64url");
 const publicSelect={id:true,name:true,mode:true,scopes:true,garminConfirmedAt:true,createdAt:true,expiresAt:true,revokedAt:true,lastAccessAt:true} as const;
 export type Credential = Pick<IntegrationCredential,"id"|"athleteId"|"mode"|"scopes"|"garminConfirmedAt"|"expiresAt"|"revokedAt"|"windowStart"|"requests">;
 export function permitted(c:Credential,d:Dataset){
  return c.scopes.includes(d)&&(c.mode==="synthetic"||c.mode==="live"&&(!registry[d].garmin||c.garminConfirmedAt!==null));
 }
-export async function audit(tx:Prisma.TransactionClient,id:string,operation:string,outcome:string,dataset?:Dataset){
+export async function audit(tx:Prisma.TransactionClient,id:string,operation:string,outcome:string,dataset?:string){
  await tx.integrationAccessEvent.create({data:{credentialId:id,operation,outcome,dataset:dataset??null},select:{id:true}});
 }
 export async function listConnections(actor:Actor){
@@ -30,14 +31,18 @@ export async function createConnection(actor:Actor,form:FormData){
  const name=z.string().trim().min(1).max(80).parse(form.get("name"));
  const mode=z.enum(["synthetic","live"]).parse(form.get("mode"));
  const days=z.enum(["1","7","30","90"]).parse(form.get("days"));
- const scopes=datasetNames.filter(d=>form.get(d)==="on");
- const garmin=scopes.some(d=>registry[d].garmin);
+ const version=z.enum(["v1","v2"]).parse(form.get("version")??"v1");
+ const selectedV2=v2Names.filter(d=>form.get(v2Registry[d].scope)==="on");
+ if(version==="v2"&&mode==="live"&&selectedV2.some(d=>v2Registry[d].provider))throw new DomainError("invalid");
+ const v1Scopes=datasetNames.filter(d=>form.get(d)==="on");
+ const scopes=version==="v2"?selectedV2.map(d=>v2Registry[d].scope):v1Scopes;
+ const garmin=version==="v1"&&v1Scopes.some(d=>registry[d].garmin);
  if(!scopes.length||mode==="live"&&(form.get("confirmLive")!=="on"||garmin&&form.get("confirmGarmin")!=="on"))throw new DomainError("invalid");
  return withScope(actor,async(tx,s)=>{
   const now=new Date();
   const active=await tx.integrationCredential.count({where:{athleteId:s.athleteId,revokedAt:null,expiresAt:{gt:now}}});
   if(active>=5)throw new DomainError("invalid");
-  const secret=token();
+  const secret=token(version);
   const c=await tx.integrationCredential.create({data:{athleteId:s.athleteId,name,mode,scopes,
    garminConfirmedAt:mode==="live"&&garmin?now:null,expiresAt:new Date(+now+Number(days)*86400000),
    tokenHash:hash(secret)},select:{id:true}});

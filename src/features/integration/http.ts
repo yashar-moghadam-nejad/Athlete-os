@@ -8,7 +8,7 @@ import {synthetic} from "./synthetic";
 type Operation="status"|"datasets"|"describe"|"query";
 const MAX_BODY=16*1024,MAX_RESPONSE=64*1024;
 const state=globalThis as typeof globalThis & {integrationAdmission?:{inFlight:number;start:number;count:number}};
-const gate=state.integrationAdmission??={inFlight:0,start:Date.now(),count:0};
+export const gate=state.integrationAdmission??={inFlight:0,start:Date.now(),count:0};
 const headers={"Cache-Control":"private, no-store, max-age=0","Pragma":"no-cache","Vary":"Authorization",
  "X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Type":"application/json; charset=utf-8"};
 function response(data:unknown,status=200):Response{
@@ -20,8 +20,8 @@ function error(code:string,status:number):Response{return response({error:{code}
 function limited(){countSecurityDenial("integration_limit");return error("rate_limited",429);}
 function denied(){countSecurityDenial("integration_denied");return error("unauthorized",401);}
 class InvalidBody extends Error {}
-class BodyTooLarge extends Error {}
-async function readJson(request:Request):Promise<unknown>{
+export class BodyTooLarge extends Error {}
+export async function readJson(request:Request):Promise<unknown>{
  const contentType=request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
  if(contentType!=="application/json"||!request.body||!["identity",null].includes(request.headers.get("content-encoding")))throw new InvalidBody();
  const length=request.headers.get("content-length");
