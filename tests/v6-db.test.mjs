@@ -5,6 +5,7 @@ import {PrismaClient} from "@prisma/client";
 import {readProvider} from "../src/features/integration/v2/provider-read.ts";
 import {readManual} from "../src/features/integration/v2/source.ts";
 import {querySchema,runQuery} from "../src/features/integration/v2/query.ts";
+import {fitDefinitions} from "../src/features/integration/v2/fit-contract.ts";
 import {registry} from "../src/features/integration/v2/registry.ts";
 const day=new Date("2026-12-01T00:00:00Z");
 const base={start_date:"2026-12-01",end_date:"2026-12-01",limit:100};
@@ -57,6 +58,30 @@ test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 F
   assert.equal(input.length,20000);assert.equal(input[0].heartRate,130);assert.equal(input[0].power,0);assert.equal(Object.hasOwn(input[0],"positionLat"),false);
   assert.equal(page.rows.length,100);assert.equal(runQuery({...q,cursor:page.next_cursor},input).rows[0].ordinal,100);assert.ok(elapsed<3500);
   assert.equal((await readProvider(web,bid,q)).length,0);
+  // Exercise every registered FIT source field against PostgreSQL, including indexed arrays.
+  const fh=randomHash(),activityId="demo-fit-field-matrix";
+  await record(aid,"activity",activityId,{});
+  await db.garminFile.create({data:{hash:fh,bytes:Buffer.from("synthetic"),length:9}});
+  await db.garminFileLink.create({data:{athleteId:aid,activityId,hash:fh,status:"decoded",parserVersion:"fixture",fetchedAt:day}});
+  await record(aid,"fit",activityId+":"+fh,{}, {date:null});
+  const bySeries=new Map(),sampleValue=f=>f.type==="timestamp"?day.toISOString():f.type==="string"?"synthetic-code":f.type==="boolean"?true:f.type==="integer"?12:12.25;
+  for(const def of Object.values(fitDefinitions)){
+   const attributes=bySeries.get(def.series)??{positionLat:123,unknown:"hidden"};
+   for(const f of def.fields.filter(f=>!["element_index","zone_index"].includes(f.id)))attributes[f.id]=def.indexed?[sampleValue(f),sampleValue(f)]:sampleValue(f);
+   bySeries.set(def.series,attributes);
+  }
+  for(const [series,attributes] of bySeries)await db.garminSample.create({data:{athleteId:aid,dataset:"fit",sourceKey:activityId+":"+fh,series,ordinal:0,occurredAt:day,attributes}});
+  let verifiedFields=0;
+  for(const [d,def] of Object.entries(fitDefinitions)){
+   const rows=await read(d,{filters:[{field:"activity_id",op:"eq",value:activityId}]});
+   assert.equal(rows.length,def.indexed?2:1,d);
+   for(const f of def.fields.filter(f=>!["element_index","zone_index"].includes(f.id))){
+    for(const row of rows)assert.equal(row[f.id],sampleValue(f),d+"."+f.id);
+    verifiedFields++;
+   }
+   for(const row of rows){assert.equal(Object.hasOwn(row,"positionLat"),false);assert.equal(Object.hasOwn(row,"unknown"),false);}
+  }
+  console.log("V6 PostgreSQL FIT field matrix:",verifiedFields,"source fields verified");
   await db.bodyAnalysis.create({data:{athleteId:aid,testDate:day,device:"Synthetic",values:{weight:80,mbf:16,notes:"hidden"},createdBy:a.id,updatedBy:a.id}});
   assert.equal((await readManual(web,aid,query("body_composition")))[0].ffm,64);assert.equal((await readManual(web,bid,query("body_composition"))).length,0);
   const cred={athleteId:aid,name:"fixture",tokenHash:randomBytes(32).toString("hex"),expiresAt:new Date(Date.now()+3600000)};

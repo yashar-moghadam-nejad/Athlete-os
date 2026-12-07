@@ -28,6 +28,9 @@ export function validateV2(data,{release=false,profile=profileInventory,spec=ope
  }
  check(profile.profile_version===[Profile.version.major,Profile.version.minor,Profile.version.patch].join("."),"FIT SDK profile version drift");
  check(same(actual,reviewed),"FIT profile field/type/unit/subfield inventory drift");
+ const mapped=profile.messages.flatMap(m=>m.fields.filter(f=>f.status==="projection-only").map(f=>f.v2.dataset+"."+f.v2.field));
+ const registered=Object.entries(fitDefinitions).flatMap(([d,def])=>def.fields.filter(f=>f.id!=="element_index"&&f.id!=="zone_index").map(f=>d+"."+f.id));
+ check(same(mapped,registered),"FIT reverse runtime mapping drift");
  const entries=[...data.models.flatMap(m=>m.fields),...data.registered_body_fields,...data.registered_garmin_fields,...data.calculated];
  for(const e of entries){
   check(Array.isArray(e.v2),"Missing explicit V2 mapping "+e.source);
@@ -36,8 +39,10 @@ export function validateV2(data,{release=false,profile=profileInventory,spec=ope
   if(e.status==="excluded")check(!e.v2?.length,"Excluded field has projection "+e.source);
  }
  const migration=read("prisma/migrations/202612070002_integration_v2_scopes/migration.sql");
- const sqlScopes=[...migration.matchAll(/'((?:v2:)[a-z_]+:read)'/g)].map(m=>m[1]);
- check(same(new Set(sqlScopes),datasetNames.map(d=>registry[d].scope)),"V2 database scope allowlist drift");
+ const arrays=[...migration.matchAll(/ARRAY\[([^\]]+)\]::text\[\]/g)].map(m=>[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]));
+ check(arrays.length===3&&same(arrays[0],["activities","daily_health","recovery","body_composition","competitions"]),"V1 database scope preservation drift");
+ check(arrays.length===3&&same(arrays[1],datasetNames.map(d=>registry[d].scope)),"V2 database scope allowlist drift");
+ check(arrays.length===3&&same(arrays[2],datasetNames.filter(d=>registry[d].provider).map(d=>registry[d].scope)),"V2 live provider deny-list drift");
  for(const d of datasetNames){
   const def=registry[d],recorded=data.v2_contract?.find(x=>x.dataset===d);
   check(recorded&&recorded.scope===def.scope&&recorded.provider===def.provider&&same(recorded.fields,def.fields.map(f=>f.id)),"V2 field/scope inventory drift "+d);
@@ -61,7 +66,7 @@ export function validateV2(data,{release=false,profile=profileInventory,spec=ope
   check(!entries.some(f=>f.status==="pending"),"V6 has pending eligible relational or registered JSON projections");
   const pending=profile.messages.flatMap(m=>m.fields).filter(f=>f.status==="pending");
   check(!pending.length,"V6 FIT profile has "+pending.length+" unreviewed fields");
-  check(data.unresolved.length===0,"V6 source inventory or external approval gaps remain documented");
+  check(data.unresolved.length===0,"V6 technical source inventory gaps remain documented");
  }
  return failures;
 }

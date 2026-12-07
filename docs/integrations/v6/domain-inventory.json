@@ -8169,13 +8169,31 @@
     {
       "path": "src/features/garmin/adapters.mjs",
       "git_blob_sha": "f7fc62c81017a6020b278eafbd4fd2ea521c79ee"
+    },
+    {
+      "path": "src/features/garmin/worker.mjs",
+      "git_blob_sha": "c3c0a31d7d1f4e961377f9b598254237f490627c"
+    },
+    {
+      "path": "src/features/garmin/metrics.ts",
+      "git_blob_sha": "4d5cc144804a7e92cea2a27415a315860d478c78"
+    },
+    {
+      "path": "src/features/garmin/fit-series.ts",
+      "git_blob_sha": "104d636e5ba49b47b331d8850aee05290b4eaf46"
+    },
+    {
+      "path": "src/features/garmin/activity-read.ts",
+      "git_blob_sha": "b6762f0a1542ebef519961d9ffba64ba5244b3d8"
+    },
+    {
+      "path": "src/features/garmin/wellness-read.ts",
+      "git_blob_sha": "30b951b25bbcd738b36718cad6ab7a6e495654d9"
     }
   ],
   "unresolved": [
-    "Garmin Personal API JSON is open-ended: actual stored shape inventory and provider transfer/retention rights have not been independently reviewed; production access was prohibited.",
-    "Unreviewed FIT provider-coded fields, heterogeneous arrays and potential athlete-domain message types remain pending in the pinned profile manifest.",
-    "Provider-backed live access is deliberately disabled in application authorization and database constraint; no actual provider/owner transfer approval.",
-    "No external MCP site changes or production migration are authorized."
+    "Garmin Personal API JSON is open-ended: actual stored shape inventory and semantics have not been independently reviewed; production access was prohibited.",
+    "Unreviewed FIT provider-coded fields, heterogeneous arrays and potential athlete-domain message types remain pending in the pinned profile manifest."
   ],
   "v2_contract": [
     {
@@ -10268,5 +10286,9 @@
     "version": "21.223.0",
     "messages": 128,
     "fields": 1756
-  }
+  },
+  "external_approvals": [
+    "Provider-backed live access is deliberately disabled in application authorization and database constraint; no actual provider/owner transfer approval.",
+    "No external MCP site changes or production migration are authorized."
+  ]
 }
