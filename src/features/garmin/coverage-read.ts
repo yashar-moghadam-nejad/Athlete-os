@@ -28,7 +28,7 @@ export type MetricCoverage = Coverage & { id: string; label: string; unit: strin
 export async function readGarminCoverage(athleteId: string) {
   // Called only by the owner Settings page, with the authenticated athlete profile.
   // Aggregate in SQL: never transfer raw payloads or FIT samples to the UI.
-  const [datasets, metrics, jobs] = await Promise.all([
+  const [datasets, metrics, jobs, failures, active] = await Promise.all([
     budgetedQuery(tx => tx.$queryRaw<Coverage[]>`
       SELECT dataset, MIN(date) AS first, MAX(date) AS last, COUNT(*)::int AS count
       FROM garmin_records WHERE "athleteId" = ${athleteId}::uuid AND dataset <> 'fit'
@@ -80,6 +80,8 @@ export async function readGarminCoverage(athleteId: string) {
       GROUP BY d.id, d.label, d.dataset, d.unit ORDER BY d.dataset, d.id
     `),
     db.garminJob.groupBy({ by: ["dataset"], where: { athleteId }, _max: { lastSuccess: true } }),
+    db.garminJob.groupBy({ by: ["dataset"], where: { athleteId, lastError: { not: null } }, _count: true }),
+    db.garminJob.groupBy({ by: ["dataset"], where: { athleteId, leaseUntil: { gt: new Date() } }, _count: true }),
   ]);
-  return { datasets, metrics, jobs };
+  return { datasets, metrics, jobs, failures, active };
 }
