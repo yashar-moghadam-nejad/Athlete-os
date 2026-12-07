@@ -1,0 +1,1378 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Athlete OS analytical integration API",
+    "version": "1.0.0",
+    "description": "Read-only external API. All routes require a dedicated athlete-bound bearer credential. Live access denied by default."
+  },
+  "servers": [
+    {
+      "url": "/api/integration/v1"
+    }
+  ],
+  "security": [
+    {
+      "IntegrationBearer": []
+    }
+  ],
+  "paths": {
+    "/status": {
+      "get": {
+        "operationId": "ping",
+        "summary": "Authenticated bridge status",
+        "responses": {
+          "200": {
+            "description": "Authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store, max-age=0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Dataset denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown dataset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request, response or range exceeds budget",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets": {
+      "get": {
+        "operationId": "list_datasets",
+        "summary": "List permitted datasets only",
+        "responses": {
+          "200": {
+            "description": "Authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store, max-age=0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Datasets"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Dataset denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown dataset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request, response or range exceeds budget",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset}": {
+      "get": {
+        "operationId": "describe_dataset",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Dataset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store, max-age=0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Description"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Dataset denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown dataset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request, response or range exceeds budget",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/query": {
+      "post": {
+        "operationId": "query_data",
+        "summary": "Bounded structured analysis",
+        "description": "Inclusive 1–90 days; 1900–2200 supported by workspace. Dataset-specific fields, operator and scalar type checks; nulls never satisfy filters. Grouping requires aggregation. Numeric aggregations skip nulls; ungrouped empty aggregate returns one row. No SQL or athlete ID.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Query"
+              },
+              "example": {
+                "dataset": "activities",
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-06",
+                "aggregations": [
+                  {
+                    "op": "count"
+                  },
+                  {
+                    "op": "sum",
+                    "field": "distance_km"
+                  }
+                ],
+                "group_by": [
+                  "sport"
+                ],
+                "limit": 2
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store, max-age=0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Dataset denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown dataset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request, response or range exceeds budget",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IntegrationBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Dedicated token created by the authenticated athlete. Never put it in a query string, chat or source control."
+      }
+    },
+    "schemas": {
+      "Dataset": {
+        "type": "string",
+        "enum": [
+          "activities",
+          "daily_health",
+          "recovery",
+          "body_composition",
+          "competitions"
+        ]
+      },
+      "Field": {
+        "type": "string",
+        "enum": [
+          "date",
+          "id",
+          "sport",
+          "distance_km",
+          "duration_min",
+          "avg_hr_bpm",
+          "steps",
+          "active_kcal",
+          "resting_kcal",
+          "total_kcal",
+          "running_vo2_max",
+          "sleep_min",
+          "hrv_ms",
+          "resting_hr_bpm",
+          "weight_kg",
+          "body_fat_pct",
+          "skeletal_muscle_kg",
+          "event",
+          "status"
+        ]
+      },
+      "Meta": {
+        "type": "object",
+        "required": [
+          "source",
+          "live",
+          "timezone",
+          "version"
+        ],
+        "properties": {
+          "source": {
+            "enum": [
+              "synthetic",
+              "athlete_os"
+            ]
+          },
+          "live": {
+            "type": "boolean"
+          },
+          "timezone": {
+            "const": "Asia/Tehran"
+          },
+          "version": {
+            "const": "1.0.0"
+          }
+        }
+      },
+      "DatasetInfo": {
+        "type": "object",
+        "required": [
+          "dataset",
+          "definition",
+          "provenance",
+          "record_count",
+          "first_date",
+          "last_date"
+        ],
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/Dataset"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "record_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "first_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "availability": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "invalid_query",
+                  "unauthorized",
+                  "dataset_denied",
+                  "unknown_dataset",
+                  "request_too_large",
+                  "response_too_large",
+                  "range_too_dense",
+                  "rate_limited",
+                  "temporarily_unavailable"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Status": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Meta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "status",
+              "mode",
+              "read_only",
+              "datasets"
+            ],
+            "properties": {
+              "status": {
+                "const": "ok"
+              },
+              "mode": {
+                "enum": [
+                  "synthetic",
+                  "live"
+                ]
+              },
+              "read_only": {
+                "const": true
+              },
+              "datasets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Datasets": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Meta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "datasets"
+            ],
+            "properties": {
+              "datasets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DatasetInfo"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Description": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Meta"
+          },
+          {
+            "$ref": "#/components/schemas/DatasetInfo"
+          },
+          {
+            "type": "object",
+            "required": [
+              "fields",
+              "limits",
+              "operations"
+            ],
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "type",
+                    "unit",
+                    "definition",
+                    "nullable",
+                    "filters",
+                    "aggregations",
+                    "selectable",
+                    "groupable"
+                  ],
+                  "properties": {
+                    "name": {
+                      "$ref": "#/components/schemas/Field"
+                    },
+                    "type": {
+                      "enum": [
+                        "date",
+                        "string",
+                        "number",
+                        "integer"
+                      ]
+                    },
+                    "unit": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "definition": {
+                      "type": "string"
+                    },
+                    "nullable": {
+                      "type": "boolean"
+                    },
+                    "filters": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "eq",
+                          "ne",
+                          "lt",
+                          "lte",
+                          "gt",
+                          "gte"
+                        ]
+                      }
+                    },
+                    "aggregations": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "count",
+                          "sum",
+                          "avg",
+                          "min",
+                          "max"
+                        ]
+                      }
+                    },
+                    "selectable": {
+                      "const": true
+                    },
+                    "groupable": {
+                      "const": true
+                    }
+                  }
+                }
+              },
+              "limits": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
+              "operations": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Query": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dataset",
+          "start_date",
+          "end_date"
+        ],
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/Dataset"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            }
+          },
+          "filters": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "op",
+                "value"
+              ],
+              "properties": {
+                "field": {
+                  "$ref": "#/components/schemas/Field"
+                },
+                "op": {
+                  "enum": [
+                    "eq",
+                    "ne",
+                    "lt",
+                    "lte",
+                    "gt",
+                    "gte"
+                  ]
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "aggregations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "op"
+              ],
+              "properties": {
+                "op": {
+                  "enum": [
+                    "count",
+                    "sum",
+                    "avg",
+                    "min",
+                    "max"
+                  ]
+                },
+                "field": {
+                  "$ref": "#/components/schemas/Field"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "op": {
+                        "enum": [
+                          "sum",
+                          "avg",
+                          "min",
+                          "max"
+                        ]
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "field"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "group_by": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          }
+        },
+        "dependentRequired": {
+          "group_by": [
+            "aggregations"
+          ]
+        },
+        "not": {
+          "required": [
+            "fields",
+            "aggregations"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "activities"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "date",
+                      "id",
+                      "sport",
+                      "distance_km",
+                      "duration_min",
+                      "avg_hr_bpm"
+                    ]
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "date",
+                      "id",
+                      "sport",
+                      "distance_km",
+                      "duration_min",
+                      "avg_hr_bpm"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "date",
+                          "id",
+                          "sport",
+                          "distance_km",
+                          "duration_min",
+                          "avg_hr_bpm"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "date",
+                          "id",
+                          "sport",
+                          "distance_km",
+                          "duration_min",
+                          "avg_hr_bpm"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "daily_health"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "date",
+                      "steps",
+                      "active_kcal",
+                      "resting_kcal",
+                      "total_kcal",
+                      "running_vo2_max"
+                    ]
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "date",
+                      "steps",
+                      "active_kcal",
+                      "resting_kcal",
+                      "total_kcal",
+                      "running_vo2_max"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "date",
+                          "steps",
+                          "active_kcal",
+                          "resting_kcal",
+                          "total_kcal",
+                          "running_vo2_max"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "date",
+                          "steps",
+                          "active_kcal",
+                          "resting_kcal",
+                          "total_kcal",
+                          "running_vo2_max"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "recovery"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "date",
+                      "sleep_min",
+                      "hrv_ms",
+                      "resting_hr_bpm"
+                    ]
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "date",
+                      "sleep_min",
+                      "hrv_ms",
+                      "resting_hr_bpm"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "date",
+                          "sleep_min",
+                          "hrv_ms",
+                          "resting_hr_bpm"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "date",
+                          "sleep_min",
+                          "hrv_ms",
+                          "resting_hr_bpm"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "body_composition"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "date",
+                      "weight_kg",
+                      "body_fat_pct",
+                      "skeletal_muscle_kg"
+                    ]
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "date",
+                      "weight_kg",
+                      "body_fat_pct",
+                      "skeletal_muscle_kg"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "date",
+                          "weight_kg",
+                          "body_fat_pct",
+                          "skeletal_muscle_kg"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "date",
+                          "weight_kg",
+                          "body_fat_pct",
+                          "skeletal_muscle_kg"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "competitions"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "date",
+                      "event",
+                      "sport",
+                      "distance_km",
+                      "status"
+                    ]
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "date",
+                      "event",
+                      "sport",
+                      "distance_km",
+                      "status"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "date",
+                          "event",
+                          "sport",
+                          "distance_km",
+                          "status"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "date",
+                          "event",
+                          "sport",
+                          "distance_km",
+                          "status"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "QueryResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Meta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "dataset",
+              "start_date",
+              "end_date",
+              "matched",
+              "total_results",
+              "returned",
+              "limit",
+              "truncated",
+              "units",
+              "provenance",
+              "freshness",
+              "coverage",
+              "rows"
+            ],
+            "properties": {
+              "dataset": {
+                "$ref": "#/components/schemas/Dataset"
+              },
+              "start_date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "end_date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "matched": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total_results": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "units": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "provenance": {
+                "type": "string"
+              },
+              "freshness": {
+                "type": "object",
+                "required": [
+                  "latest_observed_at",
+                  "scope",
+                  "kind"
+                ],
+                "properties": {
+                  "latest_observed_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "synthetic_fixture",
+                      "record_observation"
+                    ]
+                  }
+                }
+              },
+              "coverage": {
+                "type": "object",
+                "required": [
+                  "requested_days",
+                  "matched_dates",
+                  "non_null_by_field"
+                ],
+                "properties": {
+                  "requested_days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 90
+                  },
+                  "matched_dates": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "non_null_by_field": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "rows": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": [
+                      "number",
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

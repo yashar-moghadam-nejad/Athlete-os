@@ -123,6 +123,10 @@ try{
  await status("/query",demo.token,429,base);
  await db.integrationCredential.update({where:{id:demo.id},data:{requests:60,windowStart:new Date(Date.now()-61000)}});
  await status("/query",demo.token,200,base);
+ // Expensive ranges fail closed; aggregation must not quietly use a partial sample.
+ await db.garminRecord.createMany({data:Array.from({length:4097},(_,i)=>({...common,athleteId:aid,dataset:"activity",sourceKey:"dense-"+i,date:new Date("2026-12-03T00:00:00Z"),data:{}}))});
+ await status("/query",live.token,413,{...base,aggregations:[{op:"count"}]});
+ await db.garminRecord.deleteMany({where:{athleteId:aid,sourceKey:{startsWith:"dense-"}}});
  await db.integrationCredential.update({where:{id:live.id},data:{revokedAt:new Date()}});
  await status("/query",live.token,401,base);
  const ownerRequest=await signIn(a),viewerRequest=await signIn(viewer);
@@ -134,6 +138,41 @@ try{
  assert.equal((await ownerRequest(root+"/status")).status,401);
  await db.user.update({where:{id:b.id},data:{isActive:false}});
  await status("/status",other.token,401);
+ // Exercise owner issuance and emergency revocation in the actual hydrated UI.
+ if(process.env.GARMIN_PLAYWRIGHT_MODULE&&process.env.GARMIN_CHROMIUM_PATH){
+  const {chromium}=await import(process.env.GARMIN_PLAYWRIGHT_MODULE);
+  const browser=await chromium.launch({executablePath:process.env.GARMIN_CHROMIUM_PATH,args:["--no-sandbox"]});
+  try{
+   const page=await browser.newPage();
+   await page.goto(origin+"/login");
+   await page.getByLabel("نام کاربری یا ایمیل").fill(a.email);
+   await page.getByLabel("رمز عبور",{exact:true}).fill(password);
+   await page.getByRole("button",{name:"ورود به حساب",exact:true}).click();
+   await page.waitForURL(origin+"/dashboard");
+   await page.goto(origin+"/settings");
+   await page.locator("summary").filter({hasText:"اتصال هوش مصنوعی"}).click();
+   await page.locator("summary").filter({hasText:"ایجاد اتصال جدید"}).click();
+   const form=page.locator("form").filter({has:page.locator('select[name="mode"]')});
+   await form.locator('input[name="name"]').fill("Synthetic UI fixture");
+   await form.locator('input[name="activities"]').check();
+   await form.getByRole("button",{name:"ایجاد کلید اتصال"}).click();
+   const field=page.locator('section[aria-label="کلید اتصال"] input');
+   await field.waitFor({state:"visible"});
+   const issued=await field.inputValue();
+   assert.equal(/^aos_v1_[A-Za-z0-9_-]{43}$/.test(issued),true);
+   const saved=await db.integrationCredential.findFirst({where:{athleteId:aid,name:"Synthetic UI fixture"},select:{id:true,tokenHash:true,scopes:true,mode:true}});
+   assert.ok(saved);credentials.push(saved.id);
+   assert.equal(saved.tokenHash===createHash("sha256").update(issued).digest("hex"),true);
+   assert.deepEqual(saved.scopes,["activities"]);assert.equal(saved.mode,"synthetic");
+   await status("/status",issued,200);
+   await page.reload();
+   await page.locator("summary").filter({hasText:"اتصال هوش مصنوعی"}).click();
+   await page.getByRole("button",{name:"قطع اضطراری همه اتصال‌ها",exact:true}).click();
+   await page.getByRole("dialog").getByRole("button",{name:"قطع اضطراری همه اتصال‌ها",exact:true}).click();
+   await page.waitForURL(u=>u.pathname==="/settings"&&u.searchParams.get("result")==="ok");
+   await status("/status",issued,401);await status("/status",demo.token,401);
+  }finally{await browser.close();}
+ }
  const events=await db.integrationAccessEvent.findMany({where:{credentialId:{in:credentials}},select:{operation:true,outcome:true,dataset:true}});
  assert.ok(events.some(e=>e.outcome==="denied"));assert.ok(events.some(e=>e.outcome==="invalid"));assert.ok(events.some(e=>e.operation==="query"&&e.outcome==="ok"));
  const audit=JSON.stringify(events);assert.equal(audit.includes(marker),false);assert.equal(audit.includes(demo.token),false);
