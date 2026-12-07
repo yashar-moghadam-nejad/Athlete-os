@@ -22,3 +22,7 @@ Use Conventional Commits in the form `type(scope): summary`. Scope is optional a
 - Resolve linked issues and remove obsolete branches only after preserving relevant work and recording the evidence.
 
 Use the Type, Priority and Area labels to triage issues. Select one primary type, one priority and the relevant areas. High priority covers urgent operational dependencies or security assurance, medium covers planned work and acceptance gaps, and low covers deferrable work. Reserve critical for immediate containment or a confirmed release blocker.
+
+## V6 Integration API coverage
+
+Each PR introducing or changing athlete-domain data (relational, registered JSON, FIT/sample or calculated metrics) must update the inventory/dictionary, approved projection, units and null semantics, privacy/scope, discovery/OpenAPI, tests and justified exclusions. Infrastructure and arbitrary provider JSON remain denied. See [V6 audit checkpoint](docs/integrations/v6/AUDIT.md). Do not bypass the incomplete V6 release gate or widen existing live grants. Record coverage validation evidence and unresolved gaps in the PR.

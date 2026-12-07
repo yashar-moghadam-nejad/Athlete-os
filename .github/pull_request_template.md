@@ -29,3 +29,7 @@ Describe prerequisites, operator and environment changes, rollout checks, rollba
 ## Definition of Done
 
 Record evidence for verified acceptance criteria, passing applicable checks and build, review status, deployment verification where required, and issue or branch follow-up. Link evidence above when it covers an item.
+
+## Integration API coverage
+
+Link the updated dictionary, projections, units/null semantics, privacy/scope, discovery/OpenAPI, tests and justified exclusions for each changed domain field. Record coverage check result and gaps. Do not merge incomplete V6.

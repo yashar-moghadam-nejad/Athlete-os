@@ -24,3 +24,7 @@
 12. Verify deployment when applicable after authorization. [Release gates](docs/releases/README.md)
 
 Prohibited actions include unapproved architectural rewrites, unrelated features, destructive database operations, exposure of credentials or private athlete data, unauthorized production access, modification of real Garmin sync state, force-pushes to shared branches and claims of passing checks without execution evidence.
+
+## V6 Integration API coverage
+
+Each PR introducing or changing athlete-domain data (relational, registered JSON, FIT/sample or calculated metrics) must update the inventory/dictionary, approved projection, units and null semantics, privacy/scope, discovery/OpenAPI, tests and justified exclusions. Infrastructure and arbitrary provider JSON remain denied. See [V6 audit checkpoint](docs/integrations/v6/AUDIT.md). Do not bypass the incomplete V6 release gate or widen existing live grants. Record coverage validation evidence and unresolved gaps in the PR.
