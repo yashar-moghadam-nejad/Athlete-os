@@ -252,7 +252,7 @@ a{color:inherit}bdi,time,.garmin-value{font-variant-numeric:tabular-nums}summary
   .v3-sync{max-width:112px;font-size:10px}
   .v3-value{font-size:23px}
 }
-.v3-back{display:inline-flex;align-items:center;color:var(--accent);min-height:44px}
+.v3-back{display:inline-flex;align-items:center;color:var(--accent);min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .v3-chips .button,.garmin-tabs .button,.body-tabs a,.range-presets .button{border-radius:20px;min-height:44px}
 .v3-chips .button[aria-current="page"],.garmin-tabs .button[aria-current="page"],.body-tabs a[aria-current="page"],.range-presets .button[aria-current="page"]{background:var(--accent);color:#182010;font-weight:700}
 .pwa-update{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:8px 12px;background:var(--panel);color:var(--accent)}
