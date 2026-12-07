@@ -8,8 +8,8 @@ export function monthStart(date: string, offset = 0) {
   return parseCalendar(`${Math.floor(index / 12)}-${index % 12 + 1}-1`, "persian")!;
 }
 export function resolveAnalyticsRange(query: RangeQuery, section: string, current = today()) {
-  const raw = param(query, "range") ?? (section === "fitness" ? "half" : section === "health" ? "day" : section === "activities" ? "month" : "week");
-  const range = ["day", "week", "month", "quarter", "half", "year", "custom"].includes(raw) ? raw : "day";
+  const raw = param(query, "range") ?? (section === "fitness" ? "half" : section === "health" ? "day" : section === "activities" ? "all" : "week");
+  const range = raw === "all" && section === "activities" ? "all" : ["day", "week", "month", "quarter", "half", "year", "custom"].includes(raw) ? raw : "day";
   const calendar = param(query, "calendar") ?? "gregorian";
   const input = (key: string) => { const raw = param(query, key); return raw ? parseCalendar(raw, calendar) : null; };
   const inputFrom = input("from"), inputTo = input("to");
