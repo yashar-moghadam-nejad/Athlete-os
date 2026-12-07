@@ -8192,8 +8192,7 @@
     }
   ],
   "unresolved": [
-    "Garmin Personal API JSON is open-ended: actual stored shape inventory and semantics have not been independently reviewed; production access was prohibited.",
-    "Unreviewed FIT provider-coded fields, heterogeneous arrays and potential athlete-domain message types remain pending in the pinned profile manifest."
+    "Garmin Personal API JSON is open-ended: actual stored shape inventory and semantics have not been independently reviewed; production access was prohibited."
   ],
   "v2_contract": [
     {
@@ -8702,7 +8701,9 @@
         "maxHeartRate",
         "restingHeartRate",
         "thresholdHeartRate",
-        "functionalThresholdPower"
+        "functionalThresholdPower",
+        "hrCalcType",
+        "pwrCalcType"
       ]
     },
     {
@@ -8896,7 +8897,9 @@
         "avgCoreTemperature",
         "minCoreTemperature",
         "maxCoreTemperature",
-        "avgGradeAdjustedSpeed"
+        "avgGradeAdjustedSpeed",
+        "leftRightBalance",
+        "poolLengthUnit"
       ]
     },
     {
@@ -9055,7 +9058,8 @@
         "avgCoreTemperature",
         "minCoreTemperature",
         "maxCoreTemperature",
-        "avgGradeAdjustedSpeed"
+        "avgGradeAdjustedSpeed",
+        "leftRightBalance"
       ]
     },
     {
@@ -9221,7 +9225,8 @@
         "rmv",
         "ascentRate",
         "po2",
-        "coreTemperature"
+        "coreTemperature",
+        "leftRightBalance"
       ]
     },
     {
@@ -9282,7 +9287,13 @@
         "autoActivityDetectStartTimestamp",
         "radarThreatCount",
         "radarThreatAvgApproachSpeed",
-        "radarThreatMaxApproachSpeed"
+        "radarThreatMaxApproachSpeed",
+        "timerTrigger",
+        "fitnessEquipmentState",
+        "riderPosition",
+        "commTimeout",
+        "diveAlert",
+        "radarThreatLevelMax"
       ]
     },
     {
@@ -9446,7 +9457,25 @@
         "avgStanceTimePercent",
         "totalAnaerobicTrainingEffect",
         "frontGearShiftCount",
-        "rearGearShiftCount"
+        "rearGearShiftCount",
+        "splitType",
+        "leftRightBalance",
+        "climbGradingScale",
+        "climbGradeYds",
+        "climbGradeUiaa",
+        "climbGradeFrench",
+        "climbGradeBritishAdjectival",
+        "climbGradeBritishTechnical",
+        "climbGradeEwbank",
+        "climbGradeBrazilian",
+        "climbGradeSaxon",
+        "climbGradeVermin",
+        "climbGradeFont",
+        "climbGradeDankyu",
+        "status",
+        "climbSend",
+        "diveSectionType",
+        "apneaDiscipline"
       ]
     },
     {
@@ -9554,7 +9583,21 @@
         "startTime",
         "minHeartRate",
         "avgStanceTimePercent",
-        "maxTotalTimerTime"
+        "maxTotalTimerTime",
+        "splitType",
+        "leftRightBalance",
+        "climbGradingScale",
+        "climbMaxGradeYds",
+        "climbMaxGradeUiaa",
+        "climbMaxGradeFrench",
+        "climbMaxGradeBritishAdjectival",
+        "climbMaxGradeBritishTechnical",
+        "climbMaxGradeEwbank",
+        "climbMaxGradeBrazilian",
+        "climbMaxGradeSaxon",
+        "climbMaxGradeVermin",
+        "climbMaxGradeFont",
+        "climbMaxGradeDankyu"
       ]
     },
     {
@@ -9701,7 +9744,9 @@
         "descent",
         "moderateActivityMinutes",
         "vigorousActivityMinutes",
-        "pushes"
+        "pushes",
+        "activitySubtype",
+        "activityLevel"
       ]
     },
     {
@@ -9748,7 +9793,8 @@
         "sample_time",
         "timestamp",
         "readingSpo2",
-        "readingConfidence"
+        "readingConfidence",
+        "mode"
       ]
     },
     {
@@ -9813,7 +9859,10 @@
         "vo2Max",
         "sport",
         "subSport",
-        "maxMetCategory"
+        "maxMetCategory",
+        "calibratedData",
+        "hrSource",
+        "speedSource"
       ]
     },
     {
@@ -10248,7 +10297,10 @@
         "startTimezoneOffset",
         "endTime",
         "endTimezoneOffset",
-        "updateTimestamp"
+        "updateTimestamp",
+        "feedback",
+        "isDeleted",
+        "source"
       ]
     },
     {
@@ -10266,6 +10318,827 @@
         "averageDeviation",
         "average7DayDeviation",
         "nightlyValue"
+      ]
+    },
+    {
+      "dataset": "fit_zone_targets",
+      "scope": "v2:fit_zone_targets:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "maxHeartRate",
+        "thresholdHeartRate",
+        "functionalThresholdPower",
+        "hrCalcType",
+        "pwrCalcType"
+      ]
+    },
+    {
+      "dataset": "fit_sport",
+      "scope": "v2:fit_sport:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "sport",
+        "subSport"
+      ]
+    },
+    {
+      "dataset": "fit_hr_zones",
+      "scope": "v2:fit_hr_zones:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "highBpm"
+      ]
+    },
+    {
+      "dataset": "fit_speed_zones",
+      "scope": "v2:fit_speed_zones:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "highValue"
+      ]
+    },
+    {
+      "dataset": "fit_cadence_zones",
+      "scope": "v2:fit_cadence_zones:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "highValue"
+      ]
+    },
+    {
+      "dataset": "fit_power_zones",
+      "scope": "v2:fit_power_zones:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "highValue"
+      ]
+    },
+    {
+      "dataset": "fit_met_zones",
+      "scope": "v2:fit_met_zones:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "highBpm",
+        "calories",
+        "fatCalories"
+      ]
+    },
+    {
+      "dataset": "fit_training_targets",
+      "scope": "v2:fit_training_targets:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "targetDistance",
+        "targetSpeed",
+        "targetTime",
+        "preciseTargetSpeed"
+      ]
+    },
+    {
+      "dataset": "fit_dive_gas",
+      "scope": "v2:fit_dive_gas:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "heliumContent",
+        "oxygenContent",
+        "status",
+        "mode"
+      ]
+    },
+    {
+      "dataset": "fit_goals",
+      "scope": "v2:fit_goals:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "sport",
+        "subSport",
+        "startDate",
+        "endDate",
+        "type",
+        "value",
+        "repeat",
+        "recurrence",
+        "recurrenceValue",
+        "enabled",
+        "source"
+      ]
+    },
+    {
+      "dataset": "fit_weather",
+      "scope": "v2:fit_weather:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "weatherReport",
+        "temperature",
+        "condition",
+        "windDirection",
+        "windSpeed",
+        "precipitationProbability",
+        "temperatureFeelsLike",
+        "relativeHumidity",
+        "observedAtTime",
+        "dayOfWeek",
+        "highTemperature",
+        "lowTemperature"
+      ]
+    },
+    {
+      "dataset": "fit_weather_alerts",
+      "scope": "v2:fit_weather_alerts:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "issueTime",
+        "expireTime",
+        "severity",
+        "type"
+      ]
+    },
+    {
+      "dataset": "fit_gyro",
+      "scope": "v2:fit_gyro:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "timestampMs"
+      ]
+    },
+    {
+      "dataset": "fit_gyro_arrays",
+      "scope": "v2:fit_gyro_arrays:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "element_index",
+        "sampleTimeOffset",
+        "gyroX",
+        "gyroY",
+        "gyroZ",
+        "calibratedGyroX",
+        "calibratedGyroY",
+        "calibratedGyroZ"
+      ]
+    },
+    {
+      "dataset": "fit_acceleration",
+      "scope": "v2:fit_acceleration:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "timestampMs"
+      ]
+    },
+    {
+      "dataset": "fit_acceleration_arrays",
+      "scope": "v2:fit_acceleration_arrays:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "element_index",
+        "sampleTimeOffset",
+        "accelX",
+        "accelY",
+        "accelZ",
+        "calibratedAccelX",
+        "calibratedAccelY",
+        "calibratedAccelZ",
+        "compressedCalibratedAccelX",
+        "compressedCalibratedAccelY",
+        "compressedCalibratedAccelZ"
+      ]
+    },
+    {
+      "dataset": "fit_magnetic",
+      "scope": "v2:fit_magnetic:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "timestampMs"
+      ]
+    },
+    {
+      "dataset": "fit_magnetic_arrays",
+      "scope": "v2:fit_magnetic_arrays:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "element_index",
+        "sampleTimeOffset",
+        "magX",
+        "magY",
+        "magZ",
+        "calibratedMagX",
+        "calibratedMagY",
+        "calibratedMagZ"
+      ]
+    },
+    {
+      "dataset": "fit_barometer",
+      "scope": "v2:fit_barometer:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "timestampMs"
+      ]
+    },
+    {
+      "dataset": "fit_barometer_arrays",
+      "scope": "v2:fit_barometer_arrays:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "element_index",
+        "sampleTimeOffset",
+        "baroPres",
+        "enhancedAltitude"
+      ]
+    },
+    {
+      "dataset": "fit_segment_laps",
+      "scope": "v2:fit_segment_laps:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "event",
+        "eventType",
+        "startTime",
+        "totalElapsedTime",
+        "totalTimerTime",
+        "totalDistance",
+        "totalCycles",
+        "totalStrokes",
+        "totalCalories",
+        "totalFatCalories",
+        "avgSpeed",
+        "maxSpeed",
+        "avgHeartRate",
+        "maxHeartRate",
+        "avgCadence",
+        "maxCadence",
+        "avgPower",
+        "maxPower",
+        "totalAscent",
+        "totalDescent",
+        "sport",
+        "normalizedPower",
+        "leftRightBalance",
+        "subSport",
+        "totalWork",
+        "avgAltitude",
+        "maxAltitude",
+        "avgGrade",
+        "avgPosGrade",
+        "avgNegGrade",
+        "maxPosGrade",
+        "maxNegGrade",
+        "avgTemperature",
+        "maxTemperature",
+        "totalMovingTime",
+        "avgPosVerticalSpeed",
+        "avgNegVerticalSpeed",
+        "maxPosVerticalSpeed",
+        "maxNegVerticalSpeed",
+        "repetitionNum",
+        "minAltitude",
+        "minHeartRate",
+        "activeTime",
+        "sportEvent",
+        "avgLeftTorqueEffectiveness",
+        "avgRightTorqueEffectiveness",
+        "avgLeftPedalSmoothness",
+        "avgRightPedalSmoothness",
+        "avgCombinedPedalSmoothness",
+        "status",
+        "avgFractionalCadence",
+        "maxFractionalCadence",
+        "totalFractionalCycles",
+        "frontGearShiftCount",
+        "rearGearShiftCount",
+        "timeStanding",
+        "standCount",
+        "avgLeftPco",
+        "avgRightPco",
+        "totalGrit",
+        "totalFlow",
+        "avgGrit",
+        "avgFlow",
+        "metabolicCalories",
+        "totalFractionalAscent",
+        "totalFractionalDescent",
+        "enhancedAvgAltitude",
+        "enhancedMaxAltitude",
+        "enhancedMinAltitude"
+      ]
+    },
+    {
+      "dataset": "fit_segment_laps_arrays",
+      "scope": "v2:fit_segment_laps_arrays:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "element_index",
+        "timeInHrZone",
+        "timeInSpeedZone",
+        "timeInCadenceZone",
+        "timeInPowerZone",
+        "avgLeftPowerPhase",
+        "avgLeftPowerPhasePeak",
+        "avgRightPowerPhase",
+        "avgRightPowerPhasePeak",
+        "avgPowerPosition",
+        "maxPowerPosition",
+        "avgCadencePosition",
+        "maxCadencePosition"
+      ]
+    },
+    {
+      "dataset": "fit_workouts",
+      "scope": "v2:fit_workouts:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "sport",
+        "numValidSteps",
+        "subSport",
+        "poolLength",
+        "poolLengthUnit"
+      ]
+    },
+    {
+      "dataset": "fit_workout_sessions",
+      "scope": "v2:fit_workout_sessions:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "sport",
+        "subSport",
+        "numValidSteps",
+        "firstStepIndex",
+        "poolLength",
+        "poolLengthUnit"
+      ]
+    },
+    {
+      "dataset": "fit_workout_steps",
+      "scope": "v2:fit_workout_steps:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "durationType",
+        "durationTime",
+        "durationDistance",
+        "durationHr",
+        "durationCalories",
+        "durationStep",
+        "durationPower",
+        "durationReps",
+        "targetType",
+        "targetSpeedZone",
+        "targetHrZone",
+        "targetCadenceZone",
+        "targetPowerZone",
+        "repeatSteps",
+        "repeatTime",
+        "repeatDistance",
+        "repeatCalories",
+        "repeatHr",
+        "repeatPower",
+        "targetStrokeType",
+        "customTargetSpeedLow",
+        "customTargetHeartRateLow",
+        "customTargetCadenceLow",
+        "customTargetPowerLow",
+        "customTargetSpeedHigh",
+        "customTargetHeartRateHigh",
+        "customTargetCadenceHigh",
+        "customTargetPowerHigh",
+        "intensity",
+        "equipment",
+        "exerciseCategory",
+        "exerciseName",
+        "exerciseWeight",
+        "weightDisplayUnit",
+        "secondaryTargetType",
+        "secondaryTargetSpeedZone",
+        "secondaryTargetHrZone",
+        "secondaryTargetCadenceZone",
+        "secondaryTargetPowerZone",
+        "secondaryTargetStrokeType",
+        "secondaryCustomTargetSpeedLow",
+        "secondaryCustomTargetHeartRateLow",
+        "secondaryCustomTargetCadenceLow",
+        "secondaryCustomTargetPowerLow",
+        "secondaryCustomTargetSpeedHigh",
+        "secondaryCustomTargetHeartRateHigh",
+        "secondaryCustomTargetCadenceHigh",
+        "secondaryCustomTargetPowerHigh"
+      ]
+    },
+    {
+      "dataset": "fit_exercise_codes",
+      "scope": "v2:fit_exercise_codes:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "exerciseCategory",
+        "exerciseName"
+      ]
+    },
+    {
+      "dataset": "fit_schedule",
+      "scope": "v2:fit_schedule:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timeCreated",
+        "completed",
+        "type"
+      ]
+    },
+    {
+      "dataset": "fit_monitoring_info",
+      "scope": "v2:fit_monitoring_info:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "restingMetabolicRate"
+      ]
+    },
+    {
+      "dataset": "fit_monitoring_in_arrays",
+      "scope": "v2:fit_monitoring_in_arrays:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "element_index",
+        "activityType",
+        "cyclesToDistance",
+        "cyclesToCalories"
+      ]
+    },
+    {
+      "dataset": "fit_hsa_events",
+      "scope": "v2:fit_hsa_events:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "eventId"
+      ]
+    },
+    {
+      "dataset": "fit_hsa_acceleration",
+      "scope": "v2:fit_hsa_acceleration:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "timestampMs",
+        "samplingInterval",
+        "timestamp32k"
+      ]
+    },
+    {
+      "dataset": "fit_hsa_accelerat_arrays",
+      "scope": "v2:fit_hsa_accelerat_arrays:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "element_index",
+        "accelX",
+        "accelY",
+        "accelZ"
+      ]
+    },
+    {
+      "dataset": "fit_hsa_gyro",
+      "scope": "v2:fit_hsa_gyro:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "timestampMs",
+        "samplingInterval",
+        "timestamp32k"
+      ]
+    },
+    {
+      "dataset": "fit_hsa_gyro_arrays",
+      "scope": "v2:fit_hsa_gyro_arrays:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "element_index",
+        "gyroX",
+        "gyroY",
+        "gyroZ"
+      ]
+    },
+    {
+      "dataset": "fit_accel_features",
+      "scope": "v2:fit_accel_features:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "time",
+        "energyTotal",
+        "zeroCrossCnt",
+        "instance",
+        "timeAboveThreshold"
+      ]
+    },
+    {
+      "dataset": "fit_raw_bbi",
+      "scope": "v2:fit_raw_bbi:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "timestampMs"
+      ]
+    },
+    {
+      "dataset": "fit_raw_bbi_arrays",
+      "scope": "v2:fit_raw_bbi_arrays:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "element_index",
+        "time",
+        "quality",
+        "gap"
+      ]
+    },
+    {
+      "dataset": "fit_shot_summary",
+      "scope": "v2:fit_shot_summary:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "minSpeed",
+        "maxSpeed",
+        "avgSpeed",
+        "shotCount",
+        "standardDeviation"
+      ]
+    },
+    {
+      "dataset": "fit_shot_samples",
+      "scope": "v2:fit_shot_samples:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "shotSpeed",
+        "shotNum"
+      ]
+    },
+    {
+      "dataset": "fit_tank_updates",
+      "scope": "v2:fit_tank_updates:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "pressure"
+      ]
+    },
+    {
+      "dataset": "fit_tank_summary",
+      "scope": "v2:fit_tank_summary:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "timestamp",
+        "startPressure",
+        "endPressure",
+        "volumeUsed"
       ]
     },
     {

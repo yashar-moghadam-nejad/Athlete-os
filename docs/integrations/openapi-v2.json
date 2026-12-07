@@ -487,6 +487,47 @@
           "fit_sleep_severity",
           "fit_nap_events",
           "fit_skin_temp",
+          "fit_zone_targets",
+          "fit_sport",
+          "fit_hr_zones",
+          "fit_speed_zones",
+          "fit_cadence_zones",
+          "fit_power_zones",
+          "fit_met_zones",
+          "fit_training_targets",
+          "fit_dive_gas",
+          "fit_goals",
+          "fit_weather",
+          "fit_weather_alerts",
+          "fit_gyro",
+          "fit_gyro_arrays",
+          "fit_acceleration",
+          "fit_acceleration_arrays",
+          "fit_magnetic",
+          "fit_magnetic_arrays",
+          "fit_barometer",
+          "fit_barometer_arrays",
+          "fit_segment_laps",
+          "fit_segment_laps_arrays",
+          "fit_workouts",
+          "fit_workout_sessions",
+          "fit_workout_steps",
+          "fit_exercise_codes",
+          "fit_schedule",
+          "fit_monitoring_info",
+          "fit_monitoring_in_arrays",
+          "fit_hsa_events",
+          "fit_hsa_acceleration",
+          "fit_hsa_accelerat_arrays",
+          "fit_hsa_gyro",
+          "fit_hsa_gyro_arrays",
+          "fit_accel_features",
+          "fit_raw_bbi",
+          "fit_raw_bbi_arrays",
+          "fit_shot_summary",
+          "fit_shot_samples",
+          "fit_tank_updates",
+          "fit_tank_summary",
           "sport_catalog"
         ]
       },
@@ -3096,9 +3137,11 @@
                       "activity_id",
                       "date",
                       "functionalThresholdPower",
+                      "hrCalcType",
                       "maxHeartRate",
                       "observed_at",
                       "ordinal",
+                      "pwrCalcType",
                       "record_id",
                       "restingHeartRate",
                       "sample_time",
@@ -3115,9 +3158,11 @@
                           "activity_id",
                           "date",
                           "functionalThresholdPower",
+                          "hrCalcType",
                           "maxHeartRate",
                           "observed_at",
                           "ordinal",
+                          "pwrCalcType",
                           "record_id",
                           "restingHeartRate",
                           "sample_time",
@@ -3136,9 +3181,11 @@
                           "activity_id",
                           "date",
                           "functionalThresholdPower",
+                          "hrCalcType",
                           "maxHeartRate",
                           "observed_at",
                           "ordinal",
+                          "pwrCalcType",
                           "record_id",
                           "restingHeartRate",
                           "sample_time",
@@ -3155,9 +3202,11 @@
                       "activity_id",
                       "date",
                       "functionalThresholdPower",
+                      "hrCalcType",
                       "maxHeartRate",
                       "observed_at",
                       "ordinal",
+                      "pwrCalcType",
                       "record_id",
                       "restingHeartRate",
                       "sample_time",
@@ -3455,6 +3504,7 @@
                       "frontGearShiftCount",
                       "intensityFactor",
                       "jumpCount",
+                      "leftRightBalance",
                       "levBatteryConsumption",
                       "maxAltitude",
                       "maxBallSpeed",
@@ -3493,6 +3543,7 @@
                       "ordinal",
                       "playerScore",
                       "poolLength",
+                      "poolLengthUnit",
                       "rearGearShiftCount",
                       "record_id",
                       "rmssdHrv",
@@ -3609,6 +3660,7 @@
                           "frontGearShiftCount",
                           "intensityFactor",
                           "jumpCount",
+                          "leftRightBalance",
                           "levBatteryConsumption",
                           "maxAltitude",
                           "maxBallSpeed",
@@ -3647,6 +3699,7 @@
                           "ordinal",
                           "playerScore",
                           "poolLength",
+                          "poolLengthUnit",
                           "rearGearShiftCount",
                           "record_id",
                           "rmssdHrv",
@@ -3765,6 +3818,7 @@
                           "frontGearShiftCount",
                           "intensityFactor",
                           "jumpCount",
+                          "leftRightBalance",
                           "levBatteryConsumption",
                           "maxAltitude",
                           "maxBallSpeed",
@@ -3803,6 +3857,7 @@
                           "ordinal",
                           "playerScore",
                           "poolLength",
+                          "poolLengthUnit",
                           "rearGearShiftCount",
                           "record_id",
                           "rmssdHrv",
@@ -3919,6 +3974,7 @@
                       "frontGearShiftCount",
                       "intensityFactor",
                       "jumpCount",
+                      "leftRightBalance",
                       "levBatteryConsumption",
                       "maxAltitude",
                       "maxBallSpeed",
@@ -3957,6 +4013,7 @@
                       "ordinal",
                       "playerScore",
                       "poolLength",
+                      "poolLengthUnit",
                       "rearGearShiftCount",
                       "record_id",
                       "rmssdHrv",
@@ -4234,6 +4291,7 @@
                       "intensity",
                       "jumpCount",
                       "lapTrigger",
+                      "leftRightBalance",
                       "levBatteryConsumption",
                       "maxAltitude",
                       "maxCadence",
@@ -4360,6 +4418,7 @@
                           "intensity",
                           "jumpCount",
                           "lapTrigger",
+                          "leftRightBalance",
                           "levBatteryConsumption",
                           "maxAltitude",
                           "maxCadence",
@@ -4488,6 +4547,7 @@
                           "intensity",
                           "jumpCount",
                           "lapTrigger",
+                          "leftRightBalance",
                           "levBatteryConsumption",
                           "maxAltitude",
                           "maxCadence",
@@ -4614,6 +4674,7 @@
                       "intensity",
                       "jumpCount",
                       "lapTrigger",
+                      "leftRightBalance",
                       "levBatteryConsumption",
                       "maxAltitude",
                       "maxCadence",
@@ -5121,6 +5182,7 @@
                       "heartRate",
                       "leftPco",
                       "leftPedalSmoothness",
+                      "leftRightBalance",
                       "leftTorqueEffectiveness",
                       "motorPower",
                       "n2Load",
@@ -5206,6 +5268,7 @@
                           "heartRate",
                           "leftPco",
                           "leftPedalSmoothness",
+                          "leftRightBalance",
                           "leftTorqueEffectiveness",
                           "motorPower",
                           "n2Load",
@@ -5293,6 +5356,7 @@
                           "heartRate",
                           "leftPco",
                           "leftPedalSmoothness",
+                          "leftRightBalance",
                           "leftTorqueEffectiveness",
                           "motorPower",
                           "n2Load",
@@ -5378,6 +5442,7 @@
                       "heartRate",
                       "leftPco",
                       "leftPedalSmoothness",
+                      "leftRightBalance",
                       "leftTorqueEffectiveness",
                       "motorPower",
                       "n2Load",
@@ -5545,10 +5610,13 @@
                       "cadHighAlert",
                       "cadLowAlert",
                       "calorieDurationAlert",
+                      "commTimeout",
                       "date",
                       "distanceDurationAlert",
+                      "diveAlert",
                       "event",
                       "eventType",
+                      "fitnessEquipmentState",
                       "frontGear",
                       "frontGearNum",
                       "hrHighAlert",
@@ -5560,16 +5628,19 @@
                       "powerLowAlert",
                       "radarThreatAvgApproachSpeed",
                       "radarThreatCount",
+                      "radarThreatLevelMax",
                       "radarThreatMaxApproachSpeed",
                       "rearGear",
                       "rearGearNum",
                       "record_id",
+                      "riderPosition",
                       "sample_time",
                       "score",
                       "speedHighAlert",
                       "speedLowAlert",
                       "startTimestamp",
                       "timeDurationAlert",
+                      "timerTrigger",
                       "timestamp",
                       "virtualPartnerSpeed"
                     ]
@@ -5588,10 +5659,13 @@
                           "cadHighAlert",
                           "cadLowAlert",
                           "calorieDurationAlert",
+                          "commTimeout",
                           "date",
                           "distanceDurationAlert",
+                          "diveAlert",
                           "event",
                           "eventType",
+                          "fitnessEquipmentState",
                           "frontGear",
                           "frontGearNum",
                           "hrHighAlert",
@@ -5603,16 +5677,19 @@
                           "powerLowAlert",
                           "radarThreatAvgApproachSpeed",
                           "radarThreatCount",
+                          "radarThreatLevelMax",
                           "radarThreatMaxApproachSpeed",
                           "rearGear",
                           "rearGearNum",
                           "record_id",
+                          "riderPosition",
                           "sample_time",
                           "score",
                           "speedHighAlert",
                           "speedLowAlert",
                           "startTimestamp",
                           "timeDurationAlert",
+                          "timerTrigger",
                           "timestamp",
                           "virtualPartnerSpeed"
                         ]
@@ -5633,10 +5710,13 @@
                           "cadHighAlert",
                           "cadLowAlert",
                           "calorieDurationAlert",
+                          "commTimeout",
                           "date",
                           "distanceDurationAlert",
+                          "diveAlert",
                           "event",
                           "eventType",
+                          "fitnessEquipmentState",
                           "frontGear",
                           "frontGearNum",
                           "hrHighAlert",
@@ -5648,16 +5728,19 @@
                           "powerLowAlert",
                           "radarThreatAvgApproachSpeed",
                           "radarThreatCount",
+                          "radarThreatLevelMax",
                           "radarThreatMaxApproachSpeed",
                           "rearGear",
                           "rearGearNum",
                           "record_id",
+                          "riderPosition",
                           "sample_time",
                           "score",
                           "speedHighAlert",
                           "speedLowAlert",
                           "startTimestamp",
                           "timeDurationAlert",
+                          "timerTrigger",
                           "timestamp",
                           "virtualPartnerSpeed"
                         ]
@@ -5676,10 +5759,13 @@
                       "cadHighAlert",
                       "cadLowAlert",
                       "calorieDurationAlert",
+                      "commTimeout",
                       "date",
                       "distanceDurationAlert",
+                      "diveAlert",
                       "event",
                       "eventType",
+                      "fitnessEquipmentState",
                       "frontGear",
                       "frontGearNum",
                       "hrHighAlert",
@@ -5691,16 +5777,19 @@
                       "powerLowAlert",
                       "radarThreatAvgApproachSpeed",
                       "radarThreatCount",
+                      "radarThreatLevelMax",
                       "radarThreatMaxApproachSpeed",
                       "rearGear",
                       "rearGearNum",
                       "record_id",
+                      "riderPosition",
                       "sample_time",
                       "score",
                       "speedHighAlert",
                       "speedLowAlert",
                       "startTimestamp",
                       "timeDurationAlert",
+                      "timerTrigger",
                       "timestamp",
                       "virtualPartnerSpeed"
                     ]
@@ -6015,6 +6104,7 @@
                     "enum": [
                       "activeTime",
                       "activity_id",
+                      "apneaDiscipline",
                       "avgAscentRate",
                       "avgCadence",
                       "avgCombinedPedalSmoothness",
@@ -6049,12 +6139,27 @@
                       "avgVertSpeed",
                       "avgVerticalOscillation",
                       "avgVerticalRatio",
+                      "climbGradeBrazilian",
+                      "climbGradeBritishAdjectival",
+                      "climbGradeBritishTechnical",
+                      "climbGradeDankyu",
+                      "climbGradeEwbank",
+                      "climbGradeFont",
+                      "climbGradeFrench",
+                      "climbGradeSaxon",
+                      "climbGradeUiaa",
                       "climbGradeValue",
+                      "climbGradeVermin",
+                      "climbGradeYds",
+                      "climbGradingScale",
+                      "climbSend",
                       "date",
+                      "diveSectionType",
                       "endTime",
                       "firstLapIndex",
                       "frontGearShiftCount",
                       "jumpCount",
+                      "leftRightBalance",
                       "maxAscentRate",
                       "maxCadence",
                       "maxDepth",
@@ -6085,9 +6190,11 @@
                       "rearGearShiftCount",
                       "record_id",
                       "sample_time",
+                      "splitType",
                       "sport",
                       "startElevation",
                       "startTime",
+                      "status",
                       "subSport",
                       "surfaceInterval",
                       "swimStroke",
@@ -6123,6 +6230,7 @@
                         "enum": [
                           "activeTime",
                           "activity_id",
+                          "apneaDiscipline",
                           "avgAscentRate",
                           "avgCadence",
                           "avgCombinedPedalSmoothness",
@@ -6157,12 +6265,27 @@
                           "avgVertSpeed",
                           "avgVerticalOscillation",
                           "avgVerticalRatio",
+                          "climbGradeBrazilian",
+                          "climbGradeBritishAdjectival",
+                          "climbGradeBritishTechnical",
+                          "climbGradeDankyu",
+                          "climbGradeEwbank",
+                          "climbGradeFont",
+                          "climbGradeFrench",
+                          "climbGradeSaxon",
+                          "climbGradeUiaa",
                           "climbGradeValue",
+                          "climbGradeVermin",
+                          "climbGradeYds",
+                          "climbGradingScale",
+                          "climbSend",
                           "date",
+                          "diveSectionType",
                           "endTime",
                           "firstLapIndex",
                           "frontGearShiftCount",
                           "jumpCount",
+                          "leftRightBalance",
                           "maxAscentRate",
                           "maxCadence",
                           "maxDepth",
@@ -6193,9 +6316,11 @@
                           "rearGearShiftCount",
                           "record_id",
                           "sample_time",
+                          "splitType",
                           "sport",
                           "startElevation",
                           "startTime",
+                          "status",
                           "subSport",
                           "surfaceInterval",
                           "swimStroke",
@@ -6233,6 +6358,7 @@
                         "enum": [
                           "activeTime",
                           "activity_id",
+                          "apneaDiscipline",
                           "avgAscentRate",
                           "avgCadence",
                           "avgCombinedPedalSmoothness",
@@ -6267,12 +6393,27 @@
                           "avgVertSpeed",
                           "avgVerticalOscillation",
                           "avgVerticalRatio",
+                          "climbGradeBrazilian",
+                          "climbGradeBritishAdjectival",
+                          "climbGradeBritishTechnical",
+                          "climbGradeDankyu",
+                          "climbGradeEwbank",
+                          "climbGradeFont",
+                          "climbGradeFrench",
+                          "climbGradeSaxon",
+                          "climbGradeUiaa",
                           "climbGradeValue",
+                          "climbGradeVermin",
+                          "climbGradeYds",
+                          "climbGradingScale",
+                          "climbSend",
                           "date",
+                          "diveSectionType",
                           "endTime",
                           "firstLapIndex",
                           "frontGearShiftCount",
                           "jumpCount",
+                          "leftRightBalance",
                           "maxAscentRate",
                           "maxCadence",
                           "maxDepth",
@@ -6303,9 +6444,11 @@
                           "rearGearShiftCount",
                           "record_id",
                           "sample_time",
+                          "splitType",
                           "sport",
                           "startElevation",
                           "startTime",
+                          "status",
                           "subSport",
                           "surfaceInterval",
                           "swimStroke",
@@ -6341,6 +6484,7 @@
                     "enum": [
                       "activeTime",
                       "activity_id",
+                      "apneaDiscipline",
                       "avgAscentRate",
                       "avgCadence",
                       "avgCombinedPedalSmoothness",
@@ -6375,12 +6519,27 @@
                       "avgVertSpeed",
                       "avgVerticalOscillation",
                       "avgVerticalRatio",
+                      "climbGradeBrazilian",
+                      "climbGradeBritishAdjectival",
+                      "climbGradeBritishTechnical",
+                      "climbGradeDankyu",
+                      "climbGradeEwbank",
+                      "climbGradeFont",
+                      "climbGradeFrench",
+                      "climbGradeSaxon",
+                      "climbGradeUiaa",
                       "climbGradeValue",
+                      "climbGradeVermin",
+                      "climbGradeYds",
+                      "climbGradingScale",
+                      "climbSend",
                       "date",
+                      "diveSectionType",
                       "endTime",
                       "firstLapIndex",
                       "frontGearShiftCount",
                       "jumpCount",
+                      "leftRightBalance",
                       "maxAscentRate",
                       "maxCadence",
                       "maxDepth",
@@ -6411,9 +6570,11 @@
                       "rearGearShiftCount",
                       "record_id",
                       "sample_time",
+                      "splitType",
                       "sport",
                       "startElevation",
                       "startTime",
+                      "status",
                       "subSport",
                       "surfaceInterval",
                       "swimStroke",
@@ -6594,8 +6755,21 @@
                       "avgVertSpeed",
                       "avgVerticalOscillation",
                       "avgVerticalRatio",
+                      "climbGradingScale",
+                      "climbMaxGradeBrazilian",
+                      "climbMaxGradeBritishAdjectival",
+                      "climbMaxGradeBritishTechnical",
+                      "climbMaxGradeDankyu",
+                      "climbMaxGradeEwbank",
+                      "climbMaxGradeFont",
+                      "climbMaxGradeFrench",
+                      "climbMaxGradeSaxon",
+                      "climbMaxGradeUiaa",
                       "climbMaxGradeValue",
+                      "climbMaxGradeVermin",
+                      "climbMaxGradeYds",
                       "date",
+                      "leftRightBalance",
                       "maxAscent",
                       "maxCadence",
                       "maxDistance",
@@ -6622,6 +6796,7 @@
                       "ordinal",
                       "record_id",
                       "sample_time",
+                      "splitType",
                       "sport",
                       "startTime",
                       "subSport",
@@ -6683,8 +6858,21 @@
                           "avgVertSpeed",
                           "avgVerticalOscillation",
                           "avgVerticalRatio",
+                          "climbGradingScale",
+                          "climbMaxGradeBrazilian",
+                          "climbMaxGradeBritishAdjectival",
+                          "climbMaxGradeBritishTechnical",
+                          "climbMaxGradeDankyu",
+                          "climbMaxGradeEwbank",
+                          "climbMaxGradeFont",
+                          "climbMaxGradeFrench",
+                          "climbMaxGradeSaxon",
+                          "climbMaxGradeUiaa",
                           "climbMaxGradeValue",
+                          "climbMaxGradeVermin",
+                          "climbMaxGradeYds",
                           "date",
+                          "leftRightBalance",
                           "maxAscent",
                           "maxCadence",
                           "maxDistance",
@@ -6711,6 +6899,7 @@
                           "ordinal",
                           "record_id",
                           "sample_time",
+                          "splitType",
                           "sport",
                           "startTime",
                           "subSport",
@@ -6774,8 +6963,21 @@
                           "avgVertSpeed",
                           "avgVerticalOscillation",
                           "avgVerticalRatio",
+                          "climbGradingScale",
+                          "climbMaxGradeBrazilian",
+                          "climbMaxGradeBritishAdjectival",
+                          "climbMaxGradeBritishTechnical",
+                          "climbMaxGradeDankyu",
+                          "climbMaxGradeEwbank",
+                          "climbMaxGradeFont",
+                          "climbMaxGradeFrench",
+                          "climbMaxGradeSaxon",
+                          "climbMaxGradeUiaa",
                           "climbMaxGradeValue",
+                          "climbMaxGradeVermin",
+                          "climbMaxGradeYds",
                           "date",
+                          "leftRightBalance",
                           "maxAscent",
                           "maxCadence",
                           "maxDistance",
@@ -6802,6 +7004,7 @@
                           "ordinal",
                           "record_id",
                           "sample_time",
+                          "splitType",
                           "sport",
                           "startTime",
                           "subSport",
@@ -6863,8 +7066,21 @@
                       "avgVertSpeed",
                       "avgVerticalOscillation",
                       "avgVerticalRatio",
+                      "climbGradingScale",
+                      "climbMaxGradeBrazilian",
+                      "climbMaxGradeBritishAdjectival",
+                      "climbMaxGradeBritishTechnical",
+                      "climbMaxGradeDankyu",
+                      "climbMaxGradeEwbank",
+                      "climbMaxGradeFont",
+                      "climbMaxGradeFrench",
+                      "climbMaxGradeSaxon",
+                      "climbMaxGradeUiaa",
                       "climbMaxGradeValue",
+                      "climbMaxGradeVermin",
+                      "climbMaxGradeYds",
                       "date",
+                      "leftRightBalance",
                       "maxAscent",
                       "maxCadence",
                       "maxDistance",
@@ -6891,6 +7107,7 @@
                       "ordinal",
                       "record_id",
                       "sample_time",
+                      "splitType",
                       "sport",
                       "startTime",
                       "subSport",
@@ -7468,6 +7685,8 @@
                       "activeCalories",
                       "activeTime",
                       "activeTime16",
+                      "activityLevel",
+                      "activitySubtype",
                       "activityType",
                       "activity_id",
                       "ascent",
@@ -7508,6 +7727,8 @@
                           "activeCalories",
                           "activeTime",
                           "activeTime16",
+                          "activityLevel",
+                          "activitySubtype",
                           "activityType",
                           "activity_id",
                           "ascent",
@@ -7550,6 +7771,8 @@
                           "activeCalories",
                           "activeTime",
                           "activeTime16",
+                          "activityLevel",
+                          "activitySubtype",
                           "activityType",
                           "activity_id",
                           "ascent",
@@ -7590,6 +7813,8 @@
                       "activeCalories",
                       "activeTime",
                       "activeTime16",
+                      "activityLevel",
+                      "activitySubtype",
                       "activityType",
                       "activity_id",
                       "ascent",
@@ -7807,6 +8032,7 @@
                     "enum": [
                       "activity_id",
                       "date",
+                      "mode",
                       "observed_at",
                       "ordinal",
                       "readingConfidence",
@@ -7824,6 +8050,7 @@
                         "enum": [
                           "activity_id",
                           "date",
+                          "mode",
                           "observed_at",
                           "ordinal",
                           "readingConfidence",
@@ -7843,6 +8070,7 @@
                         "enum": [
                           "activity_id",
                           "date",
+                          "mode",
                           "observed_at",
                           "ordinal",
                           "readingConfidence",
@@ -7860,6 +8088,7 @@
                     "enum": [
                       "activity_id",
                       "date",
+                      "mode",
                       "observed_at",
                       "ordinal",
                       "readingConfidence",
@@ -8138,12 +8367,15 @@
                   "items": {
                     "enum": [
                       "activity_id",
+                      "calibratedData",
                       "date",
+                      "hrSource",
                       "maxMetCategory",
                       "observed_at",
                       "ordinal",
                       "record_id",
                       "sample_time",
+                      "speedSource",
                       "sport",
                       "subSport",
                       "updateTime",
@@ -8157,12 +8389,15 @@
                       "field": {
                         "enum": [
                           "activity_id",
+                          "calibratedData",
                           "date",
+                          "hrSource",
                           "maxMetCategory",
                           "observed_at",
                           "ordinal",
                           "record_id",
                           "sample_time",
+                          "speedSource",
                           "sport",
                           "subSport",
                           "updateTime",
@@ -8178,12 +8413,15 @@
                       "field": {
                         "enum": [
                           "activity_id",
+                          "calibratedData",
                           "date",
+                          "hrSource",
                           "maxMetCategory",
                           "observed_at",
                           "ordinal",
                           "record_id",
                           "sample_time",
+                          "speedSource",
                           "sport",
                           "subSport",
                           "updateTime",
@@ -8197,12 +8435,15 @@
                   "items": {
                     "enum": [
                       "activity_id",
+                      "calibratedData",
                       "date",
+                      "hrSource",
                       "maxMetCategory",
                       "observed_at",
                       "ordinal",
                       "record_id",
                       "sample_time",
+                      "speedSource",
                       "sport",
                       "subSport",
                       "updateTime",
@@ -10397,10 +10638,13 @@
                       "date",
                       "endTime",
                       "endTimezoneOffset",
+                      "feedback",
+                      "isDeleted",
                       "observed_at",
                       "ordinal",
                       "record_id",
                       "sample_time",
+                      "source",
                       "startTime",
                       "startTimezoneOffset",
                       "timestamp",
@@ -10417,10 +10661,13 @@
                           "date",
                           "endTime",
                           "endTimezoneOffset",
+                          "feedback",
+                          "isDeleted",
                           "observed_at",
                           "ordinal",
                           "record_id",
                           "sample_time",
+                          "source",
                           "startTime",
                           "startTimezoneOffset",
                           "timestamp",
@@ -10439,10 +10686,13 @@
                           "date",
                           "endTime",
                           "endTimezoneOffset",
+                          "feedback",
+                          "isDeleted",
                           "observed_at",
                           "ordinal",
                           "record_id",
                           "sample_time",
+                          "source",
                           "startTime",
                           "startTimezoneOffset",
                           "timestamp",
@@ -10459,10 +10709,13 @@
                       "date",
                       "endTime",
                       "endTimezoneOffset",
+                      "feedback",
+                      "isDeleted",
                       "observed_at",
                       "ordinal",
                       "record_id",
                       "sample_time",
+                      "source",
                       "startTime",
                       "startTimezoneOffset",
                       "timestamp",
@@ -10555,6 +10808,4110 @@
                       "record_id",
                       "sample_time",
                       "timestamp"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_zone_targets"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "functionalThresholdPower",
+                      "hrCalcType",
+                      "maxHeartRate",
+                      "observed_at",
+                      "ordinal",
+                      "pwrCalcType",
+                      "record_id",
+                      "sample_time",
+                      "thresholdHeartRate"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "functionalThresholdPower",
+                          "hrCalcType",
+                          "maxHeartRate",
+                          "observed_at",
+                          "ordinal",
+                          "pwrCalcType",
+                          "record_id",
+                          "sample_time",
+                          "thresholdHeartRate"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "functionalThresholdPower",
+                          "hrCalcType",
+                          "maxHeartRate",
+                          "observed_at",
+                          "ordinal",
+                          "pwrCalcType",
+                          "record_id",
+                          "sample_time",
+                          "thresholdHeartRate"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "functionalThresholdPower",
+                      "hrCalcType",
+                      "maxHeartRate",
+                      "observed_at",
+                      "ordinal",
+                      "pwrCalcType",
+                      "record_id",
+                      "sample_time",
+                      "thresholdHeartRate"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_sport"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "sport",
+                      "subSport"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "sport",
+                          "subSport"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "sport",
+                          "subSport"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "sport",
+                      "subSport"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_hr_zones"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "highBpm",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "highBpm",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "highBpm",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "highBpm",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_speed_zones"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "highValue",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "highValue",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "highValue",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "highValue",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_cadence_zones"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "highValue",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "highValue",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "highValue",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "highValue",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_power_zones"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "highValue",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "highValue",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "highValue",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "highValue",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_met_zones"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "calories",
+                      "date",
+                      "fatCalories",
+                      "highBpm",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "calories",
+                          "date",
+                          "fatCalories",
+                          "highBpm",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "calories",
+                          "date",
+                          "fatCalories",
+                          "highBpm",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "calories",
+                      "date",
+                      "fatCalories",
+                      "highBpm",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_training_targets"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "preciseTargetSpeed",
+                      "record_id",
+                      "sample_time",
+                      "targetDistance",
+                      "targetSpeed",
+                      "targetTime"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "preciseTargetSpeed",
+                          "record_id",
+                          "sample_time",
+                          "targetDistance",
+                          "targetSpeed",
+                          "targetTime"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "preciseTargetSpeed",
+                          "record_id",
+                          "sample_time",
+                          "targetDistance",
+                          "targetSpeed",
+                          "targetTime"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "preciseTargetSpeed",
+                      "record_id",
+                      "sample_time",
+                      "targetDistance",
+                      "targetSpeed",
+                      "targetTime"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_dive_gas"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "heliumContent",
+                      "mode",
+                      "observed_at",
+                      "ordinal",
+                      "oxygenContent",
+                      "record_id",
+                      "sample_time",
+                      "status"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "heliumContent",
+                          "mode",
+                          "observed_at",
+                          "ordinal",
+                          "oxygenContent",
+                          "record_id",
+                          "sample_time",
+                          "status"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "heliumContent",
+                          "mode",
+                          "observed_at",
+                          "ordinal",
+                          "oxygenContent",
+                          "record_id",
+                          "sample_time",
+                          "status"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "heliumContent",
+                      "mode",
+                      "observed_at",
+                      "ordinal",
+                      "oxygenContent",
+                      "record_id",
+                      "sample_time",
+                      "status"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_goals"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "enabled",
+                      "endDate",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "recurrence",
+                      "recurrenceValue",
+                      "repeat",
+                      "sample_time",
+                      "source",
+                      "sport",
+                      "startDate",
+                      "subSport",
+                      "type",
+                      "value"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "enabled",
+                          "endDate",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "recurrence",
+                          "recurrenceValue",
+                          "repeat",
+                          "sample_time",
+                          "source",
+                          "sport",
+                          "startDate",
+                          "subSport",
+                          "type",
+                          "value"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "enabled",
+                          "endDate",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "recurrence",
+                          "recurrenceValue",
+                          "repeat",
+                          "sample_time",
+                          "source",
+                          "sport",
+                          "startDate",
+                          "subSport",
+                          "type",
+                          "value"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "enabled",
+                      "endDate",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "recurrence",
+                      "recurrenceValue",
+                      "repeat",
+                      "sample_time",
+                      "source",
+                      "sport",
+                      "startDate",
+                      "subSport",
+                      "type",
+                      "value"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_weather"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "condition",
+                      "date",
+                      "dayOfWeek",
+                      "highTemperature",
+                      "lowTemperature",
+                      "observedAtTime",
+                      "observed_at",
+                      "ordinal",
+                      "precipitationProbability",
+                      "record_id",
+                      "relativeHumidity",
+                      "sample_time",
+                      "temperature",
+                      "temperatureFeelsLike",
+                      "timestamp",
+                      "weatherReport",
+                      "windDirection",
+                      "windSpeed"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "condition",
+                          "date",
+                          "dayOfWeek",
+                          "highTemperature",
+                          "lowTemperature",
+                          "observedAtTime",
+                          "observed_at",
+                          "ordinal",
+                          "precipitationProbability",
+                          "record_id",
+                          "relativeHumidity",
+                          "sample_time",
+                          "temperature",
+                          "temperatureFeelsLike",
+                          "timestamp",
+                          "weatherReport",
+                          "windDirection",
+                          "windSpeed"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "condition",
+                          "date",
+                          "dayOfWeek",
+                          "highTemperature",
+                          "lowTemperature",
+                          "observedAtTime",
+                          "observed_at",
+                          "ordinal",
+                          "precipitationProbability",
+                          "record_id",
+                          "relativeHumidity",
+                          "sample_time",
+                          "temperature",
+                          "temperatureFeelsLike",
+                          "timestamp",
+                          "weatherReport",
+                          "windDirection",
+                          "windSpeed"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "condition",
+                      "date",
+                      "dayOfWeek",
+                      "highTemperature",
+                      "lowTemperature",
+                      "observedAtTime",
+                      "observed_at",
+                      "ordinal",
+                      "precipitationProbability",
+                      "record_id",
+                      "relativeHumidity",
+                      "sample_time",
+                      "temperature",
+                      "temperatureFeelsLike",
+                      "timestamp",
+                      "weatherReport",
+                      "windDirection",
+                      "windSpeed"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_weather_alerts"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "expireTime",
+                      "issueTime",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "severity",
+                      "timestamp",
+                      "type"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "expireTime",
+                          "issueTime",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "severity",
+                          "timestamp",
+                          "type"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "expireTime",
+                          "issueTime",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "severity",
+                          "timestamp",
+                          "type"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "expireTime",
+                      "issueTime",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "severity",
+                      "timestamp",
+                      "type"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_gyro"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp",
+                      "timestampMs"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp",
+                      "timestampMs"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_gyro_arrays"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "calibratedGyroX",
+                      "calibratedGyroY",
+                      "calibratedGyroZ",
+                      "date",
+                      "element_index",
+                      "gyroX",
+                      "gyroY",
+                      "gyroZ",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sampleTimeOffset",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "calibratedGyroX",
+                          "calibratedGyroY",
+                          "calibratedGyroZ",
+                          "date",
+                          "element_index",
+                          "gyroX",
+                          "gyroY",
+                          "gyroZ",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sampleTimeOffset",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "calibratedGyroX",
+                          "calibratedGyroY",
+                          "calibratedGyroZ",
+                          "date",
+                          "element_index",
+                          "gyroX",
+                          "gyroY",
+                          "gyroZ",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sampleTimeOffset",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "calibratedGyroX",
+                      "calibratedGyroY",
+                      "calibratedGyroZ",
+                      "date",
+                      "element_index",
+                      "gyroX",
+                      "gyroY",
+                      "gyroZ",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sampleTimeOffset",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_acceleration"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp",
+                      "timestampMs"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp",
+                      "timestampMs"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_acceleration_arrays"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "accelX",
+                      "accelY",
+                      "accelZ",
+                      "activity_id",
+                      "calibratedAccelX",
+                      "calibratedAccelY",
+                      "calibratedAccelZ",
+                      "compressedCalibratedAccelX",
+                      "compressedCalibratedAccelY",
+                      "compressedCalibratedAccelZ",
+                      "date",
+                      "element_index",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sampleTimeOffset",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "accelX",
+                          "accelY",
+                          "accelZ",
+                          "activity_id",
+                          "calibratedAccelX",
+                          "calibratedAccelY",
+                          "calibratedAccelZ",
+                          "compressedCalibratedAccelX",
+                          "compressedCalibratedAccelY",
+                          "compressedCalibratedAccelZ",
+                          "date",
+                          "element_index",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sampleTimeOffset",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "accelX",
+                          "accelY",
+                          "accelZ",
+                          "activity_id",
+                          "calibratedAccelX",
+                          "calibratedAccelY",
+                          "calibratedAccelZ",
+                          "compressedCalibratedAccelX",
+                          "compressedCalibratedAccelY",
+                          "compressedCalibratedAccelZ",
+                          "date",
+                          "element_index",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sampleTimeOffset",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "accelX",
+                      "accelY",
+                      "accelZ",
+                      "activity_id",
+                      "calibratedAccelX",
+                      "calibratedAccelY",
+                      "calibratedAccelZ",
+                      "compressedCalibratedAccelX",
+                      "compressedCalibratedAccelY",
+                      "compressedCalibratedAccelZ",
+                      "date",
+                      "element_index",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sampleTimeOffset",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_magnetic"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp",
+                      "timestampMs"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp",
+                      "timestampMs"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_magnetic_arrays"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "calibratedMagX",
+                      "calibratedMagY",
+                      "calibratedMagZ",
+                      "date",
+                      "element_index",
+                      "magX",
+                      "magY",
+                      "magZ",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sampleTimeOffset",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "calibratedMagX",
+                          "calibratedMagY",
+                          "calibratedMagZ",
+                          "date",
+                          "element_index",
+                          "magX",
+                          "magY",
+                          "magZ",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sampleTimeOffset",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "calibratedMagX",
+                          "calibratedMagY",
+                          "calibratedMagZ",
+                          "date",
+                          "element_index",
+                          "magX",
+                          "magY",
+                          "magZ",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sampleTimeOffset",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "calibratedMagX",
+                      "calibratedMagY",
+                      "calibratedMagZ",
+                      "date",
+                      "element_index",
+                      "magX",
+                      "magY",
+                      "magZ",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sampleTimeOffset",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_barometer"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp",
+                      "timestampMs"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp",
+                      "timestampMs"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_barometer_arrays"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "baroPres",
+                      "date",
+                      "element_index",
+                      "enhancedAltitude",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sampleTimeOffset",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "baroPres",
+                          "date",
+                          "element_index",
+                          "enhancedAltitude",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sampleTimeOffset",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "baroPres",
+                          "date",
+                          "element_index",
+                          "enhancedAltitude",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sampleTimeOffset",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "baroPres",
+                      "date",
+                      "element_index",
+                      "enhancedAltitude",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sampleTimeOffset",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_segment_laps"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activeTime",
+                      "activity_id",
+                      "avgAltitude",
+                      "avgCadence",
+                      "avgCombinedPedalSmoothness",
+                      "avgFlow",
+                      "avgFractionalCadence",
+                      "avgGrade",
+                      "avgGrit",
+                      "avgHeartRate",
+                      "avgLeftPco",
+                      "avgLeftPedalSmoothness",
+                      "avgLeftTorqueEffectiveness",
+                      "avgNegGrade",
+                      "avgNegVerticalSpeed",
+                      "avgPosGrade",
+                      "avgPosVerticalSpeed",
+                      "avgPower",
+                      "avgRightPco",
+                      "avgRightPedalSmoothness",
+                      "avgRightTorqueEffectiveness",
+                      "avgSpeed",
+                      "avgTemperature",
+                      "date",
+                      "enhancedAvgAltitude",
+                      "enhancedMaxAltitude",
+                      "enhancedMinAltitude",
+                      "event",
+                      "eventType",
+                      "frontGearShiftCount",
+                      "leftRightBalance",
+                      "maxAltitude",
+                      "maxCadence",
+                      "maxFractionalCadence",
+                      "maxHeartRate",
+                      "maxNegGrade",
+                      "maxNegVerticalSpeed",
+                      "maxPosGrade",
+                      "maxPosVerticalSpeed",
+                      "maxPower",
+                      "maxSpeed",
+                      "maxTemperature",
+                      "metabolicCalories",
+                      "minAltitude",
+                      "minHeartRate",
+                      "normalizedPower",
+                      "observed_at",
+                      "ordinal",
+                      "rearGearShiftCount",
+                      "record_id",
+                      "repetitionNum",
+                      "sample_time",
+                      "sport",
+                      "sportEvent",
+                      "standCount",
+                      "startTime",
+                      "status",
+                      "subSport",
+                      "timeStanding",
+                      "timestamp",
+                      "totalAscent",
+                      "totalCalories",
+                      "totalCycles",
+                      "totalDescent",
+                      "totalDistance",
+                      "totalElapsedTime",
+                      "totalFatCalories",
+                      "totalFlow",
+                      "totalFractionalAscent",
+                      "totalFractionalCycles",
+                      "totalFractionalDescent",
+                      "totalGrit",
+                      "totalMovingTime",
+                      "totalStrokes",
+                      "totalTimerTime",
+                      "totalWork"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activeTime",
+                          "activity_id",
+                          "avgAltitude",
+                          "avgCadence",
+                          "avgCombinedPedalSmoothness",
+                          "avgFlow",
+                          "avgFractionalCadence",
+                          "avgGrade",
+                          "avgGrit",
+                          "avgHeartRate",
+                          "avgLeftPco",
+                          "avgLeftPedalSmoothness",
+                          "avgLeftTorqueEffectiveness",
+                          "avgNegGrade",
+                          "avgNegVerticalSpeed",
+                          "avgPosGrade",
+                          "avgPosVerticalSpeed",
+                          "avgPower",
+                          "avgRightPco",
+                          "avgRightPedalSmoothness",
+                          "avgRightTorqueEffectiveness",
+                          "avgSpeed",
+                          "avgTemperature",
+                          "date",
+                          "enhancedAvgAltitude",
+                          "enhancedMaxAltitude",
+                          "enhancedMinAltitude",
+                          "event",
+                          "eventType",
+                          "frontGearShiftCount",
+                          "leftRightBalance",
+                          "maxAltitude",
+                          "maxCadence",
+                          "maxFractionalCadence",
+                          "maxHeartRate",
+                          "maxNegGrade",
+                          "maxNegVerticalSpeed",
+                          "maxPosGrade",
+                          "maxPosVerticalSpeed",
+                          "maxPower",
+                          "maxSpeed",
+                          "maxTemperature",
+                          "metabolicCalories",
+                          "minAltitude",
+                          "minHeartRate",
+                          "normalizedPower",
+                          "observed_at",
+                          "ordinal",
+                          "rearGearShiftCount",
+                          "record_id",
+                          "repetitionNum",
+                          "sample_time",
+                          "sport",
+                          "sportEvent",
+                          "standCount",
+                          "startTime",
+                          "status",
+                          "subSport",
+                          "timeStanding",
+                          "timestamp",
+                          "totalAscent",
+                          "totalCalories",
+                          "totalCycles",
+                          "totalDescent",
+                          "totalDistance",
+                          "totalElapsedTime",
+                          "totalFatCalories",
+                          "totalFlow",
+                          "totalFractionalAscent",
+                          "totalFractionalCycles",
+                          "totalFractionalDescent",
+                          "totalGrit",
+                          "totalMovingTime",
+                          "totalStrokes",
+                          "totalTimerTime",
+                          "totalWork"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activeTime",
+                          "activity_id",
+                          "avgAltitude",
+                          "avgCadence",
+                          "avgCombinedPedalSmoothness",
+                          "avgFlow",
+                          "avgFractionalCadence",
+                          "avgGrade",
+                          "avgGrit",
+                          "avgHeartRate",
+                          "avgLeftPco",
+                          "avgLeftPedalSmoothness",
+                          "avgLeftTorqueEffectiveness",
+                          "avgNegGrade",
+                          "avgNegVerticalSpeed",
+                          "avgPosGrade",
+                          "avgPosVerticalSpeed",
+                          "avgPower",
+                          "avgRightPco",
+                          "avgRightPedalSmoothness",
+                          "avgRightTorqueEffectiveness",
+                          "avgSpeed",
+                          "avgTemperature",
+                          "date",
+                          "enhancedAvgAltitude",
+                          "enhancedMaxAltitude",
+                          "enhancedMinAltitude",
+                          "event",
+                          "eventType",
+                          "frontGearShiftCount",
+                          "leftRightBalance",
+                          "maxAltitude",
+                          "maxCadence",
+                          "maxFractionalCadence",
+                          "maxHeartRate",
+                          "maxNegGrade",
+                          "maxNegVerticalSpeed",
+                          "maxPosGrade",
+                          "maxPosVerticalSpeed",
+                          "maxPower",
+                          "maxSpeed",
+                          "maxTemperature",
+                          "metabolicCalories",
+                          "minAltitude",
+                          "minHeartRate",
+                          "normalizedPower",
+                          "observed_at",
+                          "ordinal",
+                          "rearGearShiftCount",
+                          "record_id",
+                          "repetitionNum",
+                          "sample_time",
+                          "sport",
+                          "sportEvent",
+                          "standCount",
+                          "startTime",
+                          "status",
+                          "subSport",
+                          "timeStanding",
+                          "timestamp",
+                          "totalAscent",
+                          "totalCalories",
+                          "totalCycles",
+                          "totalDescent",
+                          "totalDistance",
+                          "totalElapsedTime",
+                          "totalFatCalories",
+                          "totalFlow",
+                          "totalFractionalAscent",
+                          "totalFractionalCycles",
+                          "totalFractionalDescent",
+                          "totalGrit",
+                          "totalMovingTime",
+                          "totalStrokes",
+                          "totalTimerTime",
+                          "totalWork"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activeTime",
+                      "activity_id",
+                      "avgAltitude",
+                      "avgCadence",
+                      "avgCombinedPedalSmoothness",
+                      "avgFlow",
+                      "avgFractionalCadence",
+                      "avgGrade",
+                      "avgGrit",
+                      "avgHeartRate",
+                      "avgLeftPco",
+                      "avgLeftPedalSmoothness",
+                      "avgLeftTorqueEffectiveness",
+                      "avgNegGrade",
+                      "avgNegVerticalSpeed",
+                      "avgPosGrade",
+                      "avgPosVerticalSpeed",
+                      "avgPower",
+                      "avgRightPco",
+                      "avgRightPedalSmoothness",
+                      "avgRightTorqueEffectiveness",
+                      "avgSpeed",
+                      "avgTemperature",
+                      "date",
+                      "enhancedAvgAltitude",
+                      "enhancedMaxAltitude",
+                      "enhancedMinAltitude",
+                      "event",
+                      "eventType",
+                      "frontGearShiftCount",
+                      "leftRightBalance",
+                      "maxAltitude",
+                      "maxCadence",
+                      "maxFractionalCadence",
+                      "maxHeartRate",
+                      "maxNegGrade",
+                      "maxNegVerticalSpeed",
+                      "maxPosGrade",
+                      "maxPosVerticalSpeed",
+                      "maxPower",
+                      "maxSpeed",
+                      "maxTemperature",
+                      "metabolicCalories",
+                      "minAltitude",
+                      "minHeartRate",
+                      "normalizedPower",
+                      "observed_at",
+                      "ordinal",
+                      "rearGearShiftCount",
+                      "record_id",
+                      "repetitionNum",
+                      "sample_time",
+                      "sport",
+                      "sportEvent",
+                      "standCount",
+                      "startTime",
+                      "status",
+                      "subSport",
+                      "timeStanding",
+                      "timestamp",
+                      "totalAscent",
+                      "totalCalories",
+                      "totalCycles",
+                      "totalDescent",
+                      "totalDistance",
+                      "totalElapsedTime",
+                      "totalFatCalories",
+                      "totalFlow",
+                      "totalFractionalAscent",
+                      "totalFractionalCycles",
+                      "totalFractionalDescent",
+                      "totalGrit",
+                      "totalMovingTime",
+                      "totalStrokes",
+                      "totalTimerTime",
+                      "totalWork"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_segment_laps_arrays"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "avgCadencePosition",
+                      "avgLeftPowerPhase",
+                      "avgLeftPowerPhasePeak",
+                      "avgPowerPosition",
+                      "avgRightPowerPhase",
+                      "avgRightPowerPhasePeak",
+                      "date",
+                      "element_index",
+                      "maxCadencePosition",
+                      "maxPowerPosition",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timeInCadenceZone",
+                      "timeInHrZone",
+                      "timeInPowerZone",
+                      "timeInSpeedZone"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "avgCadencePosition",
+                          "avgLeftPowerPhase",
+                          "avgLeftPowerPhasePeak",
+                          "avgPowerPosition",
+                          "avgRightPowerPhase",
+                          "avgRightPowerPhasePeak",
+                          "date",
+                          "element_index",
+                          "maxCadencePosition",
+                          "maxPowerPosition",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timeInCadenceZone",
+                          "timeInHrZone",
+                          "timeInPowerZone",
+                          "timeInSpeedZone"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "avgCadencePosition",
+                          "avgLeftPowerPhase",
+                          "avgLeftPowerPhasePeak",
+                          "avgPowerPosition",
+                          "avgRightPowerPhase",
+                          "avgRightPowerPhasePeak",
+                          "date",
+                          "element_index",
+                          "maxCadencePosition",
+                          "maxPowerPosition",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timeInCadenceZone",
+                          "timeInHrZone",
+                          "timeInPowerZone",
+                          "timeInSpeedZone"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "avgCadencePosition",
+                      "avgLeftPowerPhase",
+                      "avgLeftPowerPhasePeak",
+                      "avgPowerPosition",
+                      "avgRightPowerPhase",
+                      "avgRightPowerPhasePeak",
+                      "date",
+                      "element_index",
+                      "maxCadencePosition",
+                      "maxPowerPosition",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timeInCadenceZone",
+                      "timeInHrZone",
+                      "timeInPowerZone",
+                      "timeInSpeedZone"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_workouts"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "numValidSteps",
+                      "observed_at",
+                      "ordinal",
+                      "poolLength",
+                      "poolLengthUnit",
+                      "record_id",
+                      "sample_time",
+                      "sport",
+                      "subSport"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "numValidSteps",
+                          "observed_at",
+                          "ordinal",
+                          "poolLength",
+                          "poolLengthUnit",
+                          "record_id",
+                          "sample_time",
+                          "sport",
+                          "subSport"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "numValidSteps",
+                          "observed_at",
+                          "ordinal",
+                          "poolLength",
+                          "poolLengthUnit",
+                          "record_id",
+                          "sample_time",
+                          "sport",
+                          "subSport"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "numValidSteps",
+                      "observed_at",
+                      "ordinal",
+                      "poolLength",
+                      "poolLengthUnit",
+                      "record_id",
+                      "sample_time",
+                      "sport",
+                      "subSport"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_workout_sessions"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "firstStepIndex",
+                      "numValidSteps",
+                      "observed_at",
+                      "ordinal",
+                      "poolLength",
+                      "poolLengthUnit",
+                      "record_id",
+                      "sample_time",
+                      "sport",
+                      "subSport"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "firstStepIndex",
+                          "numValidSteps",
+                          "observed_at",
+                          "ordinal",
+                          "poolLength",
+                          "poolLengthUnit",
+                          "record_id",
+                          "sample_time",
+                          "sport",
+                          "subSport"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "firstStepIndex",
+                          "numValidSteps",
+                          "observed_at",
+                          "ordinal",
+                          "poolLength",
+                          "poolLengthUnit",
+                          "record_id",
+                          "sample_time",
+                          "sport",
+                          "subSport"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "firstStepIndex",
+                      "numValidSteps",
+                      "observed_at",
+                      "ordinal",
+                      "poolLength",
+                      "poolLengthUnit",
+                      "record_id",
+                      "sample_time",
+                      "sport",
+                      "subSport"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_workout_steps"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "customTargetCadenceHigh",
+                      "customTargetCadenceLow",
+                      "customTargetHeartRateHigh",
+                      "customTargetHeartRateLow",
+                      "customTargetPowerHigh",
+                      "customTargetPowerLow",
+                      "customTargetSpeedHigh",
+                      "customTargetSpeedLow",
+                      "date",
+                      "durationCalories",
+                      "durationDistance",
+                      "durationHr",
+                      "durationPower",
+                      "durationReps",
+                      "durationStep",
+                      "durationTime",
+                      "durationType",
+                      "equipment",
+                      "exerciseCategory",
+                      "exerciseName",
+                      "exerciseWeight",
+                      "intensity",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "repeatCalories",
+                      "repeatDistance",
+                      "repeatHr",
+                      "repeatPower",
+                      "repeatSteps",
+                      "repeatTime",
+                      "sample_time",
+                      "secondaryCustomTargetCadenceHigh",
+                      "secondaryCustomTargetCadenceLow",
+                      "secondaryCustomTargetHeartRateHigh",
+                      "secondaryCustomTargetHeartRateLow",
+                      "secondaryCustomTargetPowerHigh",
+                      "secondaryCustomTargetPowerLow",
+                      "secondaryCustomTargetSpeedHigh",
+                      "secondaryCustomTargetSpeedLow",
+                      "secondaryTargetCadenceZone",
+                      "secondaryTargetHrZone",
+                      "secondaryTargetPowerZone",
+                      "secondaryTargetSpeedZone",
+                      "secondaryTargetStrokeType",
+                      "secondaryTargetType",
+                      "targetCadenceZone",
+                      "targetHrZone",
+                      "targetPowerZone",
+                      "targetSpeedZone",
+                      "targetStrokeType",
+                      "targetType",
+                      "weightDisplayUnit"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "customTargetCadenceHigh",
+                          "customTargetCadenceLow",
+                          "customTargetHeartRateHigh",
+                          "customTargetHeartRateLow",
+                          "customTargetPowerHigh",
+                          "customTargetPowerLow",
+                          "customTargetSpeedHigh",
+                          "customTargetSpeedLow",
+                          "date",
+                          "durationCalories",
+                          "durationDistance",
+                          "durationHr",
+                          "durationPower",
+                          "durationReps",
+                          "durationStep",
+                          "durationTime",
+                          "durationType",
+                          "equipment",
+                          "exerciseCategory",
+                          "exerciseName",
+                          "exerciseWeight",
+                          "intensity",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "repeatCalories",
+                          "repeatDistance",
+                          "repeatHr",
+                          "repeatPower",
+                          "repeatSteps",
+                          "repeatTime",
+                          "sample_time",
+                          "secondaryCustomTargetCadenceHigh",
+                          "secondaryCustomTargetCadenceLow",
+                          "secondaryCustomTargetHeartRateHigh",
+                          "secondaryCustomTargetHeartRateLow",
+                          "secondaryCustomTargetPowerHigh",
+                          "secondaryCustomTargetPowerLow",
+                          "secondaryCustomTargetSpeedHigh",
+                          "secondaryCustomTargetSpeedLow",
+                          "secondaryTargetCadenceZone",
+                          "secondaryTargetHrZone",
+                          "secondaryTargetPowerZone",
+                          "secondaryTargetSpeedZone",
+                          "secondaryTargetStrokeType",
+                          "secondaryTargetType",
+                          "targetCadenceZone",
+                          "targetHrZone",
+                          "targetPowerZone",
+                          "targetSpeedZone",
+                          "targetStrokeType",
+                          "targetType",
+                          "weightDisplayUnit"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "customTargetCadenceHigh",
+                          "customTargetCadenceLow",
+                          "customTargetHeartRateHigh",
+                          "customTargetHeartRateLow",
+                          "customTargetPowerHigh",
+                          "customTargetPowerLow",
+                          "customTargetSpeedHigh",
+                          "customTargetSpeedLow",
+                          "date",
+                          "durationCalories",
+                          "durationDistance",
+                          "durationHr",
+                          "durationPower",
+                          "durationReps",
+                          "durationStep",
+                          "durationTime",
+                          "durationType",
+                          "equipment",
+                          "exerciseCategory",
+                          "exerciseName",
+                          "exerciseWeight",
+                          "intensity",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "repeatCalories",
+                          "repeatDistance",
+                          "repeatHr",
+                          "repeatPower",
+                          "repeatSteps",
+                          "repeatTime",
+                          "sample_time",
+                          "secondaryCustomTargetCadenceHigh",
+                          "secondaryCustomTargetCadenceLow",
+                          "secondaryCustomTargetHeartRateHigh",
+                          "secondaryCustomTargetHeartRateLow",
+                          "secondaryCustomTargetPowerHigh",
+                          "secondaryCustomTargetPowerLow",
+                          "secondaryCustomTargetSpeedHigh",
+                          "secondaryCustomTargetSpeedLow",
+                          "secondaryTargetCadenceZone",
+                          "secondaryTargetHrZone",
+                          "secondaryTargetPowerZone",
+                          "secondaryTargetSpeedZone",
+                          "secondaryTargetStrokeType",
+                          "secondaryTargetType",
+                          "targetCadenceZone",
+                          "targetHrZone",
+                          "targetPowerZone",
+                          "targetSpeedZone",
+                          "targetStrokeType",
+                          "targetType",
+                          "weightDisplayUnit"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "customTargetCadenceHigh",
+                      "customTargetCadenceLow",
+                      "customTargetHeartRateHigh",
+                      "customTargetHeartRateLow",
+                      "customTargetPowerHigh",
+                      "customTargetPowerLow",
+                      "customTargetSpeedHigh",
+                      "customTargetSpeedLow",
+                      "date",
+                      "durationCalories",
+                      "durationDistance",
+                      "durationHr",
+                      "durationPower",
+                      "durationReps",
+                      "durationStep",
+                      "durationTime",
+                      "durationType",
+                      "equipment",
+                      "exerciseCategory",
+                      "exerciseName",
+                      "exerciseWeight",
+                      "intensity",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "repeatCalories",
+                      "repeatDistance",
+                      "repeatHr",
+                      "repeatPower",
+                      "repeatSteps",
+                      "repeatTime",
+                      "sample_time",
+                      "secondaryCustomTargetCadenceHigh",
+                      "secondaryCustomTargetCadenceLow",
+                      "secondaryCustomTargetHeartRateHigh",
+                      "secondaryCustomTargetHeartRateLow",
+                      "secondaryCustomTargetPowerHigh",
+                      "secondaryCustomTargetPowerLow",
+                      "secondaryCustomTargetSpeedHigh",
+                      "secondaryCustomTargetSpeedLow",
+                      "secondaryTargetCadenceZone",
+                      "secondaryTargetHrZone",
+                      "secondaryTargetPowerZone",
+                      "secondaryTargetSpeedZone",
+                      "secondaryTargetStrokeType",
+                      "secondaryTargetType",
+                      "targetCadenceZone",
+                      "targetHrZone",
+                      "targetPowerZone",
+                      "targetSpeedZone",
+                      "targetStrokeType",
+                      "targetType",
+                      "weightDisplayUnit"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_exercise_codes"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "exerciseCategory",
+                      "exerciseName",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "exerciseCategory",
+                          "exerciseName",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "exerciseCategory",
+                          "exerciseName",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "exerciseCategory",
+                      "exerciseName",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_schedule"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "completed",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timeCreated",
+                      "type"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "completed",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timeCreated",
+                          "type"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "completed",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timeCreated",
+                          "type"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "completed",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timeCreated",
+                      "type"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_monitoring_info"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "restingMetabolicRate",
+                      "sample_time",
+                      "timestamp"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "restingMetabolicRate",
+                          "sample_time",
+                          "timestamp"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "restingMetabolicRate",
+                          "sample_time",
+                          "timestamp"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "restingMetabolicRate",
+                      "sample_time",
+                      "timestamp"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_monitoring_in_arrays"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activityType",
+                      "activity_id",
+                      "cyclesToCalories",
+                      "cyclesToDistance",
+                      "date",
+                      "element_index",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activityType",
+                          "activity_id",
+                          "cyclesToCalories",
+                          "cyclesToDistance",
+                          "date",
+                          "element_index",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activityType",
+                          "activity_id",
+                          "cyclesToCalories",
+                          "cyclesToDistance",
+                          "date",
+                          "element_index",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activityType",
+                      "activity_id",
+                      "cyclesToCalories",
+                      "cyclesToDistance",
+                      "date",
+                      "element_index",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_hsa_events"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "eventId",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "eventId",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "eventId",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "eventId",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_hsa_acceleration"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "samplingInterval",
+                      "timestamp",
+                      "timestamp32k",
+                      "timestampMs"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "samplingInterval",
+                          "timestamp",
+                          "timestamp32k",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "samplingInterval",
+                          "timestamp",
+                          "timestamp32k",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "samplingInterval",
+                      "timestamp",
+                      "timestamp32k",
+                      "timestampMs"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_hsa_accelerat_arrays"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "accelX",
+                      "accelY",
+                      "accelZ",
+                      "activity_id",
+                      "date",
+                      "element_index",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "accelX",
+                          "accelY",
+                          "accelZ",
+                          "activity_id",
+                          "date",
+                          "element_index",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "accelX",
+                          "accelY",
+                          "accelZ",
+                          "activity_id",
+                          "date",
+                          "element_index",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "accelX",
+                      "accelY",
+                      "accelZ",
+                      "activity_id",
+                      "date",
+                      "element_index",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_hsa_gyro"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "samplingInterval",
+                      "timestamp",
+                      "timestamp32k",
+                      "timestampMs"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "samplingInterval",
+                          "timestamp",
+                          "timestamp32k",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "samplingInterval",
+                          "timestamp",
+                          "timestamp32k",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "samplingInterval",
+                      "timestamp",
+                      "timestamp32k",
+                      "timestampMs"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_hsa_gyro_arrays"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "element_index",
+                      "gyroX",
+                      "gyroY",
+                      "gyroZ",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "element_index",
+                          "gyroX",
+                          "gyroY",
+                          "gyroZ",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "element_index",
+                          "gyroX",
+                          "gyroY",
+                          "gyroZ",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "element_index",
+                      "gyroX",
+                      "gyroY",
+                      "gyroZ",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_accel_features"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "energyTotal",
+                      "instance",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "time",
+                      "timeAboveThreshold",
+                      "timestamp",
+                      "zeroCrossCnt"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "energyTotal",
+                          "instance",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "time",
+                          "timeAboveThreshold",
+                          "timestamp",
+                          "zeroCrossCnt"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "energyTotal",
+                          "instance",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "time",
+                          "timeAboveThreshold",
+                          "timestamp",
+                          "zeroCrossCnt"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "energyTotal",
+                      "instance",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "time",
+                      "timeAboveThreshold",
+                      "timestamp",
+                      "zeroCrossCnt"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_raw_bbi"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp",
+                      "timestampMs"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "timestamp",
+                          "timestampMs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "timestamp",
+                      "timestampMs"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_raw_bbi_arrays"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "element_index",
+                      "gap",
+                      "observed_at",
+                      "ordinal",
+                      "quality",
+                      "record_id",
+                      "sample_time",
+                      "time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "element_index",
+                          "gap",
+                          "observed_at",
+                          "ordinal",
+                          "quality",
+                          "record_id",
+                          "sample_time",
+                          "time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "element_index",
+                          "gap",
+                          "observed_at",
+                          "ordinal",
+                          "quality",
+                          "record_id",
+                          "sample_time",
+                          "time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "element_index",
+                      "gap",
+                      "observed_at",
+                      "ordinal",
+                      "quality",
+                      "record_id",
+                      "sample_time",
+                      "time"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_shot_summary"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "avgSpeed",
+                      "date",
+                      "maxSpeed",
+                      "minSpeed",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "shotCount",
+                      "standardDeviation",
+                      "timestamp"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "avgSpeed",
+                          "date",
+                          "maxSpeed",
+                          "minSpeed",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "shotCount",
+                          "standardDeviation",
+                          "timestamp"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "avgSpeed",
+                          "date",
+                          "maxSpeed",
+                          "minSpeed",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "shotCount",
+                          "standardDeviation",
+                          "timestamp"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "avgSpeed",
+                      "date",
+                      "maxSpeed",
+                      "minSpeed",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "shotCount",
+                      "standardDeviation",
+                      "timestamp"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_shot_samples"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "shotNum",
+                      "shotSpeed",
+                      "timestamp"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "shotNum",
+                          "shotSpeed",
+                          "timestamp"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "shotNum",
+                          "shotSpeed",
+                          "timestamp"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "shotNum",
+                      "shotSpeed",
+                      "timestamp"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_tank_updates"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "pressure",
+                      "record_id",
+                      "sample_time",
+                      "timestamp"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "pressure",
+                          "record_id",
+                          "sample_time",
+                          "timestamp"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "observed_at",
+                          "ordinal",
+                          "pressure",
+                          "record_id",
+                          "sample_time",
+                          "timestamp"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "observed_at",
+                      "ordinal",
+                      "pressure",
+                      "record_id",
+                      "sample_time",
+                      "timestamp"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "fit_tank_summary"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "endPressure",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "startPressure",
+                      "timestamp",
+                      "volumeUsed"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "endPressure",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "startPressure",
+                          "timestamp",
+                          "volumeUsed"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "endPressure",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "startPressure",
+                          "timestamp",
+                          "volumeUsed"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "endPressure",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "startPressure",
+                      "timestamp",
+                      "volumeUsed"
                     ]
                   }
                 }
@@ -11132,6 +15489,211 @@
     },
     "fit_skin_temp": {
       "scope": "v2:fit_skin_temp:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_zone_targets": {
+      "scope": "v2:fit_zone_targets:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_sport": {
+      "scope": "v2:fit_sport:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_hr_zones": {
+      "scope": "v2:fit_hr_zones:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_speed_zones": {
+      "scope": "v2:fit_speed_zones:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_cadence_zones": {
+      "scope": "v2:fit_cadence_zones:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_power_zones": {
+      "scope": "v2:fit_power_zones:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_met_zones": {
+      "scope": "v2:fit_met_zones:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_training_targets": {
+      "scope": "v2:fit_training_targets:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_dive_gas": {
+      "scope": "v2:fit_dive_gas:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_goals": {
+      "scope": "v2:fit_goals:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_weather": {
+      "scope": "v2:fit_weather:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_weather_alerts": {
+      "scope": "v2:fit_weather_alerts:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_gyro": {
+      "scope": "v2:fit_gyro:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_gyro_arrays": {
+      "scope": "v2:fit_gyro_arrays:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_acceleration": {
+      "scope": "v2:fit_acceleration:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_acceleration_arrays": {
+      "scope": "v2:fit_acceleration_arrays:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_magnetic": {
+      "scope": "v2:fit_magnetic:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_magnetic_arrays": {
+      "scope": "v2:fit_magnetic_arrays:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_barometer": {
+      "scope": "v2:fit_barometer:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_barometer_arrays": {
+      "scope": "v2:fit_barometer_arrays:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_segment_laps": {
+      "scope": "v2:fit_segment_laps:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_segment_laps_arrays": {
+      "scope": "v2:fit_segment_laps_arrays:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_workouts": {
+      "scope": "v2:fit_workouts:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_workout_sessions": {
+      "scope": "v2:fit_workout_sessions:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_workout_steps": {
+      "scope": "v2:fit_workout_steps:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_exercise_codes": {
+      "scope": "v2:fit_exercise_codes:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_schedule": {
+      "scope": "v2:fit_schedule:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_monitoring_info": {
+      "scope": "v2:fit_monitoring_info:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_monitoring_in_arrays": {
+      "scope": "v2:fit_monitoring_in_arrays:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_hsa_events": {
+      "scope": "v2:fit_hsa_events:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_hsa_acceleration": {
+      "scope": "v2:fit_hsa_acceleration:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_hsa_accelerat_arrays": {
+      "scope": "v2:fit_hsa_accelerat_arrays:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_hsa_gyro": {
+      "scope": "v2:fit_hsa_gyro:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_hsa_gyro_arrays": {
+      "scope": "v2:fit_hsa_gyro_arrays:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_accel_features": {
+      "scope": "v2:fit_accel_features:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_raw_bbi": {
+      "scope": "v2:fit_raw_bbi:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_raw_bbi_arrays": {
+      "scope": "v2:fit_raw_bbi_arrays:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_shot_summary": {
+      "scope": "v2:fit_shot_summary:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_shot_samples": {
+      "scope": "v2:fit_shot_samples:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_tank_updates": {
+      "scope": "v2:fit_tank_updates:read",
+      "provider": true,
+      "live_available": false
+    },
+    "fit_tank_summary": {
+      "scope": "v2:fit_tank_summary:read",
       "provider": true,
       "live_available": false
     },

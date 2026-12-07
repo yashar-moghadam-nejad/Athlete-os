@@ -1,6 +1,6 @@
 // Explicit reviewed field allowlist from the pinned FIT SDK profile. Do not generate from arbitrary stored payloads.
 import type {Field} from "./registry.ts";
-export const fitDatasetNames=["fit_zone_summary","fit_zones","fit_activity","fit_sessions","fit_sessions_arrays","fit_laps","fit_laps_arrays","fit_lengths","fit_lengths_arrays","fit_samples","fit_samples_arrays","fit_events","fit_sets","fit_sets_arrays","fit_jumps","fit_splits","fit_splits_arrays","fit_split_summaries","fit_split_summari_arrays","fit_climbs","fit_totals","fit_weight","fit_blood_pressure","fit_monitoring","fit_monitoring_arrays","fit_monitoring_hr","fit_spo2","fit_hr","fit_hr_arrays","fit_stress","fit_max_met","fit_body_battery","fit_body_battery_arrays","fit_steps","fit_steps_arrays","fit_hsa_spo2","fit_hsa_spo2_arrays","fit_hsa_stress","fit_hsa_stress_arrays","fit_hsa_respiration","fit_hsa_respirati_arrays","fit_hsa_heart","fit_hsa_heart_arrays","fit_wrist_temperature","fit_wrist_tempera_arrays","fit_sleep_level","fit_dive_summary","fit_hrv_arrays","fit_beat_intervals","fit_beat_interval_arrays","fit_hrv_status","fit_hrv_values","fit_respiration","fit_sleep_assessment","fit_sleep_disruption","fit_sleep_severity","fit_nap_events","fit_skin_temp"] as const;
+export const fitDatasetNames=["fit_zone_summary","fit_zones","fit_activity","fit_sessions","fit_sessions_arrays","fit_laps","fit_laps_arrays","fit_lengths","fit_lengths_arrays","fit_samples","fit_samples_arrays","fit_events","fit_sets","fit_sets_arrays","fit_jumps","fit_splits","fit_splits_arrays","fit_split_summaries","fit_split_summari_arrays","fit_climbs","fit_totals","fit_weight","fit_blood_pressure","fit_monitoring","fit_monitoring_arrays","fit_monitoring_hr","fit_spo2","fit_hr","fit_hr_arrays","fit_stress","fit_max_met","fit_body_battery","fit_body_battery_arrays","fit_steps","fit_steps_arrays","fit_hsa_spo2","fit_hsa_spo2_arrays","fit_hsa_stress","fit_hsa_stress_arrays","fit_hsa_respiration","fit_hsa_respirati_arrays","fit_hsa_heart","fit_hsa_heart_arrays","fit_wrist_temperature","fit_wrist_tempera_arrays","fit_sleep_level","fit_dive_summary","fit_hrv_arrays","fit_beat_intervals","fit_beat_interval_arrays","fit_hrv_status","fit_hrv_values","fit_respiration","fit_sleep_assessment","fit_sleep_disruption","fit_sleep_severity","fit_nap_events","fit_skin_temp","fit_zone_targets","fit_sport","fit_hr_zones","fit_speed_zones","fit_cadence_zones","fit_power_zones","fit_met_zones","fit_training_targets","fit_dive_gas","fit_goals","fit_weather","fit_weather_alerts","fit_gyro","fit_gyro_arrays","fit_acceleration","fit_acceleration_arrays","fit_magnetic","fit_magnetic_arrays","fit_barometer","fit_barometer_arrays","fit_segment_laps","fit_segment_laps_arrays","fit_workouts","fit_workout_sessions","fit_workout_steps","fit_exercise_codes","fit_schedule","fit_monitoring_info","fit_monitoring_in_arrays","fit_hsa_events","fit_hsa_acceleration","fit_hsa_accelerat_arrays","fit_hsa_gyro","fit_hsa_gyro_arrays","fit_accel_features","fit_raw_bbi","fit_raw_bbi_arrays","fit_shot_summary","fit_shot_samples","fit_tank_updates","fit_tank_summary"] as const;
 export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolean;fields:Field[]}>>=Object.freeze({
   "fit_zone_summary": {
     "series": "timeInZoneMesgs",
@@ -44,6 +44,22 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "unit": null,
         "definition": "FIT 21.223.0 timeInZoneMesgs.functionalThresholdPower",
         "source": "GarminSample.attributes.functionalThresholdPower",
+        "nullable": true
+      },
+      {
+        "id": "hrCalcType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 timeInZoneMesgs.hrCalcType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.hrCalcType",
+        "nullable": true
+      },
+      {
+        "id": "pwrCalcType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 timeInZoneMesgs.pwrCalcType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.pwrCalcType",
         "nullable": true
       }
     ]
@@ -1303,6 +1319,22 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "definition": "FIT 21.223.0 sessionMesgs.avgGradeAdjustedSpeed",
         "source": "GarminSample.attributes.avgGradeAdjustedSpeed",
         "nullable": true
+      },
+      {
+        "id": "leftRightBalance",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 sessionMesgs.leftRightBalance; SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.leftRightBalance",
+        "nullable": true
+      },
+      {
+        "id": "poolLengthUnit",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 sessionMesgs.poolLengthUnit; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.poolLengthUnit",
+        "nullable": true
       }
     ]
   },
@@ -2379,6 +2411,14 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "definition": "FIT 21.223.0 lapMesgs.avgGradeAdjustedSpeed",
         "source": "GarminSample.attributes.avgGradeAdjustedSpeed",
         "nullable": true
+      },
+      {
+        "id": "leftRightBalance",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 lapMesgs.leftRightBalance; SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.leftRightBalance",
+        "nullable": true
       }
     ]
   },
@@ -3315,6 +3355,14 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "definition": "FIT 21.223.0 recordMesgs.coreTemperature",
         "source": "GarminSample.attributes.coreTemperature",
         "nullable": true
+      },
+      {
+        "id": "leftRightBalance",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 recordMesgs.leftRightBalance; SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.leftRightBalance",
+        "nullable": true
       }
     ]
   },
@@ -3606,6 +3654,54 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "unit": "m/s",
         "definition": "FIT 21.223.0 eventMesgs.radarThreatMaxApproachSpeed",
         "source": "GarminSample.attributes.radarThreatMaxApproachSpeed",
+        "nullable": true
+      },
+      {
+        "id": "timerTrigger",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 eventMesgs.timerTrigger (expanded subfield of data); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.timerTrigger",
+        "nullable": true
+      },
+      {
+        "id": "fitnessEquipmentState",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 eventMesgs.fitnessEquipmentState (expanded subfield of data); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.fitnessEquipmentState",
+        "nullable": true
+      },
+      {
+        "id": "riderPosition",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 eventMesgs.riderPosition (expanded subfield of data); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.riderPosition",
+        "nullable": true
+      },
+      {
+        "id": "commTimeout",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 eventMesgs.commTimeout (expanded subfield of data); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.commTimeout",
+        "nullable": true
+      },
+      {
+        "id": "diveAlert",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 eventMesgs.diveAlert (expanded subfield of data); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.diveAlert",
+        "nullable": true
+      },
+      {
+        "id": "radarThreatLevelMax",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 eventMesgs.radarThreatLevelMax; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.radarThreatLevelMax",
         "nullable": true
       }
     ]
@@ -4527,6 +4623,150 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "definition": "FIT 21.223.0 splitMesgs.rearGearShiftCount",
         "source": "GarminSample.attributes.rearGearShiftCount",
         "nullable": true
+      },
+      {
+        "id": "splitType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.splitType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.splitType",
+        "nullable": true
+      },
+      {
+        "id": "leftRightBalance",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.leftRightBalance; SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.leftRightBalance",
+        "nullable": true
+      },
+      {
+        "id": "climbGradingScale",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradingScale; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradingScale",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeYds",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeYds (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeYds",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeUiaa",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeUiaa (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeUiaa",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeFrench",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeFrench (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeFrench",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeBritishAdjectival",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeBritishAdjectival (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeBritishAdjectival",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeBritishTechnical",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeBritishTechnical (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeBritishTechnical",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeEwbank",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeEwbank (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeEwbank",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeBrazilian",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeBrazilian (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeBrazilian",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeSaxon",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeSaxon (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeSaxon",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeVermin",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeVermin (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeVermin",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeFont",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeFont (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeFont",
+        "nullable": true
+      },
+      {
+        "id": "climbGradeDankyu",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbGradeDankyu (expanded subfield of climbGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradeDankyu",
+        "nullable": true
+      },
+      {
+        "id": "status",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.status; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.status",
+        "nullable": true
+      },
+      {
+        "id": "climbSend",
+        "type": "boolean",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.climbSend; explicit boolean or SDK 0/1 or true/false label",
+        "source": "GarminSample.attributes.climbSend",
+        "nullable": true
+      },
+      {
+        "id": "diveSectionType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.diveSectionType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.diveSectionType",
+        "nullable": true
+      },
+      {
+        "id": "apneaDiscipline",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitMesgs.apneaDiscipline; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.apneaDiscipline",
+        "nullable": true
       }
     ]
   },
@@ -5195,6 +5435,118 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "definition": "FIT 21.223.0 splitSummaryMesgs.maxTotalTimerTime",
         "source": "GarminSample.attributes.maxTotalTimerTime",
         "nullable": true
+      },
+      {
+        "id": "splitType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.splitType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.splitType",
+        "nullable": true
+      },
+      {
+        "id": "leftRightBalance",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.leftRightBalance; SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.leftRightBalance",
+        "nullable": true
+      },
+      {
+        "id": "climbGradingScale",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbGradingScale; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbGradingScale",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeYds",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeYds (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeYds",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeUiaa",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeUiaa (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeUiaa",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeFrench",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeFrench (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeFrench",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeBritishAdjectival",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeBritishAdjectival (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeBritishAdjectival",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeBritishTechnical",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeBritishTechnical (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeBritishTechnical",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeEwbank",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeEwbank (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeEwbank",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeBrazilian",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeBrazilian (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeBrazilian",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeSaxon",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeSaxon (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeSaxon",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeVermin",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeVermin (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeVermin",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeFont",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeFont (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeFont",
+        "nullable": true
+      },
+      {
+        "id": "climbMaxGradeDankyu",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 splitSummaryMesgs.climbMaxGradeDankyu (expanded subfield of climbMaxGradeValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.climbMaxGradeDankyu",
+        "nullable": true
       }
     ]
   },
@@ -5783,6 +6135,22 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "definition": "FIT 21.223.0 monitoringMesgs.pushes",
         "source": "GarminSample.attributes.pushes",
         "nullable": true
+      },
+      {
+        "id": "activitySubtype",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 monitoringMesgs.activitySubtype; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.activitySubtype",
+        "nullable": true
+      },
+      {
+        "id": "activityLevel",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 monitoringMesgs.activityLevel; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.activityLevel",
+        "nullable": true
       }
     ]
   },
@@ -5864,6 +6232,14 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "unit": null,
         "definition": "FIT 21.223.0 spo2DataMesgs.readingConfidence",
         "source": "GarminSample.attributes.readingConfidence",
+        "nullable": true
+      },
+      {
+        "id": "mode",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 spo2DataMesgs.mode; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.mode",
         "nullable": true
       }
     ]
@@ -5992,6 +6368,30 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "unit": null,
         "definition": "FIT 21.223.0 maxMetDataMesgs.maxMetCategory; provider code, not an inferred label",
         "source": "GarminSample.attributes.maxMetCategory",
+        "nullable": true
+      },
+      {
+        "id": "calibratedData",
+        "type": "boolean",
+        "unit": null,
+        "definition": "FIT 21.223.0 maxMetDataMesgs.calibratedData; explicit boolean or SDK 0/1 or true/false label",
+        "source": "GarminSample.attributes.calibratedData",
+        "nullable": true
+      },
+      {
+        "id": "hrSource",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 maxMetDataMesgs.hrSource; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.hrSource",
+        "nullable": true
+      },
+      {
+        "id": "speedSource",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 maxMetDataMesgs.speedSource; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.speedSource",
         "nullable": true
       }
     ]
@@ -6925,6 +7325,30 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "definition": "FIT 21.223.0 napEventMesgs.updateTimestamp",
         "source": "GarminSample.attributes.updateTimestamp",
         "nullable": true
+      },
+      {
+        "id": "feedback",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 napEventMesgs.feedback; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.feedback",
+        "nullable": true
+      },
+      {
+        "id": "isDeleted",
+        "type": "boolean",
+        "unit": null,
+        "definition": "FIT 21.223.0 napEventMesgs.isDeleted; explicit boolean or SDK 0/1 or true/false label",
+        "source": "GarminSample.attributes.isDeleted",
+        "nullable": true
+      },
+      {
+        "id": "source",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 napEventMesgs.source; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.source",
+        "nullable": true
       }
     ]
   },
@@ -6962,6 +7386,2556 @@ export const fitDefinitions:Readonly<Record<string,{series:string;indexed:boolea
         "unit": null,
         "definition": "FIT 21.223.0 skinTempOvernightMesgs.nightlyValue",
         "source": "GarminSample.attributes.nightlyValue",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_zone_targets": {
+    "series": "zonesTargetMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "maxHeartRate",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 zonesTargetMesgs.maxHeartRate",
+        "source": "GarminSample.attributes.maxHeartRate",
+        "nullable": true
+      },
+      {
+        "id": "thresholdHeartRate",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 zonesTargetMesgs.thresholdHeartRate",
+        "source": "GarminSample.attributes.thresholdHeartRate",
+        "nullable": true
+      },
+      {
+        "id": "functionalThresholdPower",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 zonesTargetMesgs.functionalThresholdPower",
+        "source": "GarminSample.attributes.functionalThresholdPower",
+        "nullable": true
+      },
+      {
+        "id": "hrCalcType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 zonesTargetMesgs.hrCalcType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.hrCalcType",
+        "nullable": true
+      },
+      {
+        "id": "pwrCalcType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 zonesTargetMesgs.pwrCalcType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.pwrCalcType",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_sport": {
+    "series": "sportMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "sport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 sportMesgs.sport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.sport",
+        "nullable": true
+      },
+      {
+        "id": "subSport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 sportMesgs.subSport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.subSport",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_hr_zones": {
+    "series": "hrZoneMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "highBpm",
+        "type": "number",
+        "unit": "bpm",
+        "definition": "FIT 21.223.0 hrZoneMesgs.highBpm",
+        "source": "GarminSample.attributes.highBpm",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_speed_zones": {
+    "series": "speedZoneMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "highValue",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 speedZoneMesgs.highValue",
+        "source": "GarminSample.attributes.highValue",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_cadence_zones": {
+    "series": "cadenceZoneMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "highValue",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 cadenceZoneMesgs.highValue",
+        "source": "GarminSample.attributes.highValue",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_power_zones": {
+    "series": "powerZoneMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "highValue",
+        "type": "number",
+        "unit": "W",
+        "definition": "FIT 21.223.0 powerZoneMesgs.highValue",
+        "source": "GarminSample.attributes.highValue",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_met_zones": {
+    "series": "metZoneMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "highBpm",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 metZoneMesgs.highBpm",
+        "source": "GarminSample.attributes.highBpm",
+        "nullable": true
+      },
+      {
+        "id": "calories",
+        "type": "number",
+        "unit": "kcal / min",
+        "definition": "FIT 21.223.0 metZoneMesgs.calories",
+        "source": "GarminSample.attributes.calories",
+        "nullable": true
+      },
+      {
+        "id": "fatCalories",
+        "type": "number",
+        "unit": "kcal / min",
+        "definition": "FIT 21.223.0 metZoneMesgs.fatCalories",
+        "source": "GarminSample.attributes.fatCalories",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_training_targets": {
+    "series": "trainingSettingsMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "targetDistance",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 trainingSettingsMesgs.targetDistance",
+        "source": "GarminSample.attributes.targetDistance",
+        "nullable": true
+      },
+      {
+        "id": "targetSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 trainingSettingsMesgs.targetSpeed",
+        "source": "GarminSample.attributes.targetSpeed",
+        "nullable": true
+      },
+      {
+        "id": "targetTime",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 trainingSettingsMesgs.targetTime",
+        "source": "GarminSample.attributes.targetTime",
+        "nullable": true
+      },
+      {
+        "id": "preciseTargetSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 trainingSettingsMesgs.preciseTargetSpeed",
+        "source": "GarminSample.attributes.preciseTargetSpeed",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_dive_gas": {
+    "series": "diveGasMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "heliumContent",
+        "type": "number",
+        "unit": "percent",
+        "definition": "FIT 21.223.0 diveGasMesgs.heliumContent",
+        "source": "GarminSample.attributes.heliumContent",
+        "nullable": true
+      },
+      {
+        "id": "oxygenContent",
+        "type": "number",
+        "unit": "percent",
+        "definition": "FIT 21.223.0 diveGasMesgs.oxygenContent",
+        "source": "GarminSample.attributes.oxygenContent",
+        "nullable": true
+      },
+      {
+        "id": "status",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 diveGasMesgs.status; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.status",
+        "nullable": true
+      },
+      {
+        "id": "mode",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 diveGasMesgs.mode; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.mode",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_goals": {
+    "series": "goalMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "sport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 goalMesgs.sport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.sport",
+        "nullable": true
+      },
+      {
+        "id": "subSport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 goalMesgs.subSport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.subSport",
+        "nullable": true
+      },
+      {
+        "id": "startDate",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 goalMesgs.startDate",
+        "source": "GarminSample.attributes.startDate",
+        "nullable": true
+      },
+      {
+        "id": "endDate",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 goalMesgs.endDate",
+        "source": "GarminSample.attributes.endDate",
+        "nullable": true
+      },
+      {
+        "id": "type",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 goalMesgs.type; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.type",
+        "nullable": true
+      },
+      {
+        "id": "value",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 goalMesgs.value",
+        "source": "GarminSample.attributes.value",
+        "nullable": true
+      },
+      {
+        "id": "repeat",
+        "type": "boolean",
+        "unit": null,
+        "definition": "FIT 21.223.0 goalMesgs.repeat; explicit boolean or SDK 0/1 or true/false label",
+        "source": "GarminSample.attributes.repeat",
+        "nullable": true
+      },
+      {
+        "id": "recurrence",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 goalMesgs.recurrence; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.recurrence",
+        "nullable": true
+      },
+      {
+        "id": "recurrenceValue",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 goalMesgs.recurrenceValue",
+        "source": "GarminSample.attributes.recurrenceValue",
+        "nullable": true
+      },
+      {
+        "id": "enabled",
+        "type": "boolean",
+        "unit": null,
+        "definition": "FIT 21.223.0 goalMesgs.enabled; explicit boolean or SDK 0/1 or true/false label",
+        "source": "GarminSample.attributes.enabled",
+        "nullable": true
+      },
+      {
+        "id": "source",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 goalMesgs.source; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.source",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_weather": {
+    "series": "weatherConditionsMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "weatherReport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.weatherReport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.weatherReport",
+        "nullable": true
+      },
+      {
+        "id": "temperature",
+        "type": "number",
+        "unit": "°C",
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.temperature",
+        "source": "GarminSample.attributes.temperature",
+        "nullable": true
+      },
+      {
+        "id": "condition",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.condition; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.condition",
+        "nullable": true
+      },
+      {
+        "id": "windDirection",
+        "type": "number",
+        "unit": "degrees",
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.windDirection",
+        "source": "GarminSample.attributes.windDirection",
+        "nullable": true
+      },
+      {
+        "id": "windSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.windSpeed",
+        "source": "GarminSample.attributes.windSpeed",
+        "nullable": true
+      },
+      {
+        "id": "precipitationProbability",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.precipitationProbability",
+        "source": "GarminSample.attributes.precipitationProbability",
+        "nullable": true
+      },
+      {
+        "id": "temperatureFeelsLike",
+        "type": "number",
+        "unit": "°C",
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.temperatureFeelsLike",
+        "source": "GarminSample.attributes.temperatureFeelsLike",
+        "nullable": true
+      },
+      {
+        "id": "relativeHumidity",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.relativeHumidity",
+        "source": "GarminSample.attributes.relativeHumidity",
+        "nullable": true
+      },
+      {
+        "id": "observedAtTime",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.observedAtTime",
+        "source": "GarminSample.attributes.observedAtTime",
+        "nullable": true
+      },
+      {
+        "id": "dayOfWeek",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.dayOfWeek; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.dayOfWeek",
+        "nullable": true
+      },
+      {
+        "id": "highTemperature",
+        "type": "number",
+        "unit": "°C",
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.highTemperature",
+        "source": "GarminSample.attributes.highTemperature",
+        "nullable": true
+      },
+      {
+        "id": "lowTemperature",
+        "type": "number",
+        "unit": "°C",
+        "definition": "FIT 21.223.0 weatherConditionsMesgs.lowTemperature",
+        "source": "GarminSample.attributes.lowTemperature",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_weather_alerts": {
+    "series": "weatherAlertMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 weatherAlertMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "issueTime",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 weatherAlertMesgs.issueTime",
+        "source": "GarminSample.attributes.issueTime",
+        "nullable": true
+      },
+      {
+        "id": "expireTime",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 weatherAlertMesgs.expireTime",
+        "source": "GarminSample.attributes.expireTime",
+        "nullable": true
+      },
+      {
+        "id": "severity",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 weatherAlertMesgs.severity; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.severity",
+        "nullable": true
+      },
+      {
+        "id": "type",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 weatherAlertMesgs.type; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.type",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_gyro": {
+    "series": "gyroscopeDataMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 gyroscopeDataMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "timestampMs",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 gyroscopeDataMesgs.timestampMs",
+        "source": "GarminSample.attributes.timestampMs",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_gyro_arrays": {
+    "series": "gyroscopeDataMesgs",
+    "indexed": true,
+    "fields": [
+      {
+        "id": "element_index",
+        "type": "integer",
+        "unit": "count",
+        "definition": "Zero-based index within each original array; no alignment between unrelated arrays is inferred.",
+        "source": "GarminSample.attributes array index",
+        "nullable": false
+      },
+      {
+        "id": "sampleTimeOffset",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 gyroscopeDataMesgs.sampleTimeOffset at the original array index",
+        "source": "GarminSample.attributes.sampleTimeOffset",
+        "nullable": true
+      },
+      {
+        "id": "gyroX",
+        "type": "number",
+        "unit": "counts",
+        "definition": "FIT 21.223.0 gyroscopeDataMesgs.gyroX at the original array index",
+        "source": "GarminSample.attributes.gyroX",
+        "nullable": true
+      },
+      {
+        "id": "gyroY",
+        "type": "number",
+        "unit": "counts",
+        "definition": "FIT 21.223.0 gyroscopeDataMesgs.gyroY at the original array index",
+        "source": "GarminSample.attributes.gyroY",
+        "nullable": true
+      },
+      {
+        "id": "gyroZ",
+        "type": "number",
+        "unit": "counts",
+        "definition": "FIT 21.223.0 gyroscopeDataMesgs.gyroZ at the original array index",
+        "source": "GarminSample.attributes.gyroZ",
+        "nullable": true
+      },
+      {
+        "id": "calibratedGyroX",
+        "type": "number",
+        "unit": "deg/s",
+        "definition": "FIT 21.223.0 gyroscopeDataMesgs.calibratedGyroX at the original array index",
+        "source": "GarminSample.attributes.calibratedGyroX",
+        "nullable": true
+      },
+      {
+        "id": "calibratedGyroY",
+        "type": "number",
+        "unit": "deg/s",
+        "definition": "FIT 21.223.0 gyroscopeDataMesgs.calibratedGyroY at the original array index",
+        "source": "GarminSample.attributes.calibratedGyroY",
+        "nullable": true
+      },
+      {
+        "id": "calibratedGyroZ",
+        "type": "number",
+        "unit": "deg/s",
+        "definition": "FIT 21.223.0 gyroscopeDataMesgs.calibratedGyroZ at the original array index",
+        "source": "GarminSample.attributes.calibratedGyroZ",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_acceleration": {
+    "series": "accelerometerDataMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "timestampMs",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.timestampMs",
+        "source": "GarminSample.attributes.timestampMs",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_acceleration_arrays": {
+    "series": "accelerometerDataMesgs",
+    "indexed": true,
+    "fields": [
+      {
+        "id": "element_index",
+        "type": "integer",
+        "unit": "count",
+        "definition": "Zero-based index within each original array; no alignment between unrelated arrays is inferred.",
+        "source": "GarminSample.attributes array index",
+        "nullable": false
+      },
+      {
+        "id": "sampleTimeOffset",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.sampleTimeOffset at the original array index",
+        "source": "GarminSample.attributes.sampleTimeOffset",
+        "nullable": true
+      },
+      {
+        "id": "accelX",
+        "type": "number",
+        "unit": "counts",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.accelX at the original array index",
+        "source": "GarminSample.attributes.accelX",
+        "nullable": true
+      },
+      {
+        "id": "accelY",
+        "type": "number",
+        "unit": "counts",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.accelY at the original array index",
+        "source": "GarminSample.attributes.accelY",
+        "nullable": true
+      },
+      {
+        "id": "accelZ",
+        "type": "number",
+        "unit": "counts",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.accelZ at the original array index",
+        "source": "GarminSample.attributes.accelZ",
+        "nullable": true
+      },
+      {
+        "id": "calibratedAccelX",
+        "type": "number",
+        "unit": "g",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.calibratedAccelX at the original array index",
+        "source": "GarminSample.attributes.calibratedAccelX",
+        "nullable": true
+      },
+      {
+        "id": "calibratedAccelY",
+        "type": "number",
+        "unit": "g",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.calibratedAccelY at the original array index",
+        "source": "GarminSample.attributes.calibratedAccelY",
+        "nullable": true
+      },
+      {
+        "id": "calibratedAccelZ",
+        "type": "number",
+        "unit": "g",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.calibratedAccelZ at the original array index",
+        "source": "GarminSample.attributes.calibratedAccelZ",
+        "nullable": true
+      },
+      {
+        "id": "compressedCalibratedAccelX",
+        "type": "number",
+        "unit": "mG",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.compressedCalibratedAccelX at the original array index",
+        "source": "GarminSample.attributes.compressedCalibratedAccelX",
+        "nullable": true
+      },
+      {
+        "id": "compressedCalibratedAccelY",
+        "type": "number",
+        "unit": "mG",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.compressedCalibratedAccelY at the original array index",
+        "source": "GarminSample.attributes.compressedCalibratedAccelY",
+        "nullable": true
+      },
+      {
+        "id": "compressedCalibratedAccelZ",
+        "type": "number",
+        "unit": "mG",
+        "definition": "FIT 21.223.0 accelerometerDataMesgs.compressedCalibratedAccelZ at the original array index",
+        "source": "GarminSample.attributes.compressedCalibratedAccelZ",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_magnetic": {
+    "series": "magnetometerDataMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 magnetometerDataMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "timestampMs",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 magnetometerDataMesgs.timestampMs",
+        "source": "GarminSample.attributes.timestampMs",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_magnetic_arrays": {
+    "series": "magnetometerDataMesgs",
+    "indexed": true,
+    "fields": [
+      {
+        "id": "element_index",
+        "type": "integer",
+        "unit": "count",
+        "definition": "Zero-based index within each original array; no alignment between unrelated arrays is inferred.",
+        "source": "GarminSample.attributes array index",
+        "nullable": false
+      },
+      {
+        "id": "sampleTimeOffset",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 magnetometerDataMesgs.sampleTimeOffset at the original array index",
+        "source": "GarminSample.attributes.sampleTimeOffset",
+        "nullable": true
+      },
+      {
+        "id": "magX",
+        "type": "number",
+        "unit": "counts",
+        "definition": "FIT 21.223.0 magnetometerDataMesgs.magX at the original array index",
+        "source": "GarminSample.attributes.magX",
+        "nullable": true
+      },
+      {
+        "id": "magY",
+        "type": "number",
+        "unit": "counts",
+        "definition": "FIT 21.223.0 magnetometerDataMesgs.magY at the original array index",
+        "source": "GarminSample.attributes.magY",
+        "nullable": true
+      },
+      {
+        "id": "magZ",
+        "type": "number",
+        "unit": "counts",
+        "definition": "FIT 21.223.0 magnetometerDataMesgs.magZ at the original array index",
+        "source": "GarminSample.attributes.magZ",
+        "nullable": true
+      },
+      {
+        "id": "calibratedMagX",
+        "type": "number",
+        "unit": "G",
+        "definition": "FIT 21.223.0 magnetometerDataMesgs.calibratedMagX at the original array index",
+        "source": "GarminSample.attributes.calibratedMagX",
+        "nullable": true
+      },
+      {
+        "id": "calibratedMagY",
+        "type": "number",
+        "unit": "G",
+        "definition": "FIT 21.223.0 magnetometerDataMesgs.calibratedMagY at the original array index",
+        "source": "GarminSample.attributes.calibratedMagY",
+        "nullable": true
+      },
+      {
+        "id": "calibratedMagZ",
+        "type": "number",
+        "unit": "G",
+        "definition": "FIT 21.223.0 magnetometerDataMesgs.calibratedMagZ at the original array index",
+        "source": "GarminSample.attributes.calibratedMagZ",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_barometer": {
+    "series": "barometerDataMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 barometerDataMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "timestampMs",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 barometerDataMesgs.timestampMs",
+        "source": "GarminSample.attributes.timestampMs",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_barometer_arrays": {
+    "series": "barometerDataMesgs",
+    "indexed": true,
+    "fields": [
+      {
+        "id": "element_index",
+        "type": "integer",
+        "unit": "count",
+        "definition": "Zero-based index within each original array; no alignment between unrelated arrays is inferred.",
+        "source": "GarminSample.attributes array index",
+        "nullable": false
+      },
+      {
+        "id": "sampleTimeOffset",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 barometerDataMesgs.sampleTimeOffset at the original array index",
+        "source": "GarminSample.attributes.sampleTimeOffset",
+        "nullable": true
+      },
+      {
+        "id": "baroPres",
+        "type": "number",
+        "unit": "Pa",
+        "definition": "FIT 21.223.0 barometerDataMesgs.baroPres at the original array index",
+        "source": "GarminSample.attributes.baroPres",
+        "nullable": true
+      },
+      {
+        "id": "enhancedAltitude",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 barometerDataMesgs.enhancedAltitude at the original array index",
+        "source": "GarminSample.attributes.enhancedAltitude",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_segment_laps": {
+    "series": "segmentLapMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 segmentLapMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "event",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.event; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.event",
+        "nullable": true
+      },
+      {
+        "id": "eventType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.eventType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.eventType",
+        "nullable": true
+      },
+      {
+        "id": "startTime",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 segmentLapMesgs.startTime",
+        "source": "GarminSample.attributes.startTime",
+        "nullable": true
+      },
+      {
+        "id": "totalElapsedTime",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalElapsedTime",
+        "source": "GarminSample.attributes.totalElapsedTime",
+        "nullable": true
+      },
+      {
+        "id": "totalTimerTime",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalTimerTime",
+        "source": "GarminSample.attributes.totalTimerTime",
+        "nullable": true
+      },
+      {
+        "id": "totalDistance",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalDistance",
+        "source": "GarminSample.attributes.totalDistance",
+        "nullable": true
+      },
+      {
+        "id": "totalCycles",
+        "type": "number",
+        "unit": "cycles",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalCycles",
+        "source": "GarminSample.attributes.totalCycles",
+        "nullable": true
+      },
+      {
+        "id": "totalStrokes",
+        "type": "number",
+        "unit": "strokes",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalStrokes (expanded subfield of totalCycles)",
+        "source": "GarminSample.attributes.totalStrokes",
+        "nullable": true
+      },
+      {
+        "id": "totalCalories",
+        "type": "number",
+        "unit": "kcal",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalCalories",
+        "source": "GarminSample.attributes.totalCalories",
+        "nullable": true
+      },
+      {
+        "id": "totalFatCalories",
+        "type": "number",
+        "unit": "kcal",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalFatCalories",
+        "source": "GarminSample.attributes.totalFatCalories",
+        "nullable": true
+      },
+      {
+        "id": "avgSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgSpeed",
+        "source": "GarminSample.attributes.avgSpeed",
+        "nullable": true
+      },
+      {
+        "id": "maxSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxSpeed",
+        "source": "GarminSample.attributes.maxSpeed",
+        "nullable": true
+      },
+      {
+        "id": "avgHeartRate",
+        "type": "number",
+        "unit": "bpm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgHeartRate",
+        "source": "GarminSample.attributes.avgHeartRate",
+        "nullable": true
+      },
+      {
+        "id": "maxHeartRate",
+        "type": "number",
+        "unit": "bpm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxHeartRate",
+        "source": "GarminSample.attributes.maxHeartRate",
+        "nullable": true
+      },
+      {
+        "id": "avgCadence",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgCadence",
+        "source": "GarminSample.attributes.avgCadence",
+        "nullable": true
+      },
+      {
+        "id": "maxCadence",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxCadence",
+        "source": "GarminSample.attributes.maxCadence",
+        "nullable": true
+      },
+      {
+        "id": "avgPower",
+        "type": "number",
+        "unit": "W",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgPower",
+        "source": "GarminSample.attributes.avgPower",
+        "nullable": true
+      },
+      {
+        "id": "maxPower",
+        "type": "number",
+        "unit": "W",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxPower",
+        "source": "GarminSample.attributes.maxPower",
+        "nullable": true
+      },
+      {
+        "id": "totalAscent",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalAscent",
+        "source": "GarminSample.attributes.totalAscent",
+        "nullable": true
+      },
+      {
+        "id": "totalDescent",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalDescent",
+        "source": "GarminSample.attributes.totalDescent",
+        "nullable": true
+      },
+      {
+        "id": "sport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.sport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.sport",
+        "nullable": true
+      },
+      {
+        "id": "normalizedPower",
+        "type": "number",
+        "unit": "W",
+        "definition": "FIT 21.223.0 segmentLapMesgs.normalizedPower",
+        "source": "GarminSample.attributes.normalizedPower",
+        "nullable": true
+      },
+      {
+        "id": "leftRightBalance",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.leftRightBalance; SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.leftRightBalance",
+        "nullable": true
+      },
+      {
+        "id": "subSport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.subSport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.subSport",
+        "nullable": true
+      },
+      {
+        "id": "totalWork",
+        "type": "number",
+        "unit": "J",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalWork",
+        "source": "GarminSample.attributes.totalWork",
+        "nullable": true
+      },
+      {
+        "id": "avgAltitude",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgAltitude",
+        "source": "GarminSample.attributes.avgAltitude",
+        "nullable": true
+      },
+      {
+        "id": "maxAltitude",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxAltitude",
+        "source": "GarminSample.attributes.maxAltitude",
+        "nullable": true
+      },
+      {
+        "id": "avgGrade",
+        "type": "number",
+        "unit": "%",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgGrade",
+        "source": "GarminSample.attributes.avgGrade",
+        "nullable": true
+      },
+      {
+        "id": "avgPosGrade",
+        "type": "number",
+        "unit": "%",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgPosGrade",
+        "source": "GarminSample.attributes.avgPosGrade",
+        "nullable": true
+      },
+      {
+        "id": "avgNegGrade",
+        "type": "number",
+        "unit": "%",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgNegGrade",
+        "source": "GarminSample.attributes.avgNegGrade",
+        "nullable": true
+      },
+      {
+        "id": "maxPosGrade",
+        "type": "number",
+        "unit": "%",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxPosGrade",
+        "source": "GarminSample.attributes.maxPosGrade",
+        "nullable": true
+      },
+      {
+        "id": "maxNegGrade",
+        "type": "number",
+        "unit": "%",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxNegGrade",
+        "source": "GarminSample.attributes.maxNegGrade",
+        "nullable": true
+      },
+      {
+        "id": "avgTemperature",
+        "type": "number",
+        "unit": "°C",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgTemperature",
+        "source": "GarminSample.attributes.avgTemperature",
+        "nullable": true
+      },
+      {
+        "id": "maxTemperature",
+        "type": "number",
+        "unit": "°C",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxTemperature",
+        "source": "GarminSample.attributes.maxTemperature",
+        "nullable": true
+      },
+      {
+        "id": "totalMovingTime",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalMovingTime",
+        "source": "GarminSample.attributes.totalMovingTime",
+        "nullable": true
+      },
+      {
+        "id": "avgPosVerticalSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgPosVerticalSpeed",
+        "source": "GarminSample.attributes.avgPosVerticalSpeed",
+        "nullable": true
+      },
+      {
+        "id": "avgNegVerticalSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgNegVerticalSpeed",
+        "source": "GarminSample.attributes.avgNegVerticalSpeed",
+        "nullable": true
+      },
+      {
+        "id": "maxPosVerticalSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxPosVerticalSpeed",
+        "source": "GarminSample.attributes.maxPosVerticalSpeed",
+        "nullable": true
+      },
+      {
+        "id": "maxNegVerticalSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxNegVerticalSpeed",
+        "source": "GarminSample.attributes.maxNegVerticalSpeed",
+        "nullable": true
+      },
+      {
+        "id": "repetitionNum",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.repetitionNum",
+        "source": "GarminSample.attributes.repetitionNum",
+        "nullable": true
+      },
+      {
+        "id": "minAltitude",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.minAltitude",
+        "source": "GarminSample.attributes.minAltitude",
+        "nullable": true
+      },
+      {
+        "id": "minHeartRate",
+        "type": "number",
+        "unit": "bpm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.minHeartRate",
+        "source": "GarminSample.attributes.minHeartRate",
+        "nullable": true
+      },
+      {
+        "id": "activeTime",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.activeTime",
+        "source": "GarminSample.attributes.activeTime",
+        "nullable": true
+      },
+      {
+        "id": "sportEvent",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.sportEvent; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.sportEvent",
+        "nullable": true
+      },
+      {
+        "id": "avgLeftTorqueEffectiveness",
+        "type": "number",
+        "unit": "percent",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgLeftTorqueEffectiveness",
+        "source": "GarminSample.attributes.avgLeftTorqueEffectiveness",
+        "nullable": true
+      },
+      {
+        "id": "avgRightTorqueEffectiveness",
+        "type": "number",
+        "unit": "percent",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgRightTorqueEffectiveness",
+        "source": "GarminSample.attributes.avgRightTorqueEffectiveness",
+        "nullable": true
+      },
+      {
+        "id": "avgLeftPedalSmoothness",
+        "type": "number",
+        "unit": "percent",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgLeftPedalSmoothness",
+        "source": "GarminSample.attributes.avgLeftPedalSmoothness",
+        "nullable": true
+      },
+      {
+        "id": "avgRightPedalSmoothness",
+        "type": "number",
+        "unit": "percent",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgRightPedalSmoothness",
+        "source": "GarminSample.attributes.avgRightPedalSmoothness",
+        "nullable": true
+      },
+      {
+        "id": "avgCombinedPedalSmoothness",
+        "type": "number",
+        "unit": "percent",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgCombinedPedalSmoothness",
+        "source": "GarminSample.attributes.avgCombinedPedalSmoothness",
+        "nullable": true
+      },
+      {
+        "id": "status",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.status; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.status",
+        "nullable": true
+      },
+      {
+        "id": "avgFractionalCadence",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgFractionalCadence",
+        "source": "GarminSample.attributes.avgFractionalCadence",
+        "nullable": true
+      },
+      {
+        "id": "maxFractionalCadence",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxFractionalCadence",
+        "source": "GarminSample.attributes.maxFractionalCadence",
+        "nullable": true
+      },
+      {
+        "id": "totalFractionalCycles",
+        "type": "number",
+        "unit": "cycles",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalFractionalCycles",
+        "source": "GarminSample.attributes.totalFractionalCycles",
+        "nullable": true
+      },
+      {
+        "id": "frontGearShiftCount",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.frontGearShiftCount",
+        "source": "GarminSample.attributes.frontGearShiftCount",
+        "nullable": true
+      },
+      {
+        "id": "rearGearShiftCount",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.rearGearShiftCount",
+        "source": "GarminSample.attributes.rearGearShiftCount",
+        "nullable": true
+      },
+      {
+        "id": "timeStanding",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.timeStanding",
+        "source": "GarminSample.attributes.timeStanding",
+        "nullable": true
+      },
+      {
+        "id": "standCount",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 segmentLapMesgs.standCount",
+        "source": "GarminSample.attributes.standCount",
+        "nullable": true
+      },
+      {
+        "id": "avgLeftPco",
+        "type": "number",
+        "unit": "mm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgLeftPco",
+        "source": "GarminSample.attributes.avgLeftPco",
+        "nullable": true
+      },
+      {
+        "id": "avgRightPco",
+        "type": "number",
+        "unit": "mm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgRightPco",
+        "source": "GarminSample.attributes.avgRightPco",
+        "nullable": true
+      },
+      {
+        "id": "totalGrit",
+        "type": "number",
+        "unit": "kGrit",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalGrit",
+        "source": "GarminSample.attributes.totalGrit",
+        "nullable": true
+      },
+      {
+        "id": "totalFlow",
+        "type": "number",
+        "unit": "Flow",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalFlow",
+        "source": "GarminSample.attributes.totalFlow",
+        "nullable": true
+      },
+      {
+        "id": "avgGrit",
+        "type": "number",
+        "unit": "kGrit",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgGrit",
+        "source": "GarminSample.attributes.avgGrit",
+        "nullable": true
+      },
+      {
+        "id": "avgFlow",
+        "type": "number",
+        "unit": "Flow",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgFlow",
+        "source": "GarminSample.attributes.avgFlow",
+        "nullable": true
+      },
+      {
+        "id": "metabolicCalories",
+        "type": "number",
+        "unit": "kcal",
+        "definition": "FIT 21.223.0 segmentLapMesgs.metabolicCalories",
+        "source": "GarminSample.attributes.metabolicCalories",
+        "nullable": true
+      },
+      {
+        "id": "totalFractionalAscent",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalFractionalAscent",
+        "source": "GarminSample.attributes.totalFractionalAscent",
+        "nullable": true
+      },
+      {
+        "id": "totalFractionalDescent",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.totalFractionalDescent",
+        "source": "GarminSample.attributes.totalFractionalDescent",
+        "nullable": true
+      },
+      {
+        "id": "enhancedAvgAltitude",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.enhancedAvgAltitude",
+        "source": "GarminSample.attributes.enhancedAvgAltitude",
+        "nullable": true
+      },
+      {
+        "id": "enhancedMaxAltitude",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.enhancedMaxAltitude",
+        "source": "GarminSample.attributes.enhancedMaxAltitude",
+        "nullable": true
+      },
+      {
+        "id": "enhancedMinAltitude",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 segmentLapMesgs.enhancedMinAltitude",
+        "source": "GarminSample.attributes.enhancedMinAltitude",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_segment_laps_arrays": {
+    "series": "segmentLapMesgs",
+    "indexed": true,
+    "fields": [
+      {
+        "id": "element_index",
+        "type": "integer",
+        "unit": "count",
+        "definition": "Zero-based index within each original array; no alignment between unrelated arrays is inferred.",
+        "source": "GarminSample.attributes array index",
+        "nullable": false
+      },
+      {
+        "id": "timeInHrZone",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.timeInHrZone at the original array index",
+        "source": "GarminSample.attributes.timeInHrZone",
+        "nullable": true
+      },
+      {
+        "id": "timeInSpeedZone",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.timeInSpeedZone at the original array index",
+        "source": "GarminSample.attributes.timeInSpeedZone",
+        "nullable": true
+      },
+      {
+        "id": "timeInCadenceZone",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.timeInCadenceZone at the original array index",
+        "source": "GarminSample.attributes.timeInCadenceZone",
+        "nullable": true
+      },
+      {
+        "id": "timeInPowerZone",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 segmentLapMesgs.timeInPowerZone at the original array index",
+        "source": "GarminSample.attributes.timeInPowerZone",
+        "nullable": true
+      },
+      {
+        "id": "avgLeftPowerPhase",
+        "type": "number",
+        "unit": "degrees",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgLeftPowerPhase at the original array index",
+        "source": "GarminSample.attributes.avgLeftPowerPhase",
+        "nullable": true
+      },
+      {
+        "id": "avgLeftPowerPhasePeak",
+        "type": "number",
+        "unit": "degrees",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgLeftPowerPhasePeak at the original array index",
+        "source": "GarminSample.attributes.avgLeftPowerPhasePeak",
+        "nullable": true
+      },
+      {
+        "id": "avgRightPowerPhase",
+        "type": "number",
+        "unit": "degrees",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgRightPowerPhase at the original array index",
+        "source": "GarminSample.attributes.avgRightPowerPhase",
+        "nullable": true
+      },
+      {
+        "id": "avgRightPowerPhasePeak",
+        "type": "number",
+        "unit": "degrees",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgRightPowerPhasePeak at the original array index",
+        "source": "GarminSample.attributes.avgRightPowerPhasePeak",
+        "nullable": true
+      },
+      {
+        "id": "avgPowerPosition",
+        "type": "number",
+        "unit": "W",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgPowerPosition at the original array index",
+        "source": "GarminSample.attributes.avgPowerPosition",
+        "nullable": true
+      },
+      {
+        "id": "maxPowerPosition",
+        "type": "number",
+        "unit": "W",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxPowerPosition at the original array index",
+        "source": "GarminSample.attributes.maxPowerPosition",
+        "nullable": true
+      },
+      {
+        "id": "avgCadencePosition",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.avgCadencePosition at the original array index",
+        "source": "GarminSample.attributes.avgCadencePosition",
+        "nullable": true
+      },
+      {
+        "id": "maxCadencePosition",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 segmentLapMesgs.maxCadencePosition at the original array index",
+        "source": "GarminSample.attributes.maxCadencePosition",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_workouts": {
+    "series": "workoutMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "sport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutMesgs.sport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.sport",
+        "nullable": true
+      },
+      {
+        "id": "numValidSteps",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutMesgs.numValidSteps",
+        "source": "GarminSample.attributes.numValidSteps",
+        "nullable": true
+      },
+      {
+        "id": "subSport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutMesgs.subSport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.subSport",
+        "nullable": true
+      },
+      {
+        "id": "poolLength",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 workoutMesgs.poolLength",
+        "source": "GarminSample.attributes.poolLength",
+        "nullable": true
+      },
+      {
+        "id": "poolLengthUnit",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutMesgs.poolLengthUnit; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.poolLengthUnit",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_workout_sessions": {
+    "series": "workoutSessionMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "sport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutSessionMesgs.sport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.sport",
+        "nullable": true
+      },
+      {
+        "id": "subSport",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutSessionMesgs.subSport; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.subSport",
+        "nullable": true
+      },
+      {
+        "id": "numValidSteps",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutSessionMesgs.numValidSteps",
+        "source": "GarminSample.attributes.numValidSteps",
+        "nullable": true
+      },
+      {
+        "id": "firstStepIndex",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutSessionMesgs.firstStepIndex",
+        "source": "GarminSample.attributes.firstStepIndex",
+        "nullable": true
+      },
+      {
+        "id": "poolLength",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 workoutSessionMesgs.poolLength",
+        "source": "GarminSample.attributes.poolLength",
+        "nullable": true
+      },
+      {
+        "id": "poolLengthUnit",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutSessionMesgs.poolLengthUnit; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.poolLengthUnit",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_workout_steps": {
+    "series": "workoutStepMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "durationType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.durationType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.durationType",
+        "nullable": true
+      },
+      {
+        "id": "durationTime",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 workoutStepMesgs.durationTime (expanded subfield of durationValue)",
+        "source": "GarminSample.attributes.durationTime",
+        "nullable": true
+      },
+      {
+        "id": "durationDistance",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 workoutStepMesgs.durationDistance (expanded subfield of durationValue)",
+        "source": "GarminSample.attributes.durationDistance",
+        "nullable": true
+      },
+      {
+        "id": "durationHr",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.durationHr (expanded subfield of durationValue); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.durationHr",
+        "nullable": true
+      },
+      {
+        "id": "durationCalories",
+        "type": "number",
+        "unit": "calories",
+        "definition": "FIT 21.223.0 workoutStepMesgs.durationCalories (expanded subfield of durationValue)",
+        "source": "GarminSample.attributes.durationCalories",
+        "nullable": true
+      },
+      {
+        "id": "durationStep",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.durationStep (expanded subfield of durationValue)",
+        "source": "GarminSample.attributes.durationStep",
+        "nullable": true
+      },
+      {
+        "id": "durationPower",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.durationPower (expanded subfield of durationValue); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.durationPower",
+        "nullable": true
+      },
+      {
+        "id": "durationReps",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.durationReps (expanded subfield of durationValue)",
+        "source": "GarminSample.attributes.durationReps",
+        "nullable": true
+      },
+      {
+        "id": "targetType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.targetType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.targetType",
+        "nullable": true
+      },
+      {
+        "id": "targetSpeedZone",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.targetSpeedZone (expanded subfield of targetValue)",
+        "source": "GarminSample.attributes.targetSpeedZone",
+        "nullable": true
+      },
+      {
+        "id": "targetHrZone",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.targetHrZone (expanded subfield of targetValue)",
+        "source": "GarminSample.attributes.targetHrZone",
+        "nullable": true
+      },
+      {
+        "id": "targetCadenceZone",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.targetCadenceZone (expanded subfield of targetValue)",
+        "source": "GarminSample.attributes.targetCadenceZone",
+        "nullable": true
+      },
+      {
+        "id": "targetPowerZone",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.targetPowerZone (expanded subfield of targetValue)",
+        "source": "GarminSample.attributes.targetPowerZone",
+        "nullable": true
+      },
+      {
+        "id": "repeatSteps",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.repeatSteps (expanded subfield of targetValue)",
+        "source": "GarminSample.attributes.repeatSteps",
+        "nullable": true
+      },
+      {
+        "id": "repeatTime",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 workoutStepMesgs.repeatTime (expanded subfield of targetValue)",
+        "source": "GarminSample.attributes.repeatTime",
+        "nullable": true
+      },
+      {
+        "id": "repeatDistance",
+        "type": "number",
+        "unit": "m",
+        "definition": "FIT 21.223.0 workoutStepMesgs.repeatDistance (expanded subfield of targetValue)",
+        "source": "GarminSample.attributes.repeatDistance",
+        "nullable": true
+      },
+      {
+        "id": "repeatCalories",
+        "type": "number",
+        "unit": "calories",
+        "definition": "FIT 21.223.0 workoutStepMesgs.repeatCalories (expanded subfield of targetValue)",
+        "source": "GarminSample.attributes.repeatCalories",
+        "nullable": true
+      },
+      {
+        "id": "repeatHr",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.repeatHr (expanded subfield of targetValue); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.repeatHr",
+        "nullable": true
+      },
+      {
+        "id": "repeatPower",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.repeatPower (expanded subfield of targetValue); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.repeatPower",
+        "nullable": true
+      },
+      {
+        "id": "targetStrokeType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.targetStrokeType (expanded subfield of targetValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.targetStrokeType",
+        "nullable": true
+      },
+      {
+        "id": "customTargetSpeedLow",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 workoutStepMesgs.customTargetSpeedLow (expanded subfield of customTargetValueLow)",
+        "source": "GarminSample.attributes.customTargetSpeedLow",
+        "nullable": true
+      },
+      {
+        "id": "customTargetHeartRateLow",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.customTargetHeartRateLow (expanded subfield of customTargetValueLow); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.customTargetHeartRateLow",
+        "nullable": true
+      },
+      {
+        "id": "customTargetCadenceLow",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 workoutStepMesgs.customTargetCadenceLow (expanded subfield of customTargetValueLow)",
+        "source": "GarminSample.attributes.customTargetCadenceLow",
+        "nullable": true
+      },
+      {
+        "id": "customTargetPowerLow",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.customTargetPowerLow (expanded subfield of customTargetValueLow); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.customTargetPowerLow",
+        "nullable": true
+      },
+      {
+        "id": "customTargetSpeedHigh",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 workoutStepMesgs.customTargetSpeedHigh (expanded subfield of customTargetValueHigh)",
+        "source": "GarminSample.attributes.customTargetSpeedHigh",
+        "nullable": true
+      },
+      {
+        "id": "customTargetHeartRateHigh",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.customTargetHeartRateHigh (expanded subfield of customTargetValueHigh); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.customTargetHeartRateHigh",
+        "nullable": true
+      },
+      {
+        "id": "customTargetCadenceHigh",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 workoutStepMesgs.customTargetCadenceHigh (expanded subfield of customTargetValueHigh)",
+        "source": "GarminSample.attributes.customTargetCadenceHigh",
+        "nullable": true
+      },
+      {
+        "id": "customTargetPowerHigh",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.customTargetPowerHigh (expanded subfield of customTargetValueHigh); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.customTargetPowerHigh",
+        "nullable": true
+      },
+      {
+        "id": "intensity",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.intensity; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.intensity",
+        "nullable": true
+      },
+      {
+        "id": "equipment",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.equipment; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.equipment",
+        "nullable": true
+      },
+      {
+        "id": "exerciseCategory",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.exerciseCategory; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.exerciseCategory",
+        "nullable": true
+      },
+      {
+        "id": "exerciseName",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.exerciseName",
+        "source": "GarminSample.attributes.exerciseName",
+        "nullable": true
+      },
+      {
+        "id": "exerciseWeight",
+        "type": "number",
+        "unit": "kg",
+        "definition": "FIT 21.223.0 workoutStepMesgs.exerciseWeight",
+        "source": "GarminSample.attributes.exerciseWeight",
+        "nullable": true
+      },
+      {
+        "id": "weightDisplayUnit",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.weightDisplayUnit; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.weightDisplayUnit",
+        "nullable": true
+      },
+      {
+        "id": "secondaryTargetType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryTargetType; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.secondaryTargetType",
+        "nullable": true
+      },
+      {
+        "id": "secondaryTargetSpeedZone",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryTargetSpeedZone (expanded subfield of secondaryTargetValue)",
+        "source": "GarminSample.attributes.secondaryTargetSpeedZone",
+        "nullable": true
+      },
+      {
+        "id": "secondaryTargetHrZone",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryTargetHrZone (expanded subfield of secondaryTargetValue)",
+        "source": "GarminSample.attributes.secondaryTargetHrZone",
+        "nullable": true
+      },
+      {
+        "id": "secondaryTargetCadenceZone",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryTargetCadenceZone (expanded subfield of secondaryTargetValue)",
+        "source": "GarminSample.attributes.secondaryTargetCadenceZone",
+        "nullable": true
+      },
+      {
+        "id": "secondaryTargetPowerZone",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryTargetPowerZone (expanded subfield of secondaryTargetValue)",
+        "source": "GarminSample.attributes.secondaryTargetPowerZone",
+        "nullable": true
+      },
+      {
+        "id": "secondaryTargetStrokeType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryTargetStrokeType (expanded subfield of secondaryTargetValue); SDK provider code or decoded label",
+        "source": "GarminSample.attributes.secondaryTargetStrokeType",
+        "nullable": true
+      },
+      {
+        "id": "secondaryCustomTargetSpeedLow",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryCustomTargetSpeedLow (expanded subfield of secondaryCustomTargetValueLow)",
+        "source": "GarminSample.attributes.secondaryCustomTargetSpeedLow",
+        "nullable": true
+      },
+      {
+        "id": "secondaryCustomTargetHeartRateLow",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryCustomTargetHeartRateLow (expanded subfield of secondaryCustomTargetValueLow); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.secondaryCustomTargetHeartRateLow",
+        "nullable": true
+      },
+      {
+        "id": "secondaryCustomTargetCadenceLow",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryCustomTargetCadenceLow (expanded subfield of secondaryCustomTargetValueLow)",
+        "source": "GarminSample.attributes.secondaryCustomTargetCadenceLow",
+        "nullable": true
+      },
+      {
+        "id": "secondaryCustomTargetPowerLow",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryCustomTargetPowerLow (expanded subfield of secondaryCustomTargetValueLow); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.secondaryCustomTargetPowerLow",
+        "nullable": true
+      },
+      {
+        "id": "secondaryCustomTargetSpeedHigh",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryCustomTargetSpeedHigh (expanded subfield of secondaryCustomTargetValueHigh)",
+        "source": "GarminSample.attributes.secondaryCustomTargetSpeedHigh",
+        "nullable": true
+      },
+      {
+        "id": "secondaryCustomTargetHeartRateHigh",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryCustomTargetHeartRateHigh (expanded subfield of secondaryCustomTargetValueHigh); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.secondaryCustomTargetHeartRateHigh",
+        "nullable": true
+      },
+      {
+        "id": "secondaryCustomTargetCadenceHigh",
+        "type": "number",
+        "unit": "rpm",
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryCustomTargetCadenceHigh (expanded subfield of secondaryCustomTargetValueHigh)",
+        "source": "GarminSample.attributes.secondaryCustomTargetCadenceHigh",
+        "nullable": true
+      },
+      {
+        "id": "secondaryCustomTargetPowerHigh",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 workoutStepMesgs.secondaryCustomTargetPowerHigh (expanded subfield of secondaryCustomTargetValueHigh); SDK provider code or decoded label; encoded semantics; do not interpret as physical units",
+        "source": "GarminSample.attributes.secondaryCustomTargetPowerHigh",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_exercise_codes": {
+    "series": "exerciseTitleMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "exerciseCategory",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 exerciseTitleMesgs.exerciseCategory; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.exerciseCategory",
+        "nullable": true
+      },
+      {
+        "id": "exerciseName",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 exerciseTitleMesgs.exerciseName",
+        "source": "GarminSample.attributes.exerciseName",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_schedule": {
+    "series": "scheduleMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timeCreated",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 scheduleMesgs.timeCreated",
+        "source": "GarminSample.attributes.timeCreated",
+        "nullable": true
+      },
+      {
+        "id": "completed",
+        "type": "boolean",
+        "unit": null,
+        "definition": "FIT 21.223.0 scheduleMesgs.completed; explicit boolean or SDK 0/1 or true/false label",
+        "source": "GarminSample.attributes.completed",
+        "nullable": true
+      },
+      {
+        "id": "type",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 scheduleMesgs.type; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.type",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_monitoring_info": {
+    "series": "monitoringInfoMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 monitoringInfoMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "restingMetabolicRate",
+        "type": "number",
+        "unit": "kcal / day",
+        "definition": "FIT 21.223.0 monitoringInfoMesgs.restingMetabolicRate",
+        "source": "GarminSample.attributes.restingMetabolicRate",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_monitoring_in_arrays": {
+    "series": "monitoringInfoMesgs",
+    "indexed": true,
+    "fields": [
+      {
+        "id": "element_index",
+        "type": "integer",
+        "unit": "count",
+        "definition": "Zero-based index within each original array; no alignment between unrelated arrays is inferred.",
+        "source": "GarminSample.attributes array index",
+        "nullable": false
+      },
+      {
+        "id": "activityType",
+        "type": "string",
+        "unit": null,
+        "definition": "FIT 21.223.0 monitoringInfoMesgs.activityType at the original array index; SDK provider code or decoded label",
+        "source": "GarminSample.attributes.activityType",
+        "nullable": true
+      },
+      {
+        "id": "cyclesToDistance",
+        "type": "number",
+        "unit": "m/cycle",
+        "definition": "FIT 21.223.0 monitoringInfoMesgs.cyclesToDistance at the original array index",
+        "source": "GarminSample.attributes.cyclesToDistance",
+        "nullable": true
+      },
+      {
+        "id": "cyclesToCalories",
+        "type": "number",
+        "unit": "kcal/cycle",
+        "definition": "FIT 21.223.0 monitoringInfoMesgs.cyclesToCalories at the original array index",
+        "source": "GarminSample.attributes.cyclesToCalories",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_hsa_events": {
+    "series": "hsaEventMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 hsaEventMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "eventId",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 hsaEventMesgs.eventId",
+        "source": "GarminSample.attributes.eventId",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_hsa_acceleration": {
+    "series": "hsaAccelerometerDataMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 hsaAccelerometerDataMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "timestampMs",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 hsaAccelerometerDataMesgs.timestampMs",
+        "source": "GarminSample.attributes.timestampMs",
+        "nullable": true
+      },
+      {
+        "id": "samplingInterval",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 hsaAccelerometerDataMesgs.samplingInterval",
+        "source": "GarminSample.attributes.samplingInterval",
+        "nullable": true
+      },
+      {
+        "id": "timestamp32k",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 hsaAccelerometerDataMesgs.timestamp32k",
+        "source": "GarminSample.attributes.timestamp32k",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_hsa_accelerat_arrays": {
+    "series": "hsaAccelerometerDataMesgs",
+    "indexed": true,
+    "fields": [
+      {
+        "id": "element_index",
+        "type": "integer",
+        "unit": "count",
+        "definition": "Zero-based index within each original array; no alignment between unrelated arrays is inferred.",
+        "source": "GarminSample.attributes array index",
+        "nullable": false
+      },
+      {
+        "id": "accelX",
+        "type": "number",
+        "unit": "mG",
+        "definition": "FIT 21.223.0 hsaAccelerometerDataMesgs.accelX at the original array index",
+        "source": "GarminSample.attributes.accelX",
+        "nullable": true
+      },
+      {
+        "id": "accelY",
+        "type": "number",
+        "unit": "mG",
+        "definition": "FIT 21.223.0 hsaAccelerometerDataMesgs.accelY at the original array index",
+        "source": "GarminSample.attributes.accelY",
+        "nullable": true
+      },
+      {
+        "id": "accelZ",
+        "type": "number",
+        "unit": "mG",
+        "definition": "FIT 21.223.0 hsaAccelerometerDataMesgs.accelZ at the original array index",
+        "source": "GarminSample.attributes.accelZ",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_hsa_gyro": {
+    "series": "hsaGyroscopeDataMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 hsaGyroscopeDataMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "timestampMs",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 hsaGyroscopeDataMesgs.timestampMs",
+        "source": "GarminSample.attributes.timestampMs",
+        "nullable": true
+      },
+      {
+        "id": "samplingInterval",
+        "type": "number",
+        "unit": "1/32768 s",
+        "definition": "FIT 21.223.0 hsaGyroscopeDataMesgs.samplingInterval",
+        "source": "GarminSample.attributes.samplingInterval",
+        "nullable": true
+      },
+      {
+        "id": "timestamp32k",
+        "type": "number",
+        "unit": "1/32768 s",
+        "definition": "FIT 21.223.0 hsaGyroscopeDataMesgs.timestamp32k",
+        "source": "GarminSample.attributes.timestamp32k",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_hsa_gyro_arrays": {
+    "series": "hsaGyroscopeDataMesgs",
+    "indexed": true,
+    "fields": [
+      {
+        "id": "element_index",
+        "type": "integer",
+        "unit": "count",
+        "definition": "Zero-based index within each original array; no alignment between unrelated arrays is inferred.",
+        "source": "GarminSample.attributes array index",
+        "nullable": false
+      },
+      {
+        "id": "gyroX",
+        "type": "number",
+        "unit": "deg/s",
+        "definition": "FIT 21.223.0 hsaGyroscopeDataMesgs.gyroX at the original array index",
+        "source": "GarminSample.attributes.gyroX",
+        "nullable": true
+      },
+      {
+        "id": "gyroY",
+        "type": "number",
+        "unit": "deg/s",
+        "definition": "FIT 21.223.0 hsaGyroscopeDataMesgs.gyroY at the original array index",
+        "source": "GarminSample.attributes.gyroY",
+        "nullable": true
+      },
+      {
+        "id": "gyroZ",
+        "type": "number",
+        "unit": "deg/s",
+        "definition": "FIT 21.223.0 hsaGyroscopeDataMesgs.gyroZ at the original array index",
+        "source": "GarminSample.attributes.gyroZ",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_accel_features": {
+    "series": "aadAccelFeaturesMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 aadAccelFeaturesMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "time",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 aadAccelFeaturesMesgs.time",
+        "source": "GarminSample.attributes.time",
+        "nullable": true
+      },
+      {
+        "id": "energyTotal",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 aadAccelFeaturesMesgs.energyTotal",
+        "source": "GarminSample.attributes.energyTotal",
+        "nullable": true
+      },
+      {
+        "id": "zeroCrossCnt",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 aadAccelFeaturesMesgs.zeroCrossCnt",
+        "source": "GarminSample.attributes.zeroCrossCnt",
+        "nullable": true
+      },
+      {
+        "id": "instance",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 aadAccelFeaturesMesgs.instance",
+        "source": "GarminSample.attributes.instance",
+        "nullable": true
+      },
+      {
+        "id": "timeAboveThreshold",
+        "type": "number",
+        "unit": "s",
+        "definition": "FIT 21.223.0 aadAccelFeaturesMesgs.timeAboveThreshold",
+        "source": "GarminSample.attributes.timeAboveThreshold",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_raw_bbi": {
+    "series": "rawBbiMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 rawBbiMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "timestampMs",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 rawBbiMesgs.timestampMs",
+        "source": "GarminSample.attributes.timestampMs",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_raw_bbi_arrays": {
+    "series": "rawBbiMesgs",
+    "indexed": true,
+    "fields": [
+      {
+        "id": "element_index",
+        "type": "integer",
+        "unit": "count",
+        "definition": "Zero-based index within each original array; no alignment between unrelated arrays is inferred.",
+        "source": "GarminSample.attributes array index",
+        "nullable": false
+      },
+      {
+        "id": "time",
+        "type": "number",
+        "unit": "ms",
+        "definition": "FIT 21.223.0 rawBbiMesgs.time at the original array index",
+        "source": "GarminSample.attributes.time",
+        "nullable": true
+      },
+      {
+        "id": "quality",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 rawBbiMesgs.quality at the original array index",
+        "source": "GarminSample.attributes.quality",
+        "nullable": true
+      },
+      {
+        "id": "gap",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 rawBbiMesgs.gap at the original array index",
+        "source": "GarminSample.attributes.gap",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_shot_summary": {
+    "series": "chronoShotSessionMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 chronoShotSessionMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "minSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 chronoShotSessionMesgs.minSpeed",
+        "source": "GarminSample.attributes.minSpeed",
+        "nullable": true
+      },
+      {
+        "id": "maxSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 chronoShotSessionMesgs.maxSpeed",
+        "source": "GarminSample.attributes.maxSpeed",
+        "nullable": true
+      },
+      {
+        "id": "avgSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 chronoShotSessionMesgs.avgSpeed",
+        "source": "GarminSample.attributes.avgSpeed",
+        "nullable": true
+      },
+      {
+        "id": "shotCount",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 chronoShotSessionMesgs.shotCount",
+        "source": "GarminSample.attributes.shotCount",
+        "nullable": true
+      },
+      {
+        "id": "standardDeviation",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 chronoShotSessionMesgs.standardDeviation",
+        "source": "GarminSample.attributes.standardDeviation",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_shot_samples": {
+    "series": "chronoShotDataMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 chronoShotDataMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "shotSpeed",
+        "type": "number",
+        "unit": "m/s",
+        "definition": "FIT 21.223.0 chronoShotDataMesgs.shotSpeed",
+        "source": "GarminSample.attributes.shotSpeed",
+        "nullable": true
+      },
+      {
+        "id": "shotNum",
+        "type": "number",
+        "unit": null,
+        "definition": "FIT 21.223.0 chronoShotDataMesgs.shotNum",
+        "source": "GarminSample.attributes.shotNum",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_tank_updates": {
+    "series": "tankUpdateMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 tankUpdateMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "pressure",
+        "type": "number",
+        "unit": "bar",
+        "definition": "FIT 21.223.0 tankUpdateMesgs.pressure",
+        "source": "GarminSample.attributes.pressure",
+        "nullable": true
+      }
+    ]
+  },
+  "fit_tank_summary": {
+    "series": "tankSummaryMesgs",
+    "indexed": false,
+    "fields": [
+      {
+        "id": "timestamp",
+        "type": "timestamp",
+        "unit": "ISO-8601",
+        "definition": "FIT 21.223.0 tankSummaryMesgs.timestamp",
+        "source": "GarminSample.attributes.timestamp",
+        "nullable": true
+      },
+      {
+        "id": "startPressure",
+        "type": "number",
+        "unit": "bar",
+        "definition": "FIT 21.223.0 tankSummaryMesgs.startPressure",
+        "source": "GarminSample.attributes.startPressure",
+        "nullable": true
+      },
+      {
+        "id": "endPressure",
+        "type": "number",
+        "unit": "bar",
+        "definition": "FIT 21.223.0 tankSummaryMesgs.endPressure",
+        "source": "GarminSample.attributes.endPressure",
+        "nullable": true
+      },
+      {
+        "id": "volumeUsed",
+        "type": "number",
+        "unit": "L",
+        "definition": "FIT 21.223.0 tankSummaryMesgs.volumeUsed",
+        "source": "GarminSample.attributes.volumeUsed",
         "nullable": true
       }
     ]

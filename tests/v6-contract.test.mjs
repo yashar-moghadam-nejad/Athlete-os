@@ -10,5 +10,6 @@ test("missing profile field, changed SDK field unit and OpenAPI drift fail close
 });
 test("release gate does not pass merely by relabeling status",()=>{
  const changed=structuredClone(inventory);changed.status="complete";changed.unresolved=[];
- assert.ok(validateV2(changed,{release:true}).some(x=>x.includes("unreviewed fields")));
+ const profile=structuredClone(profileInventory);const f=profile.messages.flatMap(m=>m.fields).find(f=>f.status==="projection-only");f.status="pending";delete f.v2;
+ assert.ok(validateV2(changed,{release:true,profile}).some(x=>x.includes("unreviewed fields")));
 });

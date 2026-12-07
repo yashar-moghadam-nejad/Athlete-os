@@ -21,13 +21,14 @@ export function validateV2(data,{release=false,profile=profileInventory,spec=ope
  }
  for(const m of profile.messages)for(const f of m.fields){
   reviewed.push(canonical(m.series,f,f.parent,f.array));
-  check(["athlete","sensitive","infrastructure"].includes(f.classification)&&["pending","excluded","projection-only"].includes(f.status)&&typeof profile.reasons[f.reason]==="string","Unclassified FIT field "+m.series+"."+f.field);
+  check(["athlete","sensitive","infrastructure"].includes(f.classification)&&["pending","excluded","projection-only"].includes(f.status)&&typeof profile.reasons[f.reason]==="string"&&profile.reasons[f.reason].length>0,"Unclassified FIT field "+m.series+"."+f.field);
   if(f.status==="projection-only"){
    check(f.v2&&fitDefinitions[f.v2.dataset]?.series===m.series&&registry[f.v2.dataset]?.fields.some(x=>x.id===f.v2.field),"Missing FIT runtime projection "+m.series+"."+f.field);
   }else check(!f.v2,"Unapproved FIT mapping "+m.series+"."+f.field);
  }
  check(profile.profile_version===[Profile.version.major,Profile.version.minor,Profile.version.patch].join("."),"FIT SDK profile version drift");
  check(same(actual,reviewed),"FIT profile field/type/unit/subfield inventory drift");
+ check(!profile.messages.some(m=>m.fields.some(f=>f.status==="excluded"&&["outside_review","provider_code","array_units","projected"].includes(f.reason))),"FIT exclusion lacks a final field-specific rationale");
  const mapped=profile.messages.flatMap(m=>m.fields.filter(f=>f.status==="projection-only").map(f=>f.v2.dataset+"."+f.v2.field));
  const registered=Object.entries(fitDefinitions).flatMap(([d,def])=>def.fields.filter(f=>f.id!=="element_index"&&f.id!=="zone_index").map(f=>d+"."+f.id));
  check(same(mapped,registered),"FIT reverse runtime mapping drift");

@@ -17,7 +17,8 @@ const fixed=new Set(["date","observed_at","record_id","activity_id","parent_id",
 type Selected={date:Date;observedAt:Date;sourceKey:string;dataset:string;activityId:string|null;parentId?:string|null;groupKey?:string|null;typeKey?:string|null;occurredAt?:Date|null;providerVersion?:Date|null;ordinal?:number;sampleTime?:Date|null;zoneIndex?:number;values:Record<string,unknown>};
 const ts=(d:Date|null|undefined)=>d?.toISOString()??null;
 const path=(root:Prisma.Sql,keys:string[])=>Prisma.sql`jsonb_extract_path(${root},${Prisma.join(keys)})`;
-const scalar=(value:Prisma.Sql,f:Field)=>f.type==="number"||f.type==="integer"?
+const scalar=(value:Prisma.Sql,f:Field)=>f.type==="boolean"?Prisma.sql`CASE WHEN jsonb_typeof(${value})='boolean' THEN ${value} WHEN ${value} IN ('1'::jsonb,'"true"'::jsonb) THEN 'true'::jsonb WHEN ${value} IN ('0'::jsonb,'"false"'::jsonb) THEN 'false'::jsonb END`:
+ f.type==="number"||f.type==="integer"?
  Prisma.sql`CASE WHEN jsonb_typeof(${value})='number' THEN ${value} END`:
  f.type==="timestamp"?Prisma.sql`CASE WHEN jsonb_typeof(${value})='number' THEN ${value} WHEN jsonb_typeof(${value})='string' AND length(${value} #>> '{}')<=64 THEN ${value} END`:
  Prisma.sql`CASE WHEN jsonb_typeof(${value}) IN ('string','number') AND length(${value} #>> '{}')<=256 THEN to_jsonb(${value} #>> '{}') END`;
@@ -42,7 +43,7 @@ function expression(d:Dataset,f:Field):Prisma.Sql{
  return scalar(path(root,f.id.split(".")),f);
 }
 function values(d:Dataset):Prisma.Sql{
- const fields=registry[d].fields.filter(f=>!fixed.has(f.id)||f.id==="sport"&&d.startsWith("fit_"));
+ const fields=fitDefinitions[d]?fitDefinitions[d].fields.filter(f=>f.id!=="element_index"&&f.id!=="zone_index"):registry[d].fields.filter(f=>!fixed.has(f.id));
  const chunks:Prisma.Sql[]=[];
  for(let i=0;i<fields.length;i+=30){
   const pairs=fields.slice(i,i+30).flatMap(f=>[Prisma.sql`${f.id}::text`,expression(d,f)]);
@@ -86,7 +87,7 @@ export async function readProvider(tx:Prisma.TransactionClient,athleteId:string,
   const selectedActivity=q.filters?.find(f=>f.field==="activity_id"&&f.op==="eq"&&typeof f.value==="string")?.value;
   const activityFilter=typeof selectedActivity==="string"?Prisma.sql`AND a."sourceKey"=${selectedActivity}`:Prisma.empty;
   const indexed=fitDefinitions[d]?.indexed;
-  const len=fitDefinitions[d].fields.filter(f=>!fixed.has(f.id)).map(f=>Prisma.sql`CASE WHEN jsonb_typeof(s.attributes->${f.id})='array' THEN jsonb_array_length(s.attributes->${f.id}) WHEN s.attributes->${f.id} IS NOT NULL AND jsonb_typeof(s.attributes->${f.id})<>'null' THEN 1 ELSE 0 END`);
+  const len=fitDefinitions[d].fields.filter(f=>f.id!=="element_index"&&f.id!=="zone_index").map(f=>Prisma.sql`CASE WHEN jsonb_typeof(s.attributes->${f.id})='array' THEN jsonb_array_length(s.attributes->${f.id}) WHEN s.attributes->${f.id} IS NOT NULL AND jsonb_typeof(s.attributes->${f.id})<>'null' THEN 1 ELSE 0 END`);
   const zoneJoin=indexed?Prisma.sql`CROSS JOIN LATERAL generate_series(0,LEAST(4097,GREATEST(${Prisma.join(len)}))-1) AS z(idx)`:Prisma.empty;
   const zoneIndex=indexed?Prisma.sql`z.idx`:Prisma.sql`NULL::integer`;
   rows=await tx.$queryRaw<Selected[]>`
