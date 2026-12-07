@@ -53,6 +53,7 @@ export async function ActivitiesPage({ access, query }: { access: AnalyticsAcces
   );
   const pageUrl = (page: number) => "?" + queryString(group, type, page);
   return <><PageHeading title="تمرینات" description="تاریخچه تمرین و جزئیات هر جلسه"/>
+    <DateRangeSelector query={query} section="activities"/>
     <div className="panel v3-activity-totals"><div><small>جلسه مستقل</small><strong>{number(aggregate._count)}</strong></div>
       <div><small>مدت ثبت‌شده</small><strong><bdi>{duration(aggregate._sum.duration)}</bdi></strong></div>
       <div><small>مسافت ثبت‌شده</small><strong><bdi>{aggregate._sum.distance === null ? "—" : number(aggregate._sum.distance / 1000) + " km"}</bdi></strong></div>
@@ -64,7 +65,6 @@ export async function ActivitiesPage({ access, query }: { access: AnalyticsAcces
     </nav>
     <details open={Boolean(search || type || group && !["running", "cycling", "swimming", "gym"].includes(group)) || undefined}
       className="v3-activity-filters"><summary>جستجو و فیلترهای تمرینات</summary>
-      <DateRangeSelector query={query} section="activities"/>
       <form className="panel garmin-filter"><input type="hidden" name="from" value={anchor}/><input type="hidden" name="to" value={to}/>
         <input type="hidden" name="range" value={range}/>
         <label className="field">جستجوی فعالیت<input name="q" maxLength={100} defaultValue={search}/></label>
@@ -78,6 +78,7 @@ export async function ActivitiesPage({ access, query }: { access: AnalyticsAcces
     {rows.length ? rows.map(row => <ActivityLink key={row.sourceKey} row={row} context={queryString(group, type, page).toString()}/>)
       : <p className="panel">در این بازه جلسه مستقلی ثبت نشده است.</p>}
     <nav className="garmin-tabs" aria-label="صفحه‌بندی فعالیت‌ها">
+      {aggregate._count > 0 && <span className="muted">صفحه {number(page)} از {number(Math.ceil(aggregate._count / activityPageSize))}</span>}
       {page > 1 && <Link className="button" href={pageUrl(page - 1)}>صفحه پیشین</Link>}
       {page * activityPageSize < aggregate._count && <Link className="button" href={pageUrl(page + 1)}>صفحه بعد</Link>}
     </nav>

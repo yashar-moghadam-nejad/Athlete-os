@@ -70,6 +70,7 @@ try {
     { ...seed, sourceKey: "68", dataset: "activity", duration: 75, groupKey: "running", parentId: "67",
       data: { activityName: "Synthetic child" } },
   ] });
+  await db.garminRecord.createMany({ data: Array.from({length: 25}, (_,i) => ({...seed, dataset:"activity", sourceKey:String(1000+i), date:asDate(plus(now,-70-i)), occurredAt:asDate(plus(now,-70-i)), groupKey:"running", data:{activityName:"Historical synthetic " + String(i).padStart(2,"0")}})) });
   await db.garminFile.create({ data: { hash: checksum, bytes, length: bytes.length } });
   await db.garminFileLink.create({ data: { athleteId, activityId: "67", hash: checksum, parserVersion: "fixture", status: "decode_failed" } });
   await db.garminJob.create({ data: { athleteId, dataset: "health", dueAt: new Date("2100-01-01") } });
@@ -93,8 +94,19 @@ try {
     assert.match(html, /dir="rtl"/);
     assert.ok(html.includes(text), path);
   }
+  const firstHistory = await (await own("/activities")).text();
+  assert.match(firstHistory, /Historical synthetic 00/);
+  assert.match(firstHistory, /تمام تاریخچه/);
+  assert.match(firstHistory, /صفحه بعد/);
+  assert.match(await (await own("/activities?range=all&page=2")).text(), /Historical synthetic 24/);
+  assert.doesNotMatch(await (await own("/activities?range=month")).text(), /Historical synthetic/);
+  assert.doesNotMatch(firstHistory, /پوشش اطلاعات ذخیره‌شده/);
   const actionResponse = await own("/settings");
   const settings = await actionResponse.text();
+  assert.match(settings, /پوشش اطلاعات ذخیره‌شده/);
+  assert.match(settings, /پوشش شاخص‌ها به تفکیک اندازه‌گیری/);
+  assert.doesNotMatch(settings, /محاسبه پوشش در این نوبت ممکن نبود/);
+  assert.match(settings, /FIT پردازش‌شده/);
   const form = [...settings.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)].find(match => match[0].includes("ادامه دریافت تاریخچه"));
   const action = form?.[0].match(/name="(\$ACTION_ID_[a-f0-9]+)"/)?.[1];
   assert.ok(action);

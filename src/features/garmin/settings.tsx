@@ -4,6 +4,7 @@ import { db } from "../../lib/db";
 import { iso, number } from "../../lib/dates";
 import { DayLabel, timeLabel } from "./display";
 import { syncAction } from "./settings-action";
+import { readGarminCoverage } from "./coverage-read";
 
 const labels: Record<string, string> = {
   health: "سلامت روزانه", heart: "روند ضربان", sleep: "خواب", hrv: "HRV", fitness: "آمادگی جسمانی",
@@ -39,8 +40,7 @@ export async function GarminSettings({ athleteId, result }: { athleteId: string;
     db.garminConnection.findUnique({ where: { athleteId }, select: { enabled: true, validatedAt: true, lastError: true } }),
     db.garminJob.findMany({ where: { athleteId, subject: { in: ["", "history"] } }, orderBy: [{ dataset: "asc" }, { subject: "asc" }] }),
     db.garminRun.findMany({ where: { athleteId }, orderBy: { at: "desc" }, take: 20 }),
-    db.garminRecord.groupBy({ by: ["dataset"], where: { athleteId, date: { not: null } },
-      _min: { date: true }, _max: { date: true } }),
+    readGarminCoverage(athleteId).catch(() => null),
   ]);
   const interval = process.env.GARMIN_SYNC_INTERVAL_MINUTES || "60";
   const configured = process.env.GARMIN_SYNC_CONFIGURED === "true";
@@ -61,18 +61,44 @@ export async function GarminSettings({ athleteId, result }: { athleteId: string;
       <button className="button" name="operation" value="retry" disabled={!connection?.enabled}>تلاش مجدد</button>
       <button className="button" name="operation" value="history" disabled={!connection?.enabled}>ادامه دریافت تاریخچه</button>
     </form>
-    {jobs.length > 0 && <section><h3>پوشش و وضعیت مجموعه‌ها</h3><p className="metric-note">بازه زیر اولین و آخرین رکورد موجود است، نه تضمین پوشش پیوسته یا درصد تکمیل. نبود داده منبع با خطای دریافت تفاوت دارد.</p>
-      <div className="garmin-table" tabIndex={0} role="region" aria-label="جدول داده‌ها"><table><thead><tr><th>مجموعه</th><th>آخرین دریافت</th><th>بازه رکوردهای موجود</th><th>وضعیت</th></tr></thead>
-        <tbody>{jobs.map(job => {
-          const period = coverage.find(row => row.dataset === job.dataset);
-          return <tr key={job.dataset + job.subject}><th>{labels[job.dataset] ?? job.dataset}{job.subject ? " · تاریخچه" : ""}</th>
-            <td>{job.lastSuccess ? timeLabel(job.lastSuccess) : "—"}</td>
-            <td>{period?._min.date && period._max.date ? <><DayLabel value={iso(period._min.date)}/> تا <DayLabel value={iso(period._max.date)}/></> : "—"}</td>
-            <td>{job.lastError ? errors[job.lastError] ?? "نیاز به بررسی اجرا" :
-              job.leaseUntil && job.leaseUntil > new Date() ? "در حال اجرا" : job.subject === "history" && !job.cursor && job.lastSuccess ? "دوره پردازش شده؛ وجود داده تضمین نمی‌شود" : job.dueAt.getUTCFullYear() === 9999 ? "در انتظار درخواست" : "زمان‌بندی شده"}</td>
+    <section><h3>پوشش اطلاعات ذخیره‌شده</h3>
+      <p className="metric-note">اولین و آخرین تاریخ مشاهده و تعداد داده‌های موجود؛ به معنی پوشش پیوسته یا تکمیل تاریخچه نیست. تاریخ‌ها به تقویم شمسی نمایش داده می‌شوند.</p>
+      {!coverage ? <p role="alert" className="feedback warning">محاسبه پوشش در این نوبت ممکن نبود. این وضعیت به معنی نبود داده نیست.</p> : <>
+      <div className="garmin-table" tabIndex={0} role="region" aria-label="پوشش مجموعه‌ها"><table><thead><tr><th>مجموعه</th><th>اولین مشاهده</th><th>آخرین مشاهده</th><th>تعداد رکورد / فعالیت</th><th>آخرین دریافت موفق</th><th>وضعیت دریافت</th></tr></thead>
+        <tbody>{[...Object.keys(labels), "fit_raw"].map(dataset => {
+          const period = coverage.datasets.find(row => row.dataset === dataset);
+          const source = dataset === "fit_raw" ? "fit" : dataset;
+          const recent = coverage.jobs.find(row => row.dataset === source)?._max.lastSuccess;
+          const related = jobs.filter(job => job.dataset === source);
+          const status = related.find(job => job.lastError);
+          const history = related.find(job => job.subject === "history");
+          const title = dataset === "fit_raw" ? "فایل اصلی FIT (فعالیت یکتا)" : dataset === "fit" ? "FIT پردازش‌شده (فعالیت یکتا)" : labels[dataset];
+          return <tr key={dataset}><th>{title}</th>
+            <td>{dataset === "catalog" ? "غیرزمانی" : period?.first ? <DayLabel value={iso(period.first)}/> : "—"}</td>
+            <td>{dataset === "catalog" ? "غیرزمانی" : period?.last ? <DayLabel value={iso(period.last)}/> : "—"}</td>
+            <td>{number(period?.count ?? 0)}</td>
+            <td>{recent ? timeLabel(recent) : "—"}</td>
+            <td>{status?.lastError ? errors[status.lastError] ?? "نیاز به بررسی اجرا" :
+              coverage.failures.some(job => job.dataset === source) ? "بخشی از دریافت نیاز به بررسی دارد" :
+              coverage.active.some(job => job.dataset === source) ? "در حال اجرا" :
+              !connection?.enabled ? "دریافت غیرفعال یا ثبت نشده" :
+              history?.lastSuccess && !history.cursor ? "تاریخچه پردازش شده؛ کامل بودن نامشخص" :
+              history?.cursor ? "تاریخچه در حال تکمیل" :
+              recent ? "آخرین دریافت موفق ثبت شده" : "وضعیت دریافت نامشخص"}</td>
           </tr>;
         })}</tbody></table></div>
-    </section>}
+      <details><summary>پوشش شاخص‌ها به تفکیک اندازه‌گیری</summary>
+        <p className="metric-note">فقط مشاهده معتبر هر شاخص شمارش می‌شود. صفر معتبر با داده ناموجود متفاوت است. دریافت موفق در سطح مجموعه لزوماً به معنی وجود همان شاخص نیست.</p>
+        {[ "health", "heart", "sleep", "hrv", "fitness", "detail", "activity" ].map(dataset =>
+          <details key={dataset}><summary>{labels[dataset] ?? dataset}</summary>
+            <div className="garmin-table" tabIndex={0} role="region" aria-label={"پوشش " + labels[dataset]}><table><thead><tr><th>شاخص</th><th>اولین مشاهده</th><th>آخرین مشاهده</th><th>تعداد</th></tr></thead>
+            <tbody>{coverage.metrics.filter(row => row.dataset === dataset).map(row =>
+              <tr key={row.id}><th>{row.label}</th><td>{row.first ? <DayLabel value={iso(row.first)}/> : "—"}</td>
+                <td>{row.last ? <DayLabel value={iso(row.last)}/> : "—"}</td>
+                <td>{row.count ? number(row.count) + " " + row.unit : "بدون مشاهده معتبر"}</td></tr>)}</tbody></table></div>
+          </details>)}
+      </details></>}
+    </section>
     {runs.length > 0 && <details><summary>آخرین اجراها</summary>
       <div className="garmin-table" tabIndex={0} role="region" aria-label="جدول داده‌ها"><table><thead><tr><th>زمان</th><th>مجموعه</th><th>افزوده</th><th>اصلاح شده</th><th>بدون تغییر</th><th>نتیجه</th></tr></thead>
         <tbody>{runs.map(run => <tr key={run.id}><td>{timeLabel(run.at)}</td><td>{labels[run.dataset] ?? run.dataset}</td>
