@@ -32,3 +32,7 @@ New modules should keep input parsing near the boundary and domain calculations 
 ## V5 analytical integration
 
 The existing Sites-hosted MCP bridge calls the versioned HTTPS integration routes in the web process. Dedicated integration credentials resolve an athlete and explicit scopes independently of Auth.js. A small registry validates structured queries, bounded SQL projects only permitted scalar fields, and the query engine filters and aggregates before limiting. Synthetic credentials bypass athlete-record reads entirely. No additional application, scheduler, public database access or MCP server is introduced. [Architecture and contract](../integrations/AI_INTEGRATION.md).
+
+## V6 analytical API (audit checkpoint)
+
+See [V6 audit and proposed contract](../integrations/v6/AUDIT.md). V5 runtime remains unchanged. New scopes and projections must be explicitly classified and authorized; coverage governance is part of every domain-data PR. This is not a completed V6 release.

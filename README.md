@@ -194,3 +194,7 @@ Athlete OS فضای شخصی مدیریت عملکرد ورزشی، فعالیت
 برای ورود از نام کاربری یا ایمیل استفاده کنید. در بخش **بیشتر → حساب کاربری و تنظیمات**، دسترسی مربی و مشاهده‌گر و اتصال گارمین را مدیریت کنید. برای نصب در آیفون، در Safari از منوی اشتراک‌گذاری گزینه **Add to Home Screen** را انتخاب کنید. پیش از انتشار، از صحت محیط، نسخه پشتیبان قابل بازیابی و مجوز انتشار اطمینان حاصل کنید. اطلاعات شخصی و کلیدهای دسترسی را در مخزن قرار ندهید.
 
 [مستندات پروژه](docs/README.md) · [راهنمای انتشار و بازگشت](docs/operations/DEPLOYMENT.md)
+
+## V6 analytical API (work in progress)
+
+The existing V5 API remains the supported runtime. See the [V6 audit checkpoint](docs/integrations/v6/AUDIT.md). New athlete-domain data must be reviewed for integration coverage; no new live access is enabled by this checkpoint.

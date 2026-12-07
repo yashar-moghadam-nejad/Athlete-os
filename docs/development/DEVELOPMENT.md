@@ -20,3 +20,7 @@ node --env-file=.env tests/redesign-performance.test.mjs
 ```
 
 For comparable measurements use [the V4 benchmark protocol](../archive/architecture-v4/PERFORMANCE_BASELINE.md). Use the existing [role policy](../security/SECURITY_MODEL.md) and [data contracts](../architecture/DATA_MODEL.md) when adding tests. Open a PR for review before any release action.
+
+## Integration API coverage
+
+After `npm ci` and `npm run db:generate`, run `node scripts/validate-api-coverage.mjs` and `node --test tests/api-coverage.test.mjs`. Review the [V6 audit](../integrations/v6/AUDIT.md). The `--release` gate intentionally fails in the incomplete checkpoint. Once actual V6 coverage checks are implemented and green, the owner can make the named API coverage governance job a required check in GitHub Settings → Rules → Rulesets (or Branches → Branch protection rules) for staging. Do not change repository protection without separate approval.
