@@ -9,7 +9,9 @@ export function monthStart(date: string, offset = 0) {
 }
 export function resolveAnalyticsRange(query: RangeQuery, section: string, current = today()) {
   const raw = param(query, "range") ?? (section === "fitness" ? "half" : section === "health" ? "day" : section === "activities" ? "all" : "week");
-  const range = raw === "all" && section === "activities" ? "all" : ["day", "week", "month", "quarter", "half", "year", "custom"].includes(raw) ? raw : "day";
+  const range = ["day", "week", "month", "quarter", "half", "year", "custom", "all"].includes(raw) ? raw : "day";
+  // Charts keep a bounded annual window even when browsing all history.
+  const annual = range === "year" || (range === "all" && section !== "activities");
   const calendar = param(query, "calendar") ?? "gregorian";
   const input = (key: string) => { const raw = param(query, key); return raw ? parseCalendar(raw, calendar) : null; };
   const inputFrom = input("from"), inputTo = input("to");
@@ -19,7 +21,7 @@ export function resolveAnalyticsRange(query: RangeQuery, section: string, curren
   if (range === "week") { from = weekStart(anchor); end = plus(from, 6); }
   const months = range === "half" ? 6 : range === "quarter" ? 3 : range === "month" ? 1 : 0;
   if (months) { from = monthStart(anchor, 1 - months); end = plus(monthStart(anchor, 1), -1); }
-  if (range === "year") { from = parseCalendar(jalali(anchor).slice(0,4) + "-01-01", "persian")!; end = plus(monthStart(from, 12), -1); }
+  if (annual) { from = parseCalendar(jalali(anchor).slice(0,4) + "-01-01", "persian")!; end = plus(monthStart(from, 12), -1); }
   let error = invalid ? "تاریخ واردشده معتبر نیست؛ بازه پیش‌فرض نمایش داده می‌شود." : undefined;
   if (inputFrom && inputFrom > current || inputTo && inputTo > current) error = "تاریخ آینده برای تحلیل تاریخی مجاز نیست؛ بازه تا امروز محدود شد.";
   if (range === "custom") {
@@ -33,7 +35,7 @@ export function resolveAnalyticsRange(query: RangeQuery, section: string, curren
   }
   const to = end > current ? current : end;
   const length = diff(end, from) + 1;
-  const shift = (direction: number) => months || range === "year"
+  const shift = (direction: number) => months || annual
     ? monthStart(from, direction * (months || 12) + Math.max(0, months - 1)) : plus(from, direction * length);
   return { from, to, end, anchor, range, partial: end > current, previous: shift(-1), next: shift(1), error };
 }
