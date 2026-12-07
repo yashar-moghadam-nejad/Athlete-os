@@ -47,7 +47,7 @@ export async function readActivityHistory(access: AnalyticsAccess, query: RangeQ
     ...(search ? {data:{path:["activityName"],string_contains:search,mode:"insensitive" as const}} : {}),
     ...(type ? { typeKey: { in: [...descendants] } } : {}),
     ...(group && Object.hasOwn(activityGroups, group) ? { groupKey: group } : {}),
-    ...(from && validISO(from) || to && validISO(to) ? { date: {
+    ...(range !== "all" && (from && validISO(from) || to && validISO(to)) ? { date: {
       ...(from && validISO(from) ? { gte: asDate(from) } : {}), ...(to && validISO(to) ? { lte: asDate(to) } : {}),
     } } : {}),
   };
