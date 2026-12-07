@@ -35,7 +35,7 @@ test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 F
   }
   await db.garminSample.create({data:{athleteId:aid,dataset:"fit",sourceKey:"demo-run:"+old,series:"recordMesgs",ordinal:0,attributes:{heartRate:255}}});
   for(let offset=0;offset<20000;offset+=1000)await db.garminSample.createMany({data:Array.from({length:1000},(_,i)=>({athleteId:aid,dataset:"fit",sourceKey:"demo-run:"+h,series:"recordMesgs",ordinal:offset+i,occurredAt:new Date(+day+(offset+i)*1000),attributes:{heartRate:130+(offset+i)%20,speed:3.1,power:0,positionLat:123,unknown:"hidden"}}))});
-  for(const [series,attributes] of [["lapMesgs",{avgHeartRate:141,sport:"running"}],["setMesgs",{repetitions:10,weight:25}],["timeInZoneMesgs",{timeInHrZone:[0,120],hrZoneHighBoundary:[100,140]}]])await db.garminSample.create({data:{athleteId:aid,dataset:"fit",sourceKey:"demo-run:"+h,series,ordinal:0,occurredAt:day,attributes}});
+  for(const [series,attributes] of [["lapMesgs",{avgHeartRate:141,sport:"running"}],["setMesgs",{repetitions:10,weight:25,category:["benchPress"],categorySubtype:[4]}],["sessionMesgs",{totalTimerTime:3600,totalDistance:10000,avgHeartRate:140}],["lengthMesgs",{totalStrokes:22,totalTimerTime:30}],["eventMesgs",{event:"timer",eventType:"start"}],["timeInZoneMesgs",{timeInHrZone:[0,120],hrZoneHighBoundary:[100,140]}]])await db.garminSample.create({data:{athleteId:aid,dataset:"fit",sourceKey:"demo-run:"+h,series,ordinal:0,occurredAt:day,attributes}});
   const read=(d,extra={})=>readProvider(web,aid,query(d,extra));
   const activity=(await read("activities"))[0];assert.equal(activity.averageHR,140);assert.equal(activity.duration,3600);assert.equal(activity.is_top_level,true);assert.equal(Object.hasOwn(activity,"futureSecret"),false);
   assert.equal((await read("activity_details"))[0].lactateThresholdHeartRate,165);
@@ -49,6 +49,7 @@ test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 F
   assert.equal((await read("sport_catalog"))[0].key,"running");
   assert.equal((await read("fit_laps"))[0].sport,"running");
   assert.equal((await read("fit_sets"))[0].repetitions,10);
+  assert.equal((await read("fit_sessions"))[0].totalTimerTime,3600);assert.equal((await read("fit_lengths"))[0].totalStrokes,22);assert.equal((await read("fit_events"))[0].event,"timer");
   assert.deepEqual((await read("fit_zones")).map(r=>r.timeInHrZone),[0,120]);
   const start=performance.now(),q=query("fit_samples",{fields:["ordinal","heartRate","power"],filters:[{field:"activity_id",op:"eq",value:"demo-run"}]});
   const input=await readProvider(web,aid,q),page=runQuery(q,input);

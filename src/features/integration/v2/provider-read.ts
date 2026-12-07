@@ -6,13 +6,14 @@ import {createHash} from "node:crypto";
 import {Prisma} from "@prisma/client";
 import {iso} from "../../../lib/dates.ts";
 import {registry,limits,type Dataset,type Row,type Field} from "./registry.ts";
+import {fitDefinitions} from "./fit-contract.ts";
 import {project,QueryRejected,type Query} from "./query.ts";
 const recordKinds:Partial<Record<Dataset,string>>={activities:"activity",activity_details:"detail",daily_health:"health",sleep:"sleep",hrv:"hrv",heart_summary:"heart",sport_catalog:"catalog"};
 const sampleKinds:Partial<Record<Dataset,readonly [string,string]>>={
  heart_samples:["heart","heartRate"],hrv_samples:["hrv","hrv"],sleep_naps:["sleep","nap"],activity_splits:["detail","split"],
- fit_samples:["fit","recordMesgs"],fit_laps:["fit","lapMesgs"],fit_sets:["fit","setMesgs"],fit_zones:["fit","timeInZoneMesgs"]};
-const fixed=new Set(["date","observed_at","record_id","activity_id","parent_id","sport","type_key","occurred_at","provider_version","is_top_level","startTimeGMT","ordinal","sample_time","occurredAt","zone_index"]);
-const zoneKeys=["timeInHrZone","hrZoneHighBoundary","timeInPowerZone","powerZoneHighBoundary"];
+ ...Object.fromEntries(Object.entries(fitDefinitions).map(([dataset,def])=>[dataset,["fit",def.series] as const]))};
+const fixed=new Set(["date","observed_at","record_id","activity_id","parent_id","sport","type_key","occurred_at","provider_version","is_top_level","startTimeGMT","ordinal","sample_time","occurredAt","zone_index","element_index"]);
+
 type Selected={date:Date;observedAt:Date;sourceKey:string;dataset:string;activityId:string|null;parentId?:string|null;groupKey?:string|null;typeKey?:string|null;occurredAt?:Date|null;providerVersion?:Date|null;ordinal?:number;sampleTime?:Date|null;zoneIndex?:number;values:Record<string,unknown>};
 const ts=(d:Date|null|undefined)=>d?.toISOString()??null;
 const path=(root:Prisma.Sql,keys:string[])=>Prisma.sql`jsonb_extract_path(${root},${Prisma.join(keys)})`;
@@ -31,7 +32,7 @@ function expression(d:Dataset,f:Field):Prisma.Sql{
  if(d==="sport_catalog"&&f.id==="key")return Prisma.sql`to_jsonb(r."sourceKey")`;
  if(sampleKinds[d]){
   if(f.id==="value")return Prisma.sql`to_jsonb(s.value)`;
-  if(d==="fit_zones")return numeric(Prisma.sql`s.attributes->${f.id} -> z.idx`);
+  if(fitDefinitions[d]?.indexed){const a=path(Prisma.sql`s.attributes`,[f.id]);return scalar(Prisma.sql`CASE WHEN jsonb_typeof(${a})=\'array\' THEN ${a}->z.idx WHEN z.idx=0 THEN ${a} END`,f);}
   return scalar(path(Prisma.sql`s.attributes`,f.id.split(".")),f);
  }
  if((d==="activities"||d==="activity_details")&&["duration","calories","distance"].includes(f.id)){
@@ -41,7 +42,7 @@ function expression(d:Dataset,f:Field):Prisma.Sql{
  return scalar(path(root,f.id.split(".")),f);
 }
 function values(d:Dataset):Prisma.Sql{
- const fields=registry[d].fields.filter(f=>!fixed.has(f.id)||f.id==="sport"&&d==="fit_laps");
+ const fields=registry[d].fields.filter(f=>!fixed.has(f.id)||f.id==="sport"&&d.startsWith("fit_"));
  const chunks:Prisma.Sql[]=[];
  for(let i=0;i<fields.length;i+=30){
   const pairs=fields.slice(i,i+30).flatMap(f=>[Prisma.sql`${f.id}::text`,expression(d,f)]);
@@ -62,7 +63,7 @@ function fromSelected(d:Dataset,r:Selected):Row{
  return project(d,{...v,date:iso(r.date),observed_at:ts(r.observedAt),
   record_id:createHash("sha256").update(r.dataset+"\0"+r.sourceKey).digest("hex"),
   activity_id:r.activityId,parent_id:r.parentId??null,...(activity?{sport:r.groupKey??null,type_key:r.typeKey??null,occurred_at:ts(r.occurredAt),startTimeGMT:ts(r.occurredAt),provider_version:ts(r.providerVersion),is_top_level:r.parentId==null}:{}),
-  ordinal:r.ordinal,sample_time:ts(r.sampleTime),occurredAt:ts(r.sampleTime),zone_index:r.zoneIndex});
+  ordinal:r.ordinal,sample_time:ts(r.sampleTime),occurredAt:ts(r.sampleTime),zone_index:r.zoneIndex,element_index:r.zoneIndex});
 }
 export async function readProvider(tx:Prisma.TransactionClient,athleteId:string,q:Query):Promise<Row[]>{
  const d=q.dataset;
@@ -84,9 +85,10 @@ export async function readProvider(tx:Prisma.TransactionClient,athleteId:string,
   // Select exactly one decoded revision per activity, with deterministic tie-breaker.
   const selectedActivity=q.filters?.find(f=>f.field==="activity_id"&&f.op==="eq"&&typeof f.value==="string")?.value;
   const activityFilter=typeof selectedActivity==="string"?Prisma.sql`AND a."sourceKey"=${selectedActivity}`:Prisma.empty;
-  const len=zoneKeys.map(k=>Prisma.sql`CASE WHEN jsonb_typeof(s.attributes->${k})='array' THEN jsonb_array_length(s.attributes->${k}) ELSE 0 END`);
-  const zoneJoin=d==="fit_zones"?Prisma.sql`CROSS JOIN LATERAL generate_series(0,LEAST(65,GREATEST(${Prisma.join(len)}))-1) AS z(idx)`:Prisma.empty;
-  const zoneIndex=d==="fit_zones"?Prisma.sql`z.idx`:Prisma.sql`NULL::integer`;
+  const indexed=fitDefinitions[d]?.indexed;
+  const len=fitDefinitions[d].fields.filter(f=>!fixed.has(f.id)).map(f=>Prisma.sql`CASE WHEN jsonb_typeof(s.attributes->${f.id})='array' THEN jsonb_array_length(s.attributes->${f.id}) WHEN s.attributes->${f.id} IS NOT NULL AND jsonb_typeof(s.attributes->${f.id})<>'null' THEN 1 ELSE 0 END`);
+  const zoneJoin=indexed?Prisma.sql`CROSS JOIN LATERAL generate_series(0,LEAST(4097,GREATEST(${Prisma.join(len)}))-1) AS z(idx)`:Prisma.empty;
+  const zoneIndex=indexed?Prisma.sql`z.idx`:Prisma.sql`NULL::integer`;
   rows=await tx.$queryRaw<Selected[]>`
    SELECT a.date,r."observedAt",r."sourceKey",r.dataset,a."sourceKey" AS "activityId",
     s.ordinal,s."occurredAt" AS "sampleTime",${zoneIndex} AS "zoneIndex",${v} AS values
@@ -110,6 +112,6 @@ export async function readProvider(tx:Prisma.TransactionClient,athleteId:string,
    WHERE r."athleteId"=${athleteId}::uuid AND r.dataset=${sample[0]} AND s.series=${sample[1]} AND r.date BETWEEN ${from}::date AND ${to}::date
    ORDER BY r.date,r."sourceKey",s.ordinal LIMIT ${max+1}`;
  }else throw new QueryRejected("dataset_denied");
- if(rows.length>max||rows.some(r=>r.zoneIndex!==undefined&&r.zoneIndex!==null&&r.zoneIndex>=64))throw new QueryRejected("range_too_dense");
+ if(rows.length>max||rows.some(r=>r.zoneIndex!==undefined&&r.zoneIndex!==null&&r.zoneIndex>=4096))throw new QueryRejected("range_too_dense");
  return rows.map(r=>fromSelected(d,r));
 }

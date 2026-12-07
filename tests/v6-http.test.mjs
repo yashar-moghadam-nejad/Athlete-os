@@ -21,7 +21,8 @@ try{
  const first=await request("v2/query",v2.token,200,q);assert.equal(first.total_results,20000);assert.equal(first.rows[0].ordinal,0);
  const next=await request("v2/query",v2.token,200,{...q,cursor:first.next_cursor});assert.equal(next.rows[0].ordinal,100);
  await request("v2/query",v2.token,400,{...q,fields:["positionLat"]});await request("v2/query",v2.token,400,{...q,athleteId:bid});
- for(const d of datasetNames){const desc=await request("v2/datasets/"+d,v2.token,200);assert.equal(desc.scope,registry[d].scope);assert.deepEqual(desc.fields.map(f=>f.id),registry[d].fields.map(f=>f.id));}
+ const descToken=await credential(aid,datasetNames.map(d=>registry[d].scope));
+ for(const [i,d] of datasetNames.entries()){const desc=await request("v2/datasets/"+d,i<45?descToken.token:v2.token,200);assert.equal(desc.scope,registry[d].scope);assert.deepEqual(desc.fields.map(f=>f.id),registry[d].fields.map(f=>f.id));}
  await db.bodyAnalysis.createMany({data:[{athleteId:aid,testDate:new Date("2026-12-01"),device:"A",values:{weight:80,notes:"hidden"},createdBy:a.id,updatedBy:a.id},{athleteId:bid,testDate:new Date("2026-12-01"),device:"B",values:{weight:99},createdBy:b.id,updatedBy:b.id}]});
  const manual=await request("v2/query",live.token,200,{...q,dataset:"body_composition",fields:["weight"]});assert.deepEqual(manual.rows,[{weight:80}]);await request("v2/query",live.token,403,q);
  await db.integrationCredential.update({where:{id:v2.id},data:{revokedAt:new Date()}});await request("v2/status",v2.token,401);

@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import { allFields } from "../src/features/body/fields.ts";
 import * as metrics from "../src/features/garmin/metrics.ts";
 import { registry } from "../src/features/integration/registry.ts";
+import {validateV2} from "./validate-v2-coverage.mjs";
 const root = new URL("../", import.meta.url);
 const read = path => readFileSync(new URL(path, root));
 const json = path => JSON.parse(read(path));
@@ -26,7 +27,7 @@ export function validate(data, {release=false}={}) {
  const entries=[...data.models.flatMap(m=>m.fields),...data.registered_body_fields,...data.registered_garmin_fields,...data.calculated];
  for(const f of entries){
   check(["athlete","sensitive","infrastructure"].includes(f.classification),"Invalid privacy class: "+f.field);
-  check(["pending","excluded","projection-only"].includes(f.status),"Invalid exposure status: "+f.field);
+  check(["pending","excluded","projection-only","exposed"].includes(f.status),"Invalid exposure status: "+f.field);
   check(typeof f.reason==="string"&&f.reason.trim().length>0,"Undocumented decision: "+f.field);
   check(typeof f.source==="string"&&f.source.length>0,"Missing source: "+f.field);
   check(Object.hasOwn(f,"v5"),"Missing V5 mapping: "+f.field);
@@ -46,16 +47,12 @@ export function validate(data, {release=false}={}) {
   const hash=createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
   check(hash===item.git_blob_sha,"Reviewed source changed; re-audit: "+item.path);
  }
- if(release){
-  check(data.status==="complete","V6 inventory is incomplete");
-  check(!entries.some(f=>f.status==="pending"),"V6 has pending eligible projections");
-  failures.push("V6 runtime projection / authorization / OpenAPI verification not implemented");
- }
+ failures.push(...validateV2(data,{release}));
  return failures;
 }
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
  const failures=validate(inventory,{release:process.argv.includes("--release")});
  for(const failure of failures) console.error(failure);
  if(failures.length)process.exitCode=1;
- else console.log("API inventory drift check passed (not V6 release acceptance)");
+ else console.log("API inventory and runtime contract governance check passed");
 }

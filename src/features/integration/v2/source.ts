@@ -14,24 +14,24 @@ function fake(f:Field,i:number):unknown{
  return i%7===0?0:42;
 }
 export function syntheticRows(d:Dataset):Row[]{
- if(d==="body_composition")return [project(d,{date:"2026-12-01",id:"demo-body-1",device:"Synthetic device",observed_at:observed,...body({weight:80,mbf:16,pbf:20,smm:34})})];
- if(d==="competitions")return [project(d,{date:"2026-12-12",id:"demo-race-1",name:"Synthetic 10K",sport:"RUNNING",distance_m:10000,target_finish_s:3000,status:"PLANNED",registration_status:"REGISTERED",is_primary:true,observed_at:observed})];
+ if(d==="body_composition")return [project(d,{date:"2026-12-01",id:"demo-body-1",device:"Synthetic device",observed_at:observed,created_at:observed,...body({weight:80,mbf:16,pbf:20,smm:34})})];
+ if(d==="competitions")return [project(d,{date:"2026-12-12",id:"demo-race-1",name:"Synthetic 10K",sport:"RUNNING",distance_m:10000,target_finish_s:3000,status:"PLANNED",registration_status:"REGISTERED",is_primary:true,observed_at:observed,created_at:observed})];
  const n=d==="fit_samples"?20000:3;
- return Array.from({length:n},(_,i)=>project(d,{...Object.fromEntries(registry[d].fields.map(f=>[f.id,fake(f,i)])),date:"2026-12-01",observed_at:observed,record_id:"demo-record-"+i,activity_id:"demo-run-1",parent_id:null,is_top_level:true,ordinal:i,zone_index:i,sample_time:new Date(Date.UTC(2026,11,1,6,0,i)).toISOString()}));
+ return Array.from({length:n},(_,i)=>project(d,{...Object.fromEntries(registry[d].fields.map(f=>[f.id,fake(f,i)])),date:"2026-12-01",observed_at:observed,record_id:"demo-record-"+i,activity_id:"demo-run-1",parent_id:null,is_top_level:true,ordinal:i,zone_index:i,element_index:i,sample_time:new Date(Date.UTC(2026,11,1,6,0,i)).toISOString()}));
 }
 // Live provider datasets are deliberately disabled. Manual datasets read only owner-bound,
 // bounded relational projections. No raw JSON, credentials, archives or arbitrary paths are returned.
 export async function readManual(tx:Prisma.TransactionClient,athleteId:string,q:Query):Promise<Row[]>{
  const dateRange={gte:asDate(q.start_date),lte:asDate(q.end_date)},take=4097;
  if(q.dataset==="body_composition"){
-  const rows=await tx.bodyAnalysis.findMany({where:{athleteId,testDate:dateRange},select:{id:true,testDate:true,testTime:true,device:true,updatedAt:true,values:true},orderBy:[{testDate:"asc"},{testTime:"asc"},{id:"asc"}],take});
+  const rows=await tx.bodyAnalysis.findMany({where:{athleteId,testDate:dateRange},select:{id:true,testDate:true,testTime:true,device:true,updatedAt:true,createdAt:true,values:true},orderBy:[{testDate:"asc"},{testTime:"asc"},{id:"asc"}],take});
   if(rows.length===take)throw new QueryRejected("range_too_dense");
-  return rows.map(r=>project(q.dataset,{date:iso(r.testDate),id:r.id,test_time:r.testTime,device:r.device,observed_at:r.updatedAt.toISOString(),...body(r.values)}));
+  return rows.map(r=>project(q.dataset,{date:iso(r.testDate),id:r.id,test_time:r.testTime,device:r.device,observed_at:r.updatedAt.toISOString(),created_at:r.createdAt.toISOString(),...body(r.values)}));
  }
  if(q.dataset==="competitions"){
-  const rows=await tx.race.findMany({where:{athleteId,raceDate:dateRange},select:{id:true,raceDate:true,name:true,raceType:true,distanceM:true,targetFinishSeconds:true,actualFinishSeconds:true,registrationStatus:true,raceStatus:true,isPrimary:true,updatedAt:true},orderBy:[{raceDate:"asc"},{id:"asc"}],take});
+  const rows=await tx.race.findMany({where:{athleteId,raceDate:dateRange},select:{id:true,raceDate:true,name:true,raceType:true,distanceM:true,targetFinishSeconds:true,actualFinishSeconds:true,registrationStatus:true,raceStatus:true,isPrimary:true,updatedAt:true,createdAt:true},orderBy:[{raceDate:"asc"},{id:"asc"}],take});
   if(rows.length===take)throw new QueryRejected("range_too_dense");
-  return rows.map(r=>project(q.dataset,{date:iso(r.raceDate),id:r.id,name:r.name,sport:r.raceType,distance_m:r.distanceM,target_finish_s:r.targetFinishSeconds,actual_finish_s:r.actualFinishSeconds,registration_status:r.registrationStatus,status:r.raceStatus,is_primary:r.isPrimary,observed_at:r.updatedAt.toISOString()}));
+  return rows.map(r=>project(q.dataset,{date:iso(r.raceDate),id:r.id,name:r.name,sport:r.raceType,distance_m:r.distanceM,target_finish_s:r.targetFinishSeconds,actual_finish_s:r.actualFinishSeconds,registration_status:r.registrationStatus,status:r.raceStatus,is_primary:r.isPrimary,observed_at:r.updatedAt.toISOString(),created_at:r.createdAt.toISOString()}));
  }
  throw new QueryRejected("dataset_denied");
 }

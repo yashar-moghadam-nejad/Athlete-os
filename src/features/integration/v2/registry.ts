@@ -1,15 +1,16 @@
 import {bodyDictionary} from "./body-projection.ts";
-export const datasetNames = ["body_composition","competitions","activities","activity_details","daily_health","sleep","hrv","fitness","heart_summary","heart_samples","hrv_samples","sleep_naps","activity_splits","fit_samples","fit_laps","fit_sets","fit_zones","sport_catalog"] as const;
+import {fitDatasetNames,fitDefinitions} from "./fit-contract.ts";
+export const datasetNames = [...["body_composition","competitions","activities","activity_details","daily_health","sleep","hrv","fitness","heart_summary","heart_samples","hrv_samples","sleep_naps","activity_splits"],...fitDatasetNames,"sport_catalog"] as const;
 export type Dataset = typeof datasetNames[number];
 export type Scalar = string | number | boolean | null;
 export type Row = Record<string,Scalar>;
-export type Field = {id:string;type:"number"|"integer"|"string"|"boolean"|"date"|"timestamp"|"enum";unit:string|null;definition:string;source:string;nullable:boolean;choices?:readonly string[]};
+export type Field = {id:string;type:"number"|"integer"|"string"|"boolean"|"date"|"timestamp"|"enum";unit:string|null;definition:string;source:string;nullable:boolean;choices?:readonly string[];classification?:"athlete"|"sensitive"};
 export type Definition = {dataset:Dataset;scope:string;provider:boolean;fields:readonly Field[]};
 const field=(id:string,type:Field["type"],unit:string|null,source:string,definition:string,nullable=true):Field=>({id,type,unit,source,definition,nullable});
 const date=field("date","date","YYYY-MM-DD","recorded local date","Recorded Gregorian calendar date; catalog uses observation UTC date",false);
 const observed=field("observed_at","timestamp","ISO-8601","record observation","UTC observation or last update timestamp");
-const manualBody:Field[]=[date,field("id","string",null,"BodyAnalysis.id","Measurement identifier",false),field("test_time","string",null,"BodyAnalysis.testTime","Recorded local measurement time"),field("device","string",null,"BodyAnalysis.device","Measurement device",false),observed,...bodyDictionary];
-const manualRace:Field[]=[date,field("id","string",null,"Race.id","Race identifier",false),field("name","string",null,"Race.name","Event name",false),field("sport","string",null,"Race.raceType","Race discipline",false),field("distance_m","integer","m","Race.distanceM","Planned distance"),field("target_finish_s","integer","s","Race.targetFinishSeconds","Target finish duration"),field("actual_finish_s","integer","s","Race.actualFinishSeconds","Actual finish duration"),field("registration_status","string",null,"Race.registrationStatus","Registration status",false),field("status","string",null,"Race.raceStatus","Race lifecycle status",false),field("is_primary","boolean",null,"Race.isPrimary","Primary race",false),observed];
+const manualBody:Field[]=[date,field("id","string",null,"BodyAnalysis.id","Measurement identifier",false),field("test_time","string",null,"BodyAnalysis.testTime","Recorded local measurement time"),field("device","string",null,"BodyAnalysis.device","Measurement device",false),observed,field("created_at","timestamp","ISO-8601","BodyAnalysis.createdAt","Time the measurement was entered"),...bodyDictionary];
+const manualRace:Field[]=[date,field("id","string",null,"Race.id","Race identifier",false),field("name","string",null,"Race.name","Event name",false),field("sport","string",null,"Race.raceType","Race discipline",false),field("distance_m","integer","m","Race.distanceM","Planned distance"),field("target_finish_s","integer","s","Race.targetFinishSeconds","Target finish duration"),field("actual_finish_s","integer","s","Race.actualFinishSeconds","Actual finish duration"),field("registration_status","string",null,"Race.registrationStatus","Registration status",false),field("status","string",null,"Race.raceStatus","Race lifecycle status",false),field("is_primary","boolean",null,"Race.isPrimary","Primary race",false),observed,field("created_at","timestamp","ISO-8601","Race.createdAt","Time the race was entered")];
 // Explicit reviewed checkpoint fields, not dynamically derived from provider payloads.
 const providerFields:Record<string,Field[]> = {
   "activities": [
@@ -1298,203 +1299,6 @@ const providerFields:Record<string,Field[]> = {
       "nullable": true
     }
   ],
-  "fit_samples": [
-    {
-      "id": "heartRate",
-      "type": "number",
-      "unit": "bpm",
-      "definition": "Heart Rate",
-      "source": "GarminSample.attributes.heartRate",
-      "nullable": true
-    },
-    {
-      "id": "speed",
-      "type": "number",
-      "unit": "m/s",
-      "definition": "Speed",
-      "source": "GarminSample.attributes.speed",
-      "nullable": true
-    },
-    {
-      "id": "enhancedSpeed",
-      "type": "number",
-      "unit": "m/s",
-      "definition": "Enhanced Speed",
-      "source": "GarminSample.attributes.enhancedSpeed",
-      "nullable": true
-    },
-    {
-      "id": "power",
-      "type": "number",
-      "unit": "W",
-      "definition": "Power",
-      "source": "GarminSample.attributes.power",
-      "nullable": true
-    },
-    {
-      "id": "cadence",
-      "type": "number",
-      "unit": "cycles/min",
-      "definition": "Cadence",
-      "source": "GarminSample.attributes.cadence",
-      "nullable": true
-    },
-    {
-      "id": "altitude",
-      "type": "number",
-      "unit": "m",
-      "definition": "Altitude",
-      "source": "GarminSample.attributes.altitude",
-      "nullable": true
-    },
-    {
-      "id": "enhancedAltitude",
-      "type": "number",
-      "unit": "m",
-      "definition": "Enhanced Altitude",
-      "source": "GarminSample.attributes.enhancedAltitude",
-      "nullable": true
-    },
-    {
-      "id": "temperature",
-      "type": "number",
-      "unit": "°C",
-      "definition": "Temperature",
-      "source": "GarminSample.attributes.temperature",
-      "nullable": true
-    },
-    {
-      "id": "depth",
-      "type": "number",
-      "unit": "m",
-      "definition": "Depth",
-      "source": "GarminSample.attributes.depth",
-      "nullable": true
-    },
-    {
-      "id": "verticalOscillation",
-      "type": "number",
-      "unit": "mm",
-      "definition": "Vertical Oscillation",
-      "source": "GarminSample.attributes.verticalOscillation",
-      "nullable": true
-    },
-    {
-      "id": "stanceTime",
-      "type": "number",
-      "unit": "ms",
-      "definition": "Stance Time",
-      "source": "GarminSample.attributes.stanceTime",
-      "nullable": true
-    }
-  ],
-  "fit_laps": [
-    {
-      "id": "totalTimerTime",
-      "type": "number",
-      "unit": "s",
-      "definition": "totalTimerTime",
-      "source": "GarminSample.attributes.totalTimerTime",
-      "nullable": true
-    },
-    {
-      "id": "totalDistance",
-      "type": "number",
-      "unit": "m",
-      "definition": "totalDistance",
-      "source": "GarminSample.attributes.totalDistance",
-      "nullable": true
-    },
-    {
-      "id": "avgHeartRate",
-      "type": "number",
-      "unit": "bpm",
-      "definition": "avgHeartRate",
-      "source": "GarminSample.attributes.avgHeartRate",
-      "nullable": true
-    },
-    {
-      "id": "totalStrokes",
-      "type": "number",
-      "unit": "count",
-      "definition": "totalStrokes",
-      "source": "GarminSample.attributes.totalStrokes",
-      "nullable": true
-    },
-    {
-      "id": "swimStroke",
-      "type": "string",
-      "unit": null,
-      "definition": "swimStroke",
-      "source": "GarminSample.attributes.swimStroke",
-      "nullable": true
-    },
-    {
-      "id": "sport",
-      "type": "string",
-      "unit": null,
-      "definition": "sport",
-      "source": "GarminSample.attributes.sport",
-      "nullable": true
-    }
-  ],
-  "fit_sets": [
-    {
-      "id": "setType",
-      "type": "string",
-      "unit": null,
-      "definition": "setType",
-      "source": "GarminSample.attributes.setType",
-      "nullable": true
-    },
-    {
-      "id": "category",
-      "type": "string",
-      "unit": null,
-      "definition": "category",
-      "source": "GarminSample.attributes.category",
-      "nullable": true
-    },
-    {
-      "id": "categorySubtype",
-      "type": "string",
-      "unit": null,
-      "definition": "categorySubtype",
-      "source": "GarminSample.attributes.categorySubtype",
-      "nullable": true
-    },
-    {
-      "id": "repetitions",
-      "type": "number",
-      "unit": "count",
-      "definition": "repetitions",
-      "source": "GarminSample.attributes.repetitions",
-      "nullable": true
-    },
-    {
-      "id": "weight",
-      "type": "number",
-      "unit": "kg",
-      "definition": "weight",
-      "source": "GarminSample.attributes.weight",
-      "nullable": true
-    },
-    {
-      "id": "duration",
-      "type": "number",
-      "unit": "s",
-      "definition": "duration",
-      "source": "GarminSample.attributes.duration",
-      "nullable": true
-    }
-  ],
-  "fit_zones": [
- field("zone_index","integer","count","GarminSample.attributes zone array index","Zero-based zone position",false),
- field("timeInHrZone","number","s","GarminSample.attributes.timeInHrZone","Time in heart-rate zone at zone_index"),
- field("hrZoneHighBoundary","number","bpm","GarminSample.attributes.hrZoneHighBoundary","Heart-rate upper boundary at zone_index"),
- field("timeInPowerZone","number","s","GarminSample.attributes.timeInPowerZone","Time in power zone at zone_index"),
- field("powerZoneHighBoundary","number","W","GarminSample.attributes.powerZoneHighBoundary","Power upper boundary at zone_index")
- ],
   "sport_catalog": [
     {
       "id": "key",
@@ -1523,8 +1327,8 @@ const activityExtra=[...[
 const sampleExtra=[field("activity_id","string",null,"GarminRecord.sourceKey","Activity identifier when applicable"),field("ordinal","integer","count","GarminSample.ordinal","Original sample ordinal",false),field("sample_time","timestamp","ISO-8601","GarminSample.occurredAt","UTC sample timestamp")];
 export const registry:Readonly<Record<Dataset,Definition>>=Object.freeze(Object.fromEntries(datasetNames.map(dataset=>{
  const provider=dataset!=="body_composition"&&dataset!=="competitions";
- const fields=dataset==="body_composition"?manualBody:dataset==="competitions"?manualRace:[date,observed,field("record_id","string",null,"GarminRecord.sourceKey (opaque digest)","Stable opaque record or FIT revision identifier",false),...(dataset==="activities"||dataset==="activity_details"?activityExtra:dataset.startsWith("fit_")||dataset.endsWith("_samples")||dataset==="sleep_naps"||dataset==="activity_splits"?sampleExtra:[]),...providerFields[dataset]];
- return [dataset,Object.freeze({dataset,scope:"v2:"+dataset+":read",provider,fields:Object.freeze(fields.map(f=>Object.freeze(f)))})];
+ const fields=dataset==="body_composition"?manualBody:dataset==="competitions"?manualRace:[date,observed,field("record_id","string",null,"GarminRecord.sourceKey (opaque digest)","Stable opaque record or FIT revision identifier",false),...(dataset==="activities"||dataset==="activity_details"?activityExtra:dataset.startsWith("fit_")||dataset.endsWith("_samples")||dataset==="sleep_naps"||dataset==="activity_splits"?sampleExtra:[]),...(fitDefinitions[dataset]?.fields??providerFields[dataset])];
+ return [dataset,Object.freeze({dataset,scope:"v2:"+dataset+":read",provider,fields:Object.freeze(fields.map(f=>Object.freeze({...f,classification:provider||dataset==="body_composition"?"sensitive" as const:"athlete" as const})))})];
 })) as Record<Dataset,Definition>);
 export function isDataset(value:unknown):value is Dataset{return typeof value==="string"&&Object.hasOwn(registry,value);}
 export const scopes=Object.freeze(datasetNames.map(d=>registry[d].scope));
