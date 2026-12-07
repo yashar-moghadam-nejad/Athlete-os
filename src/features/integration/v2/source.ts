@@ -17,7 +17,7 @@ export function syntheticRows(d:Dataset):Row[]{
  if(d==="body_composition")return [project(d,{date:"2026-12-01",id:"demo-body-1",device:"Synthetic device",observed_at:observed,...body({weight:80,mbf:16,pbf:20,smm:34})})];
  if(d==="competitions")return [project(d,{date:"2026-12-12",id:"demo-race-1",name:"Synthetic 10K",sport:"RUNNING",distance_m:10000,target_finish_s:3000,status:"PLANNED",registration_status:"REGISTERED",is_primary:true,observed_at:observed})];
  const n=d==="fit_samples"?20000:3;
- return Array.from({length:n},(_,i)=>project(d,{...Object.fromEntries(registry[d].fields.map(f=>[f.id,fake(f,i)])),date:"2026-12-01",observed_at:observed,activity_id:"demo-run-1",ordinal:i,sample_time:new Date(Date.UTC(2026,11,1,6,0,i)).toISOString()}));
+ return Array.from({length:n},(_,i)=>project(d,{...Object.fromEntries(registry[d].fields.map(f=>[f.id,fake(f,i)])),date:"2026-12-01",observed_at:observed,record_id:"demo-record-"+i,activity_id:"demo-run-1",parent_id:null,is_top_level:true,ordinal:i,zone_index:i,sample_time:new Date(Date.UTC(2026,11,1,6,0,i)).toISOString()}));
 }
 // Live provider datasets are deliberately disabled. Manual datasets read only owner-bound,
 // bounded relational projections. No raw JSON, credentials, archives or arbitrary paths are returned.

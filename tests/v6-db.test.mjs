@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {randomUUID,randomBytes} from "node:crypto";
+import {PrismaClient} from "@prisma/client";
+import {readProvider} from "../src/features/integration/v2/provider-read.ts";
+import {readManual} from "../src/features/integration/v2/source.ts";
+import {querySchema,runQuery} from "../src/features/integration/v2/query.ts";
+import {registry} from "../src/features/integration/v2/registry.ts";
+const day=new Date("2026-12-01T00:00:00Z");
+const base={start_date:"2026-12-01",end_date:"2026-12-01",limit:100};
+const query=(dataset,extra={})=>querySchema.parse({...base,dataset,...extra});
+test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 FIT samples",async()=>{
+ const url=new URL(process.env.DATABASE_URL??"");assert.equal(url.pathname,"/athlete_os_test");assert.ok(["localhost","127.0.0.1","[::1]"].includes(url.hostname));
+ const db=new PrismaClient(),users=[],athletes=[],hashes=[];
+ const web=new PrismaClient({datasourceUrl:url.toString().replace("postgres@","athlete_test_web@")});
+ const make=async()=>{const u=await db.user.create({data:{email:randomUUID()+"@example.invalid",displayName:"Synthetic V6 fixture",role:"ATHLETE",passwordHash:"fixture",mustChangePassword:false,athleteProfile:{create:{}}},include:{athleteProfile:true}});users.push(u.id);athletes.push(u.athleteProfile.id);await db.garminConnection.create({data:{athleteId:u.athleteProfile.id}});return u;};
+ const randomHash=()=>{const h=randomBytes(32).toString("hex");hashes.push(h);return h;};
+ try{
+  const a=await make(),b=await make(),aid=a.athleteProfile.id,bid=b.athleteProfile.id,h=randomHash(),old=randomHash();
+  const record=async(athleteId,dataset,sourceKey,data,extra={})=>db.garminRecord.create({data:{athleteId,dataset,sourceKey,date:day,observedAt:day,sourceHash:h,data,...extra}});
+  await record(aid,"activity","demo-run",{averageHR:140,activityName:"hidden note",futureSecret:"private"},{duration:3600,distance:10000,groupKey:"running"});
+  await record(bid,"activity","demo-run",{averageHR:199},{duration:1});
+  await record(aid,"detail","demo-run",{summaryDTO:{lactateThresholdHeartRate:165,averageHR:141}});
+  await record(aid,"health","demo-day",{totalSteps:0,averageStressLevel:30,avgWakingRespirationValue:14,unknown:"hidden"});
+  await record(aid,"heart","demo-day",{restingHeartRate:55});
+  await record(aid,"sleep","demo-sleep",{sleepStartTimestampGMT:+day,sleepTimeSeconds:24000,sleepQualityTypePK:2});
+  await record(aid,"hrv","demo-day",{hrvSummary:{lastNightAvg:52}});
+  await record(aid,"fitness","generic:2026-12-01",{vo2MaxPreciseValue:42.5,vo2MaxValue:42});
+  await record(aid,"catalog","running",{parent:"fitness"});
+  for(const [dataset,series,key,value] of [["heart","heartRate","demo-day",55],["hrv","hrv","demo-day",52],["sleep","nap","demo-sleep",600],["detail","split","demo-run",300]])await db.garminSample.create({data:{athleteId:aid,dataset,sourceKey:key,series,ordinal:0,occurredAt:day,value,attributes:{secret:"hidden"}}});
+  for(const [hash,fetchedAt] of [[old,new Date(+day-1000)],[h,day]]){
+   await db.garminFile.create({data:{hash,bytes:Buffer.from("synthetic"),length:9}});
+   await db.garminFileLink.create({data:{athleteId:aid,activityId:"demo-run",hash,status:"decoded",parserVersion:"fixture",fetchedAt}});
+   await record(aid,"fit","demo-run:"+hash,{}, {date:null});
+  }
+  await db.garminSample.create({data:{athleteId:aid,dataset:"fit",sourceKey:"demo-run:"+old,series:"recordMesgs",ordinal:0,attributes:{heartRate:255}}});
+  for(let offset=0;offset<20000;offset+=1000)await db.garminSample.createMany({data:Array.from({length:1000},(_,i)=>({athleteId:aid,dataset:"fit",sourceKey:"demo-run:"+h,series:"recordMesgs",ordinal:offset+i,occurredAt:new Date(+day+(offset+i)*1000),attributes:{heartRate:130+(offset+i)%20,speed:3.1,power:0,positionLat:123,unknown:"hidden"}}))});
+  for(const [series,attributes] of [["lapMesgs",{avgHeartRate:141,sport:"running"}],["setMesgs",{repetitions:10,weight:25}],["timeInZoneMesgs",{timeInHrZone:[0,120],hrZoneHighBoundary:[100,140]}]])await db.garminSample.create({data:{athleteId:aid,dataset:"fit",sourceKey:"demo-run:"+h,series,ordinal:0,occurredAt:day,attributes}});
+  const read=(d,extra={})=>readProvider(web,aid,query(d,extra));
+  const activity=(await read("activities"))[0];assert.equal(activity.averageHR,140);assert.equal(activity.duration,3600);assert.equal(activity.is_top_level,true);assert.equal(Object.hasOwn(activity,"futureSecret"),false);
+  assert.equal((await read("activity_details"))[0].lactateThresholdHeartRate,165);
+  assert.equal((await read("daily_health"))[0].totalSteps,0);
+  assert.equal((await read("sleep"))[0].sleepStartTimestampGMT,day.toISOString());
+  assert.equal((await read("sleep"))[0].sleepQualityTypePK,"2");
+  assert.equal((await read("hrv"))[0]["hrvSummary.lastNightAvg"],52);
+  assert.ok((await read("fitness")).some(r=>r.generic===42.5));assert.ok((await read("fitness")).some(r=>r.threshold===165));
+  assert.equal((await read("heart_summary"))[0].restingHeartRate,55);
+  for(const [d,n] of [["heart_samples",55],["hrv_samples",52],["sleep_naps",600],["activity_splits",300]])assert.equal((await read(d))[0].value,n);
+  assert.equal((await read("sport_catalog"))[0].key,"running");
+  assert.equal((await read("fit_laps"))[0].sport,"running");
+  assert.equal((await read("fit_sets"))[0].repetitions,10);
+  assert.deepEqual((await read("fit_zones")).map(r=>r.timeInHrZone),[0,120]);
+  const start=performance.now(),q=query("fit_samples",{fields:["ordinal","heartRate","power"],filters:[{field:"activity_id",op:"eq",value:"demo-run"}]});
+  const input=await readProvider(web,aid,q),page=runQuery(q,input);
+  const elapsed=performance.now()-start;console.log("PostgreSQL 20,000 FIT sample projection + query ms:",Math.round(elapsed));
+  assert.equal(input.length,20000);assert.equal(input[0].heartRate,130);assert.equal(input[0].power,0);assert.equal(Object.hasOwn(input[0],"positionLat"),false);
+  assert.equal(page.rows.length,100);assert.equal(runQuery({...q,cursor:page.next_cursor},input).rows[0].ordinal,100);assert.ok(elapsed<3500);
+  assert.equal((await readProvider(web,bid,q)).length,0);
+  await db.bodyAnalysis.create({data:{athleteId:aid,testDate:day,device:"Synthetic",values:{weight:80,mbf:16,notes:"hidden"},createdBy:a.id,updatedBy:a.id}});
+  assert.equal((await readManual(web,aid,query("body_composition")))[0].ffm,64);assert.equal((await readManual(web,bid,query("body_composition"))).length,0);
+  const cred={athleteId:aid,name:"fixture",tokenHash:randomBytes(32).toString("hex"),expiresAt:new Date(Date.now()+3600000)};
+  await assert.rejects(db.integrationCredential.create({data:{...cred,mode:"live",scopes:[registry.fit_samples.scope]}}));
+  await assert.rejects(db.integrationCredential.create({data:{...cred,mode:"synthetic",scopes:["activities",registry.fit_samples.scope]}}));
+  await db.integrationCredential.create({data:{...cred,mode:"synthetic",scopes:[registry.fit_samples.scope]}});
+ }finally{
+  await web.$disconnect();for(const athleteId of athletes){await db.integrationCredential.deleteMany({where:{athleteId}});await db.bodyAnalysis.deleteMany({where:{athleteId}});await db.garminConnection.deleteMany({where:{athleteId}});await db.athleteProfile.delete({where:{id:athleteId}});}await db.garminFile.deleteMany({where:{hash:{in:hashes}}});await db.user.deleteMany({where:{id:{in:users}}});await db.$disconnect();
+ }
+});

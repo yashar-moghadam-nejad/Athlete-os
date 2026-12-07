@@ -47,7 +47,7 @@ export function project(dataset:Query["dataset"],input:Record<string,unknown>):R
 }
 // Cursors bind to the complete normalized query and projected result revision. They are
 // not authorization tokens. A changed data snapshot invalidates previous cursors.
-export function runQuery(q:Query,input:readonly Row[]){
+export function runQuery(q:Query,input:readonly Row[],binding=""){
  if(input.length>limits.scan)throw new QueryRejected("range_too_dense");
  const spec=registry[q.dataset].fields;
  const inRange=input.filter(r=>typeof r.date==="string"&&r.date>=q.start_date&&r.date<=q.end_date);
@@ -65,12 +65,12 @@ export function runQuery(q:Query,input:readonly Row[]){
   rows=[...groups.values()].map(g=>({...g.values,...Object.fromEntries(q.aggregations!.map(a=>[alias(a),aggregate(g.rows,a)]))}));
  }else{for(const k of selected)units[k]=unit(k);rows=matched.map(r=>Object.fromEntries(selected.map(k=>[k,r[k]??null])));}
  const {cursor,...base}=q;
- const digest=createHash("sha256").update(JSON.stringify(base)).update(JSON.stringify(rows)).digest("hex");
+ const digest=createHash("sha256").update(binding).update(JSON.stringify(base)).update(JSON.stringify(inRange)).digest("hex");
  let offset=0;
  if(cursor){const match=/^(\d{1,5})\.([a-f0-9]{64})$/.exec(cursor);if(!match||match[2]!==digest||+match[1]>=rows.length||+match[1]<1)throw new QueryRejected("invalid_cursor");offset=+match[1];}
  const page=rows.slice(offset,offset+q.limit);
  const latest=inRange.reduce<string|null>((max,r)=>typeof r.observed_at==="string"&&(!max||r.observed_at>max)?r.observed_at:max,null);
  return {dataset:q.dataset,matched:matched.length,total_results:rows.length,returned:page.length,rows:page,units,next_cursor:offset+page.length<rows.length?(offset+page.length)+"."+digest:null,
- coverage:{requested_days:diff(q.end_date,q.start_date)+1,matched_dates:new Set(matched.map(r=>r.date)).size,non_null_by_field:Object.fromEntries(spec.map(f=>[f.id,matched.reduce((n,r)=>n+Number(r[f.id]!=null),0)]))},
+ coverage:{requested_days:diff(q.end_date,q.start_date)+1,source_rows:inRange.length,first_date:inRange[0]?.date??null,last_date:inRange[inRange.length-1]?.date??null,matched_dates:new Set(matched.map(r=>r.date)).size,non_null_by_field:Object.fromEntries(spec.map(f=>[f.id,matched.reduce((n,r)=>n+Number(r[f.id]!=null),0)]))},
  freshness:{latest_observed_at:latest,scope:"bounded source rows before filters"}};
 }

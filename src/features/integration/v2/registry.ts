@@ -6,7 +6,7 @@ export type Row = Record<string,Scalar>;
 export type Field = {id:string;type:"number"|"integer"|"string"|"boolean"|"date"|"timestamp"|"enum";unit:string|null;definition:string;source:string;nullable:boolean;choices?:readonly string[]};
 export type Definition = {dataset:Dataset;scope:string;provider:boolean;fields:readonly Field[]};
 const field=(id:string,type:Field["type"],unit:string|null,source:string,definition:string,nullable=true):Field=>({id,type,unit,source,definition,nullable});
-const date=field("date","date","YYYY-MM-DD","recorded local date","Recorded Gregorian calendar date",false);
+const date=field("date","date","YYYY-MM-DD","recorded local date","Recorded Gregorian calendar date; catalog uses observation UTC date",false);
 const observed=field("observed_at","timestamp","ISO-8601","record observation","UTC observation or last update timestamp");
 const manualBody:Field[]=[date,field("id","string",null,"BodyAnalysis.id","Measurement identifier",false),field("test_time","string",null,"BodyAnalysis.testTime","Recorded local measurement time"),field("device","string",null,"BodyAnalysis.device","Measurement device",false),observed,...bodyDictionary];
 const manualRace:Field[]=[date,field("id","string",null,"Race.id","Race identifier",false),field("name","string",null,"Race.name","Event name",false),field("sport","string",null,"Race.raceType","Race discipline",false),field("distance_m","integer","m","Race.distanceM","Planned distance"),field("target_finish_s","integer","s","Race.targetFinishSeconds","Target finish duration"),field("actual_finish_s","integer","s","Race.actualFinishSeconds","Actual finish duration"),field("registration_status","string",null,"Race.registrationStatus","Registration status",false),field("status","string",null,"Race.raceStatus","Race lifecycle status",false),field("is_primary","boolean",null,"Race.isPrimary","Primary race",false),observed];
@@ -1488,7 +1488,13 @@ const providerFields:Record<string,Field[]> = {
       "nullable": true
     }
   ],
-  "fit_zones": [],
+  "fit_zones": [
+ field("zone_index","integer","count","GarminSample.attributes zone array index","Zero-based zone position",false),
+ field("timeInHrZone","number","s","GarminSample.attributes.timeInHrZone","Time in heart-rate zone at zone_index"),
+ field("hrZoneHighBoundary","number","bpm","GarminSample.attributes.hrZoneHighBoundary","Heart-rate upper boundary at zone_index"),
+ field("timeInPowerZone","number","s","GarminSample.attributes.timeInPowerZone","Time in power zone at zone_index"),
+ field("powerZoneHighBoundary","number","W","GarminSample.attributes.powerZoneHighBoundary","Power upper boundary at zone_index")
+ ],
   "sport_catalog": [
     {
       "id": "key",
@@ -1508,11 +1514,16 @@ const providerFields:Record<string,Field[]> = {
     }
   ]
 };
-const activityExtra=[field("activity_id","string",null,"GarminRecord.sourceKey","Recorded activity identifier"),field("parent_id","string",null,"GarminRecord.parentId","Multisport parent identifier"),field("sport","string",null,"GarminRecord.groupKey","Activity discipline"),field("type_key","string",null,"GarminRecord.typeKey","Provider activity type"),field("occurred_at","timestamp","ISO-8601","GarminRecord.occurredAt","Recorded UTC start")];
+const activityExtra=[...[
+ field("startTimeLocal","string",null,"GarminRecord.data.startTimeLocal","Provider recorded local start, no inferred offset"),
+ field("startTimeGMT","timestamp","ISO-8601","GarminRecord.occurredAt","Provider recorded UTC start"),
+ field("provider_version","timestamp","ISO-8601","GarminRecord.providerVersion","Provider revision timestamp"),
+ field("is_top_level","boolean",null,"GarminRecord.parentId","True when no parent workout",false)
+],field("activity_id","string",null,"GarminRecord.sourceKey","Recorded activity identifier"),field("parent_id","string",null,"GarminRecord.parentId","Multisport parent identifier"),field("sport","string",null,"GarminRecord.groupKey","Activity discipline"),field("type_key","string",null,"GarminRecord.typeKey","Provider activity type"),field("occurred_at","timestamp","ISO-8601","GarminRecord.occurredAt","Recorded UTC start")];
 const sampleExtra=[field("activity_id","string",null,"GarminRecord.sourceKey","Activity identifier when applicable"),field("ordinal","integer","count","GarminSample.ordinal","Original sample ordinal",false),field("sample_time","timestamp","ISO-8601","GarminSample.occurredAt","UTC sample timestamp")];
 export const registry:Readonly<Record<Dataset,Definition>>=Object.freeze(Object.fromEntries(datasetNames.map(dataset=>{
  const provider=dataset!=="body_composition"&&dataset!=="competitions";
- const fields=dataset==="body_composition"?manualBody:dataset==="competitions"?manualRace:[date,observed,...(dataset==="activities"||dataset==="activity_details"?activityExtra:dataset.startsWith("fit_")||dataset.endsWith("_samples")||dataset==="sleep_naps"||dataset==="activity_splits"?sampleExtra:[]),...providerFields[dataset]];
+ const fields=dataset==="body_composition"?manualBody:dataset==="competitions"?manualRace:[date,observed,field("record_id","string",null,"GarminRecord.sourceKey (opaque digest)","Stable opaque record or FIT revision identifier",false),...(dataset==="activities"||dataset==="activity_details"?activityExtra:dataset.startsWith("fit_")||dataset.endsWith("_samples")||dataset==="sleep_naps"||dataset==="activity_splits"?sampleExtra:[]),...providerFields[dataset]];
  return [dataset,Object.freeze({dataset,scope:"v2:"+dataset+":read",provider,fields:Object.freeze(fields.map(f=>Object.freeze(f)))})];
 })) as Record<Dataset,Definition>);
 export function isDataset(value:unknown):value is Dataset{return typeof value==="string"&&Object.hasOwn(registry,value);}

@@ -41,7 +41,7 @@ export async function handle(request:Request,operation:Operation,requested?:stri
    if(operation!=="query"||!q?.success||!dataset)return finish(error("invalid_query",400),"invalid");
    try{
     const rows=c.mode==="synthetic"?syntheticRows(dataset):await readManual(tx,c.athleteId,q.data);
-    const out=response({...meta,provenance:c.mode==="synthetic"?"synthetic fixture":"manual athlete record",...runQuery(q.data,rows)});
+    const out=response({...meta,provenance:c.mode==="synthetic"?"synthetic fixture":"manual athlete record",...runQuery(q.data,rows,c.id)});
     return finish(out,out.ok?"ok":"too_large");
    }catch(e){if(e instanceof QueryRejected)return finish(error(e.message,e.message==="range_too_dense"?413:e.message==="dataset_denied"?403:400),"invalid");throw e;}
   });
