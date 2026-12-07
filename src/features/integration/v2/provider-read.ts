@@ -31,7 +31,7 @@ function expression(d:Dataset,f:Field):Prisma.Sql{
  }
  if(d==="sport_catalog"&&f.id==="key")return Prisma.sql`to_jsonb(r."sourceKey")`;
  if(sampleKinds[d]){
-  if(f.id==="value")return Prisma.sql`to_jsonb(s.value)`;
+  if(f.id==="value"&&!fitDefinitions[d])return Prisma.sql`to_jsonb(s.value)`;
   if(fitDefinitions[d]?.indexed){const a=path(Prisma.sql`s.attributes`,[f.id]);return scalar(Prisma.sql`CASE WHEN jsonb_typeof(${a})=\'array\' THEN ${a}->z.idx WHEN z.idx=0 THEN ${a} END`,f);}
   return scalar(path(Prisma.sql`s.attributes`,f.id.split(".")),f);
  }
