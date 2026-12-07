@@ -4,8 +4,8 @@ import { bodyDictionary, bodyScope, bodyValueKeys, projectBodyValues } from "../
 import { allFields } from "../src/features/body/fields.ts";
 import { readFileSync } from "node:fs";
 const inventory=JSON.parse(readFileSync(new URL("../docs/integrations/v6/domain-inventory.json",import.meta.url)));
-test("every structured pending body field has a reviewed projection, no text fields leak",()=>{
- const expected=inventory.registered_body_fields.filter(f=>f.status==="pending"&&["number","select","date"].includes(f.type));
+test("every approved structured body field has a reviewed projection, no text fields leak",()=>{
+ const expected=inventory.registered_body_fields.filter(f=>["number","select","date"].includes(f.type)&&f.v2.some(m=>m.dataset==="body_composition"&&m.field===f.field));
  assert.deepEqual([...bodyValueKeys].sort(),expected.map(f=>f.field).sort());
  assert.equal(new Set(bodyDictionary.map(f=>f.id)).size,bodyDictionary.length);
  assert.equal(bodyDictionary.length,expected.length+1);
