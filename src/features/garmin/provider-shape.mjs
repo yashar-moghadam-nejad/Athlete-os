@@ -44,3 +44,17 @@ export function monitorProviderShape(dataset,data){
   if(!emitted.has("audit_error")){emitted.add("audit_error");console.warn(JSON.stringify({event:"provider_shape_review_required",dataset:"unknown",truncated:true}));}
  }
 }
+
+export function classifyCollectedShapes(report){
+ const types=new Set(["null","number","string","boolean","array","object"]);
+ if(report?.version!==1||typeof report.complete!=="boolean"||!Number.isSafeInteger(report.rows_scanned)||report.rows_scanned<0||!Number.isSafeInteger(report.fit_sample_coverage_mismatches)||report.fit_sample_coverage_mismatches<0||!Number.isFinite(Date.parse(report.audited_at))||!Array.isArray(report.findings)||report.findings.length>100000)throw Error("Invalid local collection metadata");
+ const seen=new Set(),findings=[];
+ for(const f of report.findings){
+  if(!observedDatasets.has(f.dataset)||!Array.isArray(f.path)||f.path.length<1||f.path.length>64||!f.path.every(p=>p===null||typeof p==="string"&&p.length<=160)||!Array.isArray(f.types)||!f.types.length||!f.types.every(t=>types.has(t))||!Number.isSafeInteger(f.occurrences)||f.occurrences<1)throw Error("Invalid local path metadata");
+  const id=key(f.dataset,f.path);if(seen.has(id))throw Error("Duplicate local path metadata");seen.add(id);
+  const rule=known.get(id),statuses=[...new Set(f.types.map(t=>rule?(t==="null"||rule.kinds.includes(t)?rule.status:"type_drift"):"unreviewed"))].sort();
+  findings.push({dataset:f.dataset,path:f.path,types:[...new Set(f.types)].sort(),statuses,occurrences:f.occurrences});
+ }
+ const summary=shapeSummary({findings,truncated:!report.complete});
+ return {version:1,audited_at:report.audited_at,complete:report.complete,review_required:!report.complete||report.fit_sample_coverage_mismatches>0||summary.unreviewed_paths>0||summary.type_drift_paths>0,rows_scanned:report.rows_scanned,fit_sample_coverage_mismatches:report.fit_sample_coverage_mismatches,summary,findings};
+}

@@ -11168,7 +11168,7 @@
     "path": "src/features/garmin/provider-shape-contract.mjs",
     "paths": 2626,
     "monitor": "bounded count-only worker warnings",
-    "operator": "root-only read-only normalized data field shape report",
+    "operator": "root-only read-only normalized record, decoded FIT, indexed sample and body shape report; standalone V5-compatible collection and offline classification",
     "actual_stored_data_review": "pending",
     "contract_git_blob": "a998ac3ca470d3182cca7e45368047e51857ae73",
     "evidence": null

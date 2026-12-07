@@ -90,7 +90,7 @@ export function validateV2(data,{release=false,profile=profileInventory,spec=ope
   check(!pending.length,"V6 FIT profile has "+pending.length+" unreviewed fields");
   check(data.unresolved.length===0,"V6 technical source inventory gaps remain documented");
   const evidence=shape?.evidence;
-  check(shape?.actual_stored_data_review==="complete"&&evidence?.complete===true&&evidence?.review_required===false&&evidence?.unreviewed_paths===0&&evidence?.type_drift_paths===0&&evidence?.truncated===false&&Number.isInteger(evidence?.rows_scanned)&&evidence.rows_scanned>0&&evidence.contract_git_blob===shapeHash&&/^[a-f0-9]{64}$/.test(evidence.report_sha256??"")&&Number.isFinite(Date.parse(evidence.audited_at??""))&&typeof evidence.reviewed_by==="string"&&evidence.reviewed_by.trim().length>0,"V6 actual stored provider shape audit evidence missing or stale");
+  check(shape?.actual_stored_data_review==="complete"&&evidence?.complete===true&&evidence?.review_required===false&&evidence?.unreviewed_paths===0&&evidence?.type_drift_paths===0&&evidence?.truncated===false&&evidence?.fit_sample_coverage_mismatches===0&&Number.isInteger(evidence?.rows_scanned)&&evidence.rows_scanned>0&&evidence.contract_git_blob===shapeHash&&/^[a-f0-9]{64}$/.test(evidence.report_sha256??"")&&Number.isFinite(Date.parse(evidence.audited_at??""))&&typeof evidence.reviewed_by==="string"&&evidence.reviewed_by.trim().length>0,"V6 actual stored provider shape audit evidence missing or stale");
  }
  return failures;
 }

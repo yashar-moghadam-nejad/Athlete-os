@@ -27,3 +27,18 @@ The checked-in provider-shape contract classifies 2626 known normalized JSON/FIT
 The root-only existing Darkube admin bundle includes `node /opt/athlete-admin/admin.mjs audit-provider-shape`. Run only after separately authorized local operator review. It scans normalized records, FIT message headers and all normalized indexed samples, and manual body values in a read-only repeatable-read transaction. It writes field paths/types/counts (not values) to a mode-0600 local report and prints only counts/path. Keep that report inside the trusted environment; field names can themselves be sensitive. No external API or MCP endpoint exposes it. Exit 2 means unknown paths/type drift or incomplete scan; exit 1 means audit failed. CI uses synthetic fixtures, never the production DB. Actual production shape review remains a genuine release gate; do not mark the inventory complete without evidence.
 
 The report summary includes a SHA-256 digest and exact shape-contract Git blob fingerprint. The release gate requires a complete reviewed local audit with zero unclassified paths, zero type drift and zero truncation, plus reviewer attribution and the current contract fingerprint. A status-only edit cannot satisfy this check. Do not copy the full local report into Git or ChatGPT; use reviewed sanitized path classifications and count-only evidence.
+
+### Pre-release audit on the current V5 deployment (no migration/deploy needed)
+The standalone [collector](../../../scripts/provider-shape-collect.mjs) can be transferred by the authorized root operator to `/opt/athlete-admin/scripts/provider-shape-collect.mjs` in the already deployed container (the existing admin bundle has the pinned pg dependency). After explicit authorization, run:
+
+```sh
+node /opt/athlete-admin/scripts/provider-shape-collect.mjs --confirm-local-audit
+```
+
+It writes a private mode-0600 path/type/count collection report. It scans the actual decoded FIT records using a bounded server-side cursor, separately scans the indexed samples, and checks their per-series row counts. It does not retrieve raw binary archives or expose payload values, account identifiers or credentials. On the reviewed PR checkout in a trusted local environment, classify the protected report:
+
+```sh
+node scripts/audit-provider-shape.mjs --classify /trusted/path/collection.json
+```
+
+No network service or V6 deployment is necessary. A nonzero coverage mismatch, truncation, unknown path or type drift blocks release; resolve and repeat the local audit. Share only reviewed sanitized field-path decisions and the count-only evidence, never the private report itself. No production action is performed by this PR.

@@ -58,7 +58,7 @@ cpSync(join(source, "prisma"), join(destination, "prisma"), { recursive: true })
 mkdirSync(join(destination, "node_modules/.bin"), { recursive: true });
 symlinkSync("../prisma/build/index.js", join(destination, "node_modules/.bin/prisma"));
 mkdirSync(join(destination, "scripts"), { recursive: true });
-for (const name of ["provision-users.mjs", "provision-viewer.mjs", "reset-password.mjs", "check-db.mjs", "runtime-grants.sql", "audit-provider-shape.mjs"]) {
+for (const name of ["provision-users.mjs", "provision-viewer.mjs", "reset-password.mjs", "check-db.mjs", "runtime-grants.sql", "audit-provider-shape.mjs", "provider-shape-collect.mjs"]) {
   cpSync(join(source, "scripts", name), join(destination, "scripts", name));
 }
 mkdirSync(join(destination, "src/lib"), { recursive: true });

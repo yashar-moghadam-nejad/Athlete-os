@@ -34,3 +34,10 @@ test("known FIT field types, privacy exclusions and developer drift",()=>{
 test("missing local audit evidence cannot be bypassed by relabeling status",async()=>{
  const {validateV2}=await import("../scripts/validate-v2-coverage.mjs");const d=structuredClone(inventory);d.status="complete";d.unresolved=[];d.provider_shape_contract.actual_stored_data_review="complete";assert.ok(validateV2(d,{release:true}).some(x=>x.includes("audit evidence missing or stale")));
 });
+
+test("portable collection is classified without copying values; FIT coverage mismatch remains a blocker",async()=>{
+ const {classifyCollectedShapes}=await import("../src/features/garmin/provider-shape.mjs");
+ const report=classifyCollectedShapes({version:1,audited_at:"2026-12-01T00:00:00Z",complete:true,rows_scanned:10,fit_sample_coverage_mismatches:1,findings:[{dataset:"health",path:["totalSteps"],types:["number"],occurrences:1,value:"PRIVATE_FIXTURE"}]});
+ assert.ok(report.review_required);assert.equal(report.summary.unreviewed_paths,0);assert.ok(!JSON.stringify(report).includes("PRIVATE_FIXTURE"));
+ assert.throws(()=>classifyCollectedShapes({version:1,complete:true,rows_scanned:1,findings:[]}));
+});
