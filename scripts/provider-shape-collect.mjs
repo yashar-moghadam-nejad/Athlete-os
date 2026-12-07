@@ -25,6 +25,7 @@ function collectShape(dataset,data){
  return {findings:[...found.values()].map(f=>({...f,types:f.types.sort()})),truncated};
 }
 export async function collectStoredShapes(client,athleteId,{maxRows=5000000,maxMs=300000,maxPaths=100000}={}){
+ if(!Number.isSafeInteger(maxRows)||maxRows<1||maxRows>5000000||!Number.isSafeInteger(maxMs)||maxMs<1||maxMs>300000||!Number.isSafeInteger(maxPaths)||maxPaths<1||maxPaths>100000)throw Error("Invalid audit budget");
  const combined=new Map(),counts=Object.create(null);let rows=0,truncated=false,fit_sample_coverage_mismatches=0;const start=performance.now();
  function consume(dataset,data){
   counts[dataset]=(counts[dataset]??0)+1;
