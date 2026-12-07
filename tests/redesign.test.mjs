@@ -83,3 +83,16 @@ test("activity sharing accepts only exact athlete-scoped relative destinations",
     assert.equal(authFlowPath("/login", value), "/login");
   }
 });
+
+ test('activity history defaults to all; wellness history stays in navigable annual windows',()=>{
+  const now='2026-12-05';
+  assert.equal(resolveAnalyticsRange({},'activities',now).range,'all');
+  assert.equal(resolveAnalyticsRange({range:'month'},'activities',now).from,'2026-11-22');
+  for(const section of ['health','recovery','fitness']) {
+    const current=resolveAnalyticsRange({range:'all'},section,now);
+    assert.equal(current.range,'all'); assert.equal(current.from,'2026-03-21');
+    const previous=resolveAnalyticsRange({range:'all',from:current.previous},section,now);
+    assert.equal(previous.end,'2026-03-20');
+    assert.equal(resolveAnalyticsRange({range:'all',from:previous.next},section,now).from,current.from);
+  }
+});
