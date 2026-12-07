@@ -21,7 +21,7 @@ export async function listConnections(actor:Actor){
   const now=new Date();
   const active=await tx.integrationCredential.findMany({where:{athleteId:s.athleteId,revokedAt:null,expiresAt:{gt:now}},select:publicSelect,orderBy:{createdAt:"desc"},take:5});
   const history=await tx.integrationCredential.findMany({where:{athleteId:s.athleteId,OR:[{revokedAt:{not:null}},{expiresAt:{lte:now}}]},select:publicSelect,orderBy:{createdAt:"desc"},take:45});
-  const credentials=[...active,...history];
+  const credentials=[...active.map(c=>({...c,active:true})),...history.map(c=>({...c,active:false}))];
   const events=await tx.integrationAccessEvent.findMany({where:{credential:{athleteId:s.athleteId}},select:{id:true,at:true,operation:true,outcome:true,dataset:true,credential:{select:{name:true}}},orderBy:[{at:"desc"},{id:"desc"}],take:50});
   return {credentials,events};
  },true);

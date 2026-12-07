@@ -20,7 +20,7 @@ function wellness(rows:Raw[],dataset:Dataset):Row[]{
   const day=iso(r.date);const m=days.get(day)??new Map<string,Raw>();
   m.set(r.dataset!,r);days.set(day,m);
  }
- return [...days].map(([date,m])=>{
+ return [...days].map<Row>(([date,m])=>{
   const h=m.get("health"),f=m.get("fitness"),s=m.get("sleep"),v=m.get("hrv"),heart=m.get("heart");
   if(dataset==="daily_health")return {date,steps:num(h?.steps),active_kcal:num(h?.active),resting_kcal:num(h?.resting),
    total_kcal:num(h?.total),running_vo2_max:f?fitness(f):null};

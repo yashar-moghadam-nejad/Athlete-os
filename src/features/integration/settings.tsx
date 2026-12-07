@@ -10,7 +10,7 @@ const format=new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",dateStyle:"
 const stamp=(d:Date|null)=>d?format.format(d):"—";
 export async function IntegrationSettings(){
  const {credentials,events}=await listConnections(await requireActor());
- const active=(c:typeof credentials[number])=>!c.revokedAt&&+c.expiresAt>Date.now();
+ const active=(c:typeof credentials[number])=>c.active;
  const operations:Record<string,string>={status:"وضعیت",datasets:"فهرست داده‌ها",describe:"مشخصات داده",query:"درخواست تحلیل",create:"ایجاد کلید",revoke:"لغو کلید",emergency:"قطع اضطراری"};
  const outcomes:Record<string,string>={ok:"موفق",denied:"غیرمجاز",invalid:"نامعتبر",too_dense:"بازه پرتراکم",too_large:"پاسخ بیش از حد"};
  return <details className="panel v3-detail-disclosure"><summary>اتصال هوش مصنوعی</summary>
