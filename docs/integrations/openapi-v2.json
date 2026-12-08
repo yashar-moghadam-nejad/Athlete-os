@@ -429,6 +429,9 @@
           "hrv_samples",
           "sleep_naps",
           "activity_splits",
+          "activity_split_summaries",
+          "activity_exercise_summaries",
+          "body_battery_events",
           "fit_zone_summary",
           "fit_zones",
           "fit_activity",
@@ -1763,8 +1766,19 @@
                       "elevationCorrected",
                       "elevationGain",
                       "elevationLoss",
+                      "endTimeGMT",
+                      "fastestSplit_100",
+                      "fastestSplit_1000",
+                      "fastestSplit_10000",
+                      "fastestSplit_1609",
+                      "fastestSplit_5000",
                       "groundContactBalanceLeft",
                       "groundContactTime",
+                      "hrTimeInZone_1",
+                      "hrTimeInZone_2",
+                      "hrTimeInZone_3",
+                      "hrTimeInZone_4",
+                      "hrTimeInZone_5",
                       "intensityFactor",
                       "isAutoCalcCalories",
                       "isDecoDive",
@@ -1876,8 +1890,19 @@
                           "elevationCorrected",
                           "elevationGain",
                           "elevationLoss",
+                          "endTimeGMT",
+                          "fastestSplit_100",
+                          "fastestSplit_1000",
+                          "fastestSplit_10000",
+                          "fastestSplit_1609",
+                          "fastestSplit_5000",
                           "groundContactBalanceLeft",
                           "groundContactTime",
+                          "hrTimeInZone_1",
+                          "hrTimeInZone_2",
+                          "hrTimeInZone_3",
+                          "hrTimeInZone_4",
+                          "hrTimeInZone_5",
                           "intensityFactor",
                           "isAutoCalcCalories",
                           "isDecoDive",
@@ -1991,8 +2016,19 @@
                           "elevationCorrected",
                           "elevationGain",
                           "elevationLoss",
+                          "endTimeGMT",
+                          "fastestSplit_100",
+                          "fastestSplit_1000",
+                          "fastestSplit_10000",
+                          "fastestSplit_1609",
+                          "fastestSplit_5000",
                           "groundContactBalanceLeft",
                           "groundContactTime",
+                          "hrTimeInZone_1",
+                          "hrTimeInZone_2",
+                          "hrTimeInZone_3",
+                          "hrTimeInZone_4",
+                          "hrTimeInZone_5",
                           "intensityFactor",
                           "isAutoCalcCalories",
                           "isDecoDive",
@@ -2104,8 +2140,19 @@
                       "elevationCorrected",
                       "elevationGain",
                       "elevationLoss",
+                      "endTimeGMT",
+                      "fastestSplit_100",
+                      "fastestSplit_1000",
+                      "fastestSplit_10000",
+                      "fastestSplit_1609",
+                      "fastestSplit_5000",
                       "groundContactBalanceLeft",
                       "groundContactTime",
+                      "hrTimeInZone_1",
+                      "hrTimeInZone_2",
+                      "hrTimeInZone_3",
+                      "hrTimeInZone_4",
+                      "hrTimeInZone_5",
                       "intensityFactor",
                       "isAutoCalcCalories",
                       "isDecoDive",
@@ -2263,6 +2310,7 @@
                       "record.metadataDTO.hasMultiDayActivities",
                       "record.metadataDTO.hasRunPowerWindData",
                       "record.metadataDTO.isOriginal",
+                      "record.metadataDTO.lapCount",
                       "record.metadataDTO.manualActivity",
                       "record.metadataDTO.personalRecord",
                       "record.metadataDTO.runPowerWindDataEnabled",
@@ -2370,6 +2418,7 @@
                           "record.metadataDTO.hasMultiDayActivities",
                           "record.metadataDTO.hasRunPowerWindData",
                           "record.metadataDTO.isOriginal",
+                          "record.metadataDTO.lapCount",
                           "record.metadataDTO.manualActivity",
                           "record.metadataDTO.personalRecord",
                           "record.metadataDTO.runPowerWindDataEnabled",
@@ -2479,6 +2528,7 @@
                           "record.metadataDTO.hasMultiDayActivities",
                           "record.metadataDTO.hasRunPowerWindData",
                           "record.metadataDTO.isOriginal",
+                          "record.metadataDTO.lapCount",
                           "record.metadataDTO.manualActivity",
                           "record.metadataDTO.personalRecord",
                           "record.metadataDTO.runPowerWindDataEnabled",
@@ -2586,6 +2636,7 @@
                       "record.metadataDTO.hasMultiDayActivities",
                       "record.metadataDTO.hasRunPowerWindData",
                       "record.metadataDTO.isOriginal",
+                      "record.metadataDTO.lapCount",
                       "record.metadataDTO.manualActivity",
                       "record.metadataDTO.personalRecord",
                       "record.metadataDTO.runPowerWindDataEnabled",
@@ -2634,6 +2685,7 @@
                 "fields": {
                   "items": {
                     "enum": [
+                      "abnormalHeartRateAlertsCount",
                       "activeKilocalories",
                       "activeSeconds",
                       "activityStressDuration",
@@ -2648,12 +2700,15 @@
                       "bodyBatteryChargedValue",
                       "bodyBatteryDrainedValue",
                       "bodyBatteryDuringSleep",
+                      "bodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
                       "bodyBatteryHighestValue",
                       "bodyBatteryLowestValue",
                       "bodyBatteryMostRecentValue",
+                      "consumedKilocalories",
                       "dailyStepGoal",
                       "date",
                       "durationInMilliseconds",
+                      "endOfDayBodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
                       "floorsAscended",
                       "floorsAscendedInMeters",
                       "floorsDescended",
@@ -2667,8 +2722,10 @@
                       "includesWellnessData",
                       "intensityMinutesGoal",
                       "lastSevenDaysAvgRestingHeartRate",
+                      "latestRespirationTimeGMT",
                       "latestRespirationValue",
                       "latestSpo2",
+                      "latestSpo2ReadingTimeGmt",
                       "lowStressDuration",
                       "lowStressPercentage",
                       "lowestRespirationValue",
@@ -2683,8 +2740,10 @@
                       "minAvgHeartRate",
                       "minHeartRate",
                       "moderateIntensityMinutes",
+                      "netCalorieGoal",
                       "observed_at",
                       "record_id",
+                      "remainingKilocalories",
                       "restStressDuration",
                       "restStressPercentage",
                       "restingHeartRate",
@@ -2700,7 +2759,9 @@
                       "uncategorizedStressPercentage",
                       "userFloorsAscendedGoal",
                       "vigorousIntensityMinutes",
-                      "wellnessDistanceMeters"
+                      "wellnessDistanceMeters",
+                      "wellnessEndTimeGmt",
+                      "wellnessStartTimeGmt"
                     ]
                   }
                 },
@@ -2709,6 +2770,7 @@
                     "properties": {
                       "field": {
                         "enum": [
+                          "abnormalHeartRateAlertsCount",
                           "activeKilocalories",
                           "activeSeconds",
                           "activityStressDuration",
@@ -2723,12 +2785,15 @@
                           "bodyBatteryChargedValue",
                           "bodyBatteryDrainedValue",
                           "bodyBatteryDuringSleep",
+                          "bodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
                           "bodyBatteryHighestValue",
                           "bodyBatteryLowestValue",
                           "bodyBatteryMostRecentValue",
+                          "consumedKilocalories",
                           "dailyStepGoal",
                           "date",
                           "durationInMilliseconds",
+                          "endOfDayBodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
                           "floorsAscended",
                           "floorsAscendedInMeters",
                           "floorsDescended",
@@ -2742,8 +2807,10 @@
                           "includesWellnessData",
                           "intensityMinutesGoal",
                           "lastSevenDaysAvgRestingHeartRate",
+                          "latestRespirationTimeGMT",
                           "latestRespirationValue",
                           "latestSpo2",
+                          "latestSpo2ReadingTimeGmt",
                           "lowStressDuration",
                           "lowStressPercentage",
                           "lowestRespirationValue",
@@ -2758,8 +2825,10 @@
                           "minAvgHeartRate",
                           "minHeartRate",
                           "moderateIntensityMinutes",
+                          "netCalorieGoal",
                           "observed_at",
                           "record_id",
+                          "remainingKilocalories",
                           "restStressDuration",
                           "restStressPercentage",
                           "restingHeartRate",
@@ -2775,7 +2844,9 @@
                           "uncategorizedStressPercentage",
                           "userFloorsAscendedGoal",
                           "vigorousIntensityMinutes",
-                          "wellnessDistanceMeters"
+                          "wellnessDistanceMeters",
+                          "wellnessEndTimeGmt",
+                          "wellnessStartTimeGmt"
                         ]
                       }
                     }
@@ -2786,6 +2857,7 @@
                     "properties": {
                       "field": {
                         "enum": [
+                          "abnormalHeartRateAlertsCount",
                           "activeKilocalories",
                           "activeSeconds",
                           "activityStressDuration",
@@ -2800,12 +2872,15 @@
                           "bodyBatteryChargedValue",
                           "bodyBatteryDrainedValue",
                           "bodyBatteryDuringSleep",
+                          "bodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
                           "bodyBatteryHighestValue",
                           "bodyBatteryLowestValue",
                           "bodyBatteryMostRecentValue",
+                          "consumedKilocalories",
                           "dailyStepGoal",
                           "date",
                           "durationInMilliseconds",
+                          "endOfDayBodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
                           "floorsAscended",
                           "floorsAscendedInMeters",
                           "floorsDescended",
@@ -2819,8 +2894,10 @@
                           "includesWellnessData",
                           "intensityMinutesGoal",
                           "lastSevenDaysAvgRestingHeartRate",
+                          "latestRespirationTimeGMT",
                           "latestRespirationValue",
                           "latestSpo2",
+                          "latestSpo2ReadingTimeGmt",
                           "lowStressDuration",
                           "lowStressPercentage",
                           "lowestRespirationValue",
@@ -2835,8 +2912,10 @@
                           "minAvgHeartRate",
                           "minHeartRate",
                           "moderateIntensityMinutes",
+                          "netCalorieGoal",
                           "observed_at",
                           "record_id",
+                          "remainingKilocalories",
                           "restStressDuration",
                           "restStressPercentage",
                           "restingHeartRate",
@@ -2852,7 +2931,9 @@
                           "uncategorizedStressPercentage",
                           "userFloorsAscendedGoal",
                           "vigorousIntensityMinutes",
-                          "wellnessDistanceMeters"
+                          "wellnessDistanceMeters",
+                          "wellnessEndTimeGmt",
+                          "wellnessStartTimeGmt"
                         ]
                       }
                     }
@@ -2861,6 +2942,7 @@
                 "group_by": {
                   "items": {
                     "enum": [
+                      "abnormalHeartRateAlertsCount",
                       "activeKilocalories",
                       "activeSeconds",
                       "activityStressDuration",
@@ -2875,12 +2957,15 @@
                       "bodyBatteryChargedValue",
                       "bodyBatteryDrainedValue",
                       "bodyBatteryDuringSleep",
+                      "bodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
                       "bodyBatteryHighestValue",
                       "bodyBatteryLowestValue",
                       "bodyBatteryMostRecentValue",
+                      "consumedKilocalories",
                       "dailyStepGoal",
                       "date",
                       "durationInMilliseconds",
+                      "endOfDayBodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
                       "floorsAscended",
                       "floorsAscendedInMeters",
                       "floorsDescended",
@@ -2894,8 +2979,10 @@
                       "includesWellnessData",
                       "intensityMinutesGoal",
                       "lastSevenDaysAvgRestingHeartRate",
+                      "latestRespirationTimeGMT",
                       "latestRespirationValue",
                       "latestSpo2",
+                      "latestSpo2ReadingTimeGmt",
                       "lowStressDuration",
                       "lowStressPercentage",
                       "lowestRespirationValue",
@@ -2910,8 +2997,10 @@
                       "minAvgHeartRate",
                       "minHeartRate",
                       "moderateIntensityMinutes",
+                      "netCalorieGoal",
                       "observed_at",
                       "record_id",
+                      "remainingKilocalories",
                       "restStressDuration",
                       "restStressPercentage",
                       "restingHeartRate",
@@ -2927,7 +3016,9 @@
                       "uncategorizedStressPercentage",
                       "userFloorsAscendedGoal",
                       "vigorousIntensityMinutes",
-                      "wellnessDistanceMeters"
+                      "wellnessDistanceMeters",
+                      "wellnessEndTimeGmt",
+                      "wellnessStartTimeGmt"
                     ]
                   }
                 }
@@ -2950,6 +3041,8 @@
                 "fields": {
                   "items": {
                     "enum": [
+                      "autoSleepEndTimestampGMT",
+                      "autoSleepStartTimestampGMT",
                       "averageRespirationValue",
                       "averageSpO2HRSleep",
                       "averageSpO2Value",
@@ -2967,12 +3060,18 @@
                       "lowestRespirationValue",
                       "lowestSpO2Value",
                       "napTimeSeconds",
+                      "nextSleepNeed.actual",
+                      "nextSleepNeed.baseline",
+                      "nextSleepNeed.calendarDate",
+                      "nextSleepNeed.displayedForTheDay",
                       "nextSleepNeed.recommendedBedtimeEndMins",
                       "nextSleepNeed.recommendedBedtimeStartMins",
+                      "nextSleepNeed.timestampGmt",
                       "observed_at",
                       "record_id",
                       "remSleepSeconds",
                       "retro",
+                      "sleepAlignment.calendarDate",
                       "sleepAlignment.lastSleepMidpointMins",
                       "sleepAlignment.optimalSleepWindowEndMins",
                       "sleepAlignment.optimalSleepWindowMidpointMins",
@@ -2980,8 +3079,13 @@
                       "sleepAlignment.sleepNeedBaselineMins",
                       "sleepEndTimestampGMT",
                       "sleepFromDevice",
+                      "sleepNeed.actual",
+                      "sleepNeed.baseline",
+                      "sleepNeed.calendarDate",
+                      "sleepNeed.displayedForTheDay",
                       "sleepNeed.recommendedBedtimeEndMins",
                       "sleepNeed.recommendedBedtimeStartMins",
+                      "sleepNeed.timestampGmt",
                       "sleepQualityTypePK",
                       "sleepScores.awakeCount.optimalEnd",
                       "sleepScores.awakeCount.optimalStart",
@@ -3013,6 +3117,8 @@
                     "properties": {
                       "field": {
                         "enum": [
+                          "autoSleepEndTimestampGMT",
+                          "autoSleepStartTimestampGMT",
                           "averageRespirationValue",
                           "averageSpO2HRSleep",
                           "averageSpO2Value",
@@ -3030,12 +3136,18 @@
                           "lowestRespirationValue",
                           "lowestSpO2Value",
                           "napTimeSeconds",
+                          "nextSleepNeed.actual",
+                          "nextSleepNeed.baseline",
+                          "nextSleepNeed.calendarDate",
+                          "nextSleepNeed.displayedForTheDay",
                           "nextSleepNeed.recommendedBedtimeEndMins",
                           "nextSleepNeed.recommendedBedtimeStartMins",
+                          "nextSleepNeed.timestampGmt",
                           "observed_at",
                           "record_id",
                           "remSleepSeconds",
                           "retro",
+                          "sleepAlignment.calendarDate",
                           "sleepAlignment.lastSleepMidpointMins",
                           "sleepAlignment.optimalSleepWindowEndMins",
                           "sleepAlignment.optimalSleepWindowMidpointMins",
@@ -3043,8 +3155,13 @@
                           "sleepAlignment.sleepNeedBaselineMins",
                           "sleepEndTimestampGMT",
                           "sleepFromDevice",
+                          "sleepNeed.actual",
+                          "sleepNeed.baseline",
+                          "sleepNeed.calendarDate",
+                          "sleepNeed.displayedForTheDay",
                           "sleepNeed.recommendedBedtimeEndMins",
                           "sleepNeed.recommendedBedtimeStartMins",
+                          "sleepNeed.timestampGmt",
                           "sleepQualityTypePK",
                           "sleepScores.awakeCount.optimalEnd",
                           "sleepScores.awakeCount.optimalStart",
@@ -3078,6 +3195,8 @@
                     "properties": {
                       "field": {
                         "enum": [
+                          "autoSleepEndTimestampGMT",
+                          "autoSleepStartTimestampGMT",
                           "averageRespirationValue",
                           "averageSpO2HRSleep",
                           "averageSpO2Value",
@@ -3095,12 +3214,18 @@
                           "lowestRespirationValue",
                           "lowestSpO2Value",
                           "napTimeSeconds",
+                          "nextSleepNeed.actual",
+                          "nextSleepNeed.baseline",
+                          "nextSleepNeed.calendarDate",
+                          "nextSleepNeed.displayedForTheDay",
                           "nextSleepNeed.recommendedBedtimeEndMins",
                           "nextSleepNeed.recommendedBedtimeStartMins",
+                          "nextSleepNeed.timestampGmt",
                           "observed_at",
                           "record_id",
                           "remSleepSeconds",
                           "retro",
+                          "sleepAlignment.calendarDate",
                           "sleepAlignment.lastSleepMidpointMins",
                           "sleepAlignment.optimalSleepWindowEndMins",
                           "sleepAlignment.optimalSleepWindowMidpointMins",
@@ -3108,8 +3233,13 @@
                           "sleepAlignment.sleepNeedBaselineMins",
                           "sleepEndTimestampGMT",
                           "sleepFromDevice",
+                          "sleepNeed.actual",
+                          "sleepNeed.baseline",
+                          "sleepNeed.calendarDate",
+                          "sleepNeed.displayedForTheDay",
                           "sleepNeed.recommendedBedtimeEndMins",
                           "sleepNeed.recommendedBedtimeStartMins",
+                          "sleepNeed.timestampGmt",
                           "sleepQualityTypePK",
                           "sleepScores.awakeCount.optimalEnd",
                           "sleepScores.awakeCount.optimalStart",
@@ -3141,6 +3271,8 @@
                 "group_by": {
                   "items": {
                     "enum": [
+                      "autoSleepEndTimestampGMT",
+                      "autoSleepStartTimestampGMT",
                       "averageRespirationValue",
                       "averageSpO2HRSleep",
                       "averageSpO2Value",
@@ -3158,12 +3290,18 @@
                       "lowestRespirationValue",
                       "lowestSpO2Value",
                       "napTimeSeconds",
+                      "nextSleepNeed.actual",
+                      "nextSleepNeed.baseline",
+                      "nextSleepNeed.calendarDate",
+                      "nextSleepNeed.displayedForTheDay",
                       "nextSleepNeed.recommendedBedtimeEndMins",
                       "nextSleepNeed.recommendedBedtimeStartMins",
+                      "nextSleepNeed.timestampGmt",
                       "observed_at",
                       "record_id",
                       "remSleepSeconds",
                       "retro",
+                      "sleepAlignment.calendarDate",
                       "sleepAlignment.lastSleepMidpointMins",
                       "sleepAlignment.optimalSleepWindowEndMins",
                       "sleepAlignment.optimalSleepWindowMidpointMins",
@@ -3171,8 +3309,13 @@
                       "sleepAlignment.sleepNeedBaselineMins",
                       "sleepEndTimestampGMT",
                       "sleepFromDevice",
+                      "sleepNeed.actual",
+                      "sleepNeed.baseline",
+                      "sleepNeed.calendarDate",
+                      "sleepNeed.displayedForTheDay",
                       "sleepNeed.recommendedBedtimeEndMins",
                       "sleepNeed.recommendedBedtimeStartMins",
+                      "sleepNeed.timestampGmt",
                       "sleepQualityTypePK",
                       "sleepScores.awakeCount.optimalEnd",
                       "sleepScores.awakeCount.optimalStart",
@@ -3219,6 +3362,7 @@
                   "items": {
                     "enum": [
                       "date",
+                      "endTimestampGMT",
                       "hrvSummary.baseline.balancedLow",
                       "hrvSummary.baseline.balancedUpper",
                       "hrvSummary.baseline.lowUpper",
@@ -3228,7 +3372,10 @@
                       "hrvSummary.status",
                       "hrvSummary.weeklyAvg",
                       "observed_at",
-                      "record_id"
+                      "record_id",
+                      "sleepEndTimestampGMT",
+                      "sleepStartTimestampGMT",
+                      "startTimestampGMT"
                     ]
                   }
                 },
@@ -3238,6 +3385,7 @@
                       "field": {
                         "enum": [
                           "date",
+                          "endTimestampGMT",
                           "hrvSummary.baseline.balancedLow",
                           "hrvSummary.baseline.balancedUpper",
                           "hrvSummary.baseline.lowUpper",
@@ -3247,7 +3395,10 @@
                           "hrvSummary.status",
                           "hrvSummary.weeklyAvg",
                           "observed_at",
-                          "record_id"
+                          "record_id",
+                          "sleepEndTimestampGMT",
+                          "sleepStartTimestampGMT",
+                          "startTimestampGMT"
                         ]
                       }
                     }
@@ -3259,6 +3410,7 @@
                       "field": {
                         "enum": [
                           "date",
+                          "endTimestampGMT",
                           "hrvSummary.baseline.balancedLow",
                           "hrvSummary.baseline.balancedUpper",
                           "hrvSummary.baseline.lowUpper",
@@ -3268,7 +3420,10 @@
                           "hrvSummary.status",
                           "hrvSummary.weeklyAvg",
                           "observed_at",
-                          "record_id"
+                          "record_id",
+                          "sleepEndTimestampGMT",
+                          "sleepStartTimestampGMT",
+                          "startTimestampGMT"
                         ]
                       }
                     }
@@ -3278,6 +3433,7 @@
                   "items": {
                     "enum": [
                       "date",
+                      "endTimestampGMT",
                       "hrvSummary.baseline.balancedLow",
                       "hrvSummary.baseline.balancedUpper",
                       "hrvSummary.baseline.lowUpper",
@@ -3287,7 +3443,10 @@
                       "hrvSummary.status",
                       "hrvSummary.weeklyAvg",
                       "observed_at",
-                      "record_id"
+                      "record_id",
+                      "sleepEndTimestampGMT",
+                      "sleepStartTimestampGMT",
+                      "startTimestampGMT"
                     ]
                   }
                 }
@@ -3383,12 +3542,14 @@
                   "items": {
                     "enum": [
                       "date",
+                      "endTimestampGMT",
                       "lastSevenDaysAvgRestingHeartRate",
                       "maxHeartRate",
                       "minHeartRate",
                       "observed_at",
                       "record_id",
-                      "restingHeartRate"
+                      "restingHeartRate",
+                      "startTimestampGMT"
                     ]
                   }
                 },
@@ -3398,12 +3559,14 @@
                       "field": {
                         "enum": [
                           "date",
+                          "endTimestampGMT",
                           "lastSevenDaysAvgRestingHeartRate",
                           "maxHeartRate",
                           "minHeartRate",
                           "observed_at",
                           "record_id",
-                          "restingHeartRate"
+                          "restingHeartRate",
+                          "startTimestampGMT"
                         ]
                       }
                     }
@@ -3415,12 +3578,14 @@
                       "field": {
                         "enum": [
                           "date",
+                          "endTimestampGMT",
                           "lastSevenDaysAvgRestingHeartRate",
                           "maxHeartRate",
                           "minHeartRate",
                           "observed_at",
                           "record_id",
-                          "restingHeartRate"
+                          "restingHeartRate",
+                          "startTimestampGMT"
                         ]
                       }
                     }
@@ -3430,12 +3595,14 @@
                   "items": {
                     "enum": [
                       "date",
+                      "endTimestampGMT",
                       "lastSevenDaysAvgRestingHeartRate",
                       "maxHeartRate",
                       "minHeartRate",
                       "observed_at",
                       "record_id",
-                      "restingHeartRate"
+                      "restingHeartRate",
+                      "startTimestampGMT"
                     ]
                   }
                 }
@@ -3880,6 +4047,302 @@
                       "totalExerciseReps",
                       "value",
                       "verticalRatio"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "activity_split_summaries"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "averageElevationGain",
+                      "averageSpeed",
+                      "avgGroundContactTime",
+                      "date",
+                      "distance",
+                      "duration",
+                      "elevationLoss",
+                      "maxDistance",
+                      "maxDistanceWithPrecision",
+                      "maxElevationGain",
+                      "maxSpeed",
+                      "noOfSplits",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "totalAscent",
+                      "verticalRatio"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "averageElevationGain",
+                          "averageSpeed",
+                          "avgGroundContactTime",
+                          "date",
+                          "distance",
+                          "duration",
+                          "elevationLoss",
+                          "maxDistance",
+                          "maxDistanceWithPrecision",
+                          "maxElevationGain",
+                          "maxSpeed",
+                          "noOfSplits",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "totalAscent",
+                          "verticalRatio"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "averageElevationGain",
+                          "averageSpeed",
+                          "avgGroundContactTime",
+                          "date",
+                          "distance",
+                          "duration",
+                          "elevationLoss",
+                          "maxDistance",
+                          "maxDistanceWithPrecision",
+                          "maxElevationGain",
+                          "maxSpeed",
+                          "noOfSplits",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time",
+                          "totalAscent",
+                          "verticalRatio"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "averageElevationGain",
+                      "averageSpeed",
+                      "avgGroundContactTime",
+                      "date",
+                      "distance",
+                      "duration",
+                      "elevationLoss",
+                      "maxDistance",
+                      "maxDistanceWithPrecision",
+                      "maxElevationGain",
+                      "maxSpeed",
+                      "noOfSplits",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time",
+                      "totalAscent",
+                      "verticalRatio"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "activity_exercise_summaries"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "duration",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "reps",
+                      "sample_time",
+                      "sets"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "duration",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "reps",
+                          "sample_time",
+                          "sets"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "date",
+                          "duration",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "reps",
+                          "sample_time",
+                          "sets"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "date",
+                      "duration",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "reps",
+                      "sample_time",
+                      "sets"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "dataset": {
+                  "const": "body_battery_events"
+                }
+              },
+              "required": [
+                "dataset"
+              ]
+            },
+            "then": {
+              "properties": {
+                "fields": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "bodyBatteryImpact",
+                      "date",
+                      "durationInMilliseconds",
+                      "eventStartTimeGmt",
+                      "eventUpdateTimeGmt",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
+                    ]
+                  }
+                },
+                "filters": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "bodyBatteryImpact",
+                          "date",
+                          "durationInMilliseconds",
+                          "eventStartTimeGmt",
+                          "eventUpdateTimeGmt",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "aggregations": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "enum": [
+                          "activity_id",
+                          "bodyBatteryImpact",
+                          "date",
+                          "durationInMilliseconds",
+                          "eventStartTimeGmt",
+                          "eventUpdateTimeGmt",
+                          "observed_at",
+                          "ordinal",
+                          "record_id",
+                          "sample_time"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "group_by": {
+                  "items": {
+                    "enum": [
+                      "activity_id",
+                      "bodyBatteryImpact",
+                      "date",
+                      "durationInMilliseconds",
+                      "eventStartTimeGmt",
+                      "eventUpdateTimeGmt",
+                      "observed_at",
+                      "ordinal",
+                      "record_id",
+                      "sample_time"
                     ]
                   }
                 }
@@ -15967,6 +16430,21 @@
     },
     "activity_splits": {
       "scope": "v2:activity_splits:read",
+      "provider": true,
+      "live_available": false
+    },
+    "activity_split_summaries": {
+      "scope": "v2:activity_split_summaries:read",
+      "provider": true,
+      "live_available": false
+    },
+    "activity_exercise_summaries": {
+      "scope": "v2:activity_exercise_summaries:read",
+      "provider": true,
+      "live_available": false
+    },
+    "body_battery_events": {
+      "scope": "v2:body_battery_events:read",
       "provider": true,
       "live_available": false
     },

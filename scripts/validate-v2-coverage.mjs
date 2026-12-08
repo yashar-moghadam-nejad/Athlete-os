@@ -85,6 +85,7 @@ export function validateV2(data,{release=false,profile=profileInventory,spec=ope
  }
  if(release){
   check(data.status==="complete","V6 inventory is incomplete");
+  check(!sourceShapeContract.some(x=>x[3]==="pending"),"V6 observed provider path semantics remain pending");
   check(!entries.some(f=>f.status==="pending"),"V6 has pending eligible relational or registered JSON projections");
   const pending=profile.messages.flatMap(m=>m.fields).filter(f=>f.status==="pending");
   check(!pending.length,"V6 FIT profile has "+pending.length+" unreviewed fields");

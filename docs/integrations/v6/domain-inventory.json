@@ -8192,7 +8192,7 @@
     }
   ],
   "unresolved": [
-    "Owner-local normalized shape audit collected 1,567,722 rows and 1,580 paths with zero FIT count mismatch. The 958 originally unreviewed paths were inventoried; 171 still require semantic/type/unit or additional structured projection review. Reclassify the owner-local report against the final contract before release.",
+    "Owner-local normalized shape audit collected 1,567,722 rows and 1,580 paths with zero FIT count mismatch. All 958 initially unreviewed paths were inventoried; 110 still require semantic/type/unit or additional structured projection review. Reclassify the owner-local report against the final contract before release.",
     "Raw archive-only records and metadata-only sleep responses outside normalized records require separate coverage assessment; do not expose raw archive payloads."
   ],
   "v2_contract": [
@@ -8498,7 +8498,18 @@
         "steps",
         "strokes",
         "vigorousIntensityMinutes",
-        "vO2MaxValue"
+        "vO2MaxValue",
+        "endTimeGMT",
+        "fastestSplit_100",
+        "fastestSplit_1000",
+        "fastestSplit_10000",
+        "fastestSplit_1609",
+        "fastestSplit_5000",
+        "hrTimeInZone_1",
+        "hrTimeInZone_2",
+        "hrTimeInZone_3",
+        "hrTimeInZone_4",
+        "hrTimeInZone_5"
       ]
     },
     {
@@ -8604,7 +8615,8 @@
         "recoveryHeartRate",
         "steps",
         "totalExerciseReps",
-        "vigorousIntensityMinutes"
+        "vigorousIntensityMinutes",
+        "record.metadataDTO.lapCount"
       ]
     },
     {
@@ -8678,7 +8690,17 @@
         "uncategorizedStressPercentage",
         "userFloorsAscendedGoal",
         "vigorousIntensityMinutes",
-        "wellnessDistanceMeters"
+        "wellnessDistanceMeters",
+        "abnormalHeartRateAlertsCount",
+        "bodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
+        "consumedKilocalories",
+        "endOfDayBodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
+        "latestRespirationTimeGMT",
+        "latestSpo2ReadingTimeGmt",
+        "netCalorieGoal",
+        "remainingKilocalories",
+        "wellnessEndTimeGmt",
+        "wellnessStartTimeGmt"
       ]
     },
     {
@@ -8740,7 +8762,20 @@
         "sleepScores.remPercentage.optimalEnd",
         "sleepScores.remPercentage.optimalStart",
         "sleepScores.remPercentage.value",
-        "sleepWindowConfirmed"
+        "sleepWindowConfirmed",
+        "autoSleepEndTimestampGMT",
+        "autoSleepStartTimestampGMT",
+        "nextSleepNeed.actual",
+        "nextSleepNeed.baseline",
+        "nextSleepNeed.calendarDate",
+        "nextSleepNeed.displayedForTheDay",
+        "nextSleepNeed.timestampGmt",
+        "sleepAlignment.calendarDate",
+        "sleepNeed.actual",
+        "sleepNeed.baseline",
+        "sleepNeed.calendarDate",
+        "sleepNeed.displayedForTheDay",
+        "sleepNeed.timestampGmt"
       ]
     },
     {
@@ -8758,7 +8793,11 @@
         "hrvSummary.baseline.balancedUpper",
         "hrvSummary.baseline.lowUpper",
         "hrvSummary.baseline.markerValue",
-        "hrvSummary.lastNight5MinHigh"
+        "hrvSummary.lastNight5MinHigh",
+        "endTimestampGMT",
+        "sleepEndTimestampGMT",
+        "sleepStartTimestampGMT",
+        "startTimestampGMT"
       ]
     },
     {
@@ -8785,7 +8824,9 @@
         "restingHeartRate",
         "maxHeartRate",
         "minHeartRate",
-        "lastSevenDaysAvgRestingHeartRate"
+        "lastSevenDaysAvgRestingHeartRate",
+        "endTimestampGMT",
+        "startTimestampGMT"
       ]
     },
     {
@@ -8877,6 +8918,65 @@
         "normalizedPower",
         "totalExerciseReps",
         "verticalRatio"
+      ]
+    },
+    {
+      "dataset": "activity_split_summaries",
+      "scope": "v2:activity_split_summaries:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "averageElevationGain",
+        "averageSpeed",
+        "avgGroundContactTime",
+        "distance",
+        "duration",
+        "elevationLoss",
+        "maxDistance",
+        "maxDistanceWithPrecision",
+        "maxElevationGain",
+        "maxSpeed",
+        "noOfSplits",
+        "totalAscent",
+        "verticalRatio"
+      ]
+    },
+    {
+      "dataset": "activity_exercise_summaries",
+      "scope": "v2:activity_exercise_summaries:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "duration",
+        "reps",
+        "sets"
+      ]
+    },
+    {
+      "dataset": "body_battery_events",
+      "scope": "v2:body_battery_events:read",
+      "provider": true,
+      "fields": [
+        "date",
+        "observed_at",
+        "record_id",
+        "activity_id",
+        "ordinal",
+        "sample_time",
+        "bodyBatteryImpact",
+        "durationInMilliseconds",
+        "eventStartTimeGmt",
+        "eventUpdateTimeGmt"
       ]
     },
     {
@@ -11363,7 +11463,7 @@
     "monitor": "bounded count-only worker warnings",
     "operator": "root-only read-only normalized record, decoded FIT, indexed sample and body shape report; standalone V5-compatible collection and offline classification",
     "actual_stored_data_review": "pending",
-    "contract_git_blob": "aa8bd1c76dd4966edc1e027bf7fdaa2bcdf3c509",
+    "contract_git_blob": "b9341b9434ed50c67e84deaf7f79cfbbe5e55639",
     "evidence": null
   }
 }

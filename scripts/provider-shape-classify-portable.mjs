@@ -1,5 +1,5 @@
 // Standalone offline V6 audit classifier for existing root operator terminals.
-// Generated from contract git blob aa8bd1c76dd4966edc1e027bf7fdaa2bcdf3c509; field decisions are lossless.
+// Generated from contract git blob b9341b9434ed50c67e84deaf7f79cfbbe5e55639; field decisions are lossless.
 // No DB connection, HTTP, network, credentials, or payload values.
 import {readFileSync,writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
@@ -1871,25 +1871,25 @@ BBAAz
 BBAA0
 BBBA1
 BBBA2
-BCEA3
+BCAA3
 BBEA4AI
 CCEAJ
 CEC
-BBEA5
-BBEA6
-BBEA7
-BBEA8
-BBEA9
+BBAA5
+BBAA6
+BBAA7
+BBAA8
+BBAA9
 BQBA+
 BBAA/
 BBABA
 BQBBB
 BQBBC
-BBEBD
-BBEBE
-BBEBF
-BBEBG
-BBEBH
+BBABD
+BBABE
+BBABF
+BBABG
+BBABH
 BBABI
 BQABJ
 BQABK
@@ -1945,23 +1945,23 @@ CCBAJ
 CEC
 BQAB7
 BBAB8
-BBEB9B+B/
-DBEAV
-DBEAf
+BBAB9B+B/
+DBAAV
+DBAAf
 DBECA
 DBECB
-DBEAv
-DBEAw
-DBEA0
-DBECC
-DBECD
-DBECE
-DBEBc
-DBECF
+DBAAv
+DBAAw
+DBAA0
+DBACC
+DBACD
+DBACE
+DBABc
+DBACF
 DCECG
-DBECH
+DBACH
 DBECI
-DBECJ
+DBACJ
 DEC
 CIC
 BBECK
@@ -1976,10 +1976,10 @@ BBACS
 BICCTCU
 CEC
 BCECVB+CW
-DBEAw
+DBAAw
 DBECX
-DBECY
-DBECZ
+DBACY
+DBACZ
 DCECa
 DBECb
 DEC
@@ -2206,7 +2206,7 @@ CQBFp
 CQAFq
 CQAFr
 CQAFs
-CBEBR
+CBABR
 CCAFt
 CQABS
 CCBBT
@@ -5119,7 +5119,7 @@ BCEJH
 BCEJI
 BBAZU
 BBAZV
-AgEZWZX
+ABAZWZX
 BBAZY
 BBAZZ
 BBAZa
@@ -5133,12 +5133,12 @@ BBAZh
 BBEZiB+AD
 DCBAE
 DCEAG
-DBEZj
+DBAZj
 DBBT4
-DBEZk
-DCEZl
+DBAZk
+DCAZl
 DCEA4
-DCEZm
+DCAZm
 DCEZn
 DCEZo
 DBEZp
@@ -5149,7 +5149,7 @@ BBAZr
 BBAZs
 BBAZt
 BCEZuZv
-CCEZw
+CCAZw
 CCEZx
 CCEZy
 CEC
@@ -5158,12 +5158,12 @@ BBAZ0
 BBAZ1
 BBBZ2
 BCCZT
-BgEZ3
+BBAZ3
 BBAZ4
 BCBZ5
 BBAZk
 BCEZ6Zv
-CCEZw
+CCAZw
 CCEZx
 CCEZy
 CEC
@@ -5181,10 +5181,10 @@ BQAaF
 BBAaG
 BBAaH
 BCBaI
-BCEaJ
+BCAaJ
 BBAaK
 BBAaL
-BCEaM
+BCAaM
 BCEaN
 BBAaO
 BBAaP
@@ -5200,8 +5200,8 @@ BBAaX
 BBAaY
 BBAQn
 BBABk
-BgEaZ
-BgEaa
+BBAaZ
+BBAaa
 BBBab
 BBARs
 BBAac
@@ -5225,13 +5225,13 @@ BCBFZ
 BBACl
 BgBar
 BBAas
-BCEat
+BCAat
 BCEau
-BCEav
+BCAav
 BCEaw
 ACCaxZTay
 CGC
-BCEaz
+BCAaz
 BCEa0
 BBCa1B+a2
 DCCFV
@@ -5244,10 +5244,10 @@ BBAaH
 BBAQW
 BBAQn
 BBARs
-BCEa4
+BCAa4
 BCEa5
 BDBa6
-ACEa7az
+ACAa7az
 BCEa0
 BBAa8B+a9
 DDAa+
@@ -5267,16 +5267,16 @@ CBAbI
 CDAJR
 CBAbJ
 CEC
-BCEbK
+BCAbK
 BCEbL
-BCEbM
+BCAbM
 BCEbN
-BCEa4
+BCAa4
 BCEa5
 BDBF6
 ACEbObP
-BgEbQ
-BgEbR
+BDAbQ
+BDAbR
 BBAbS
 BBAbT
 BBAbU
@@ -5299,11 +5299,11 @@ BBAbf
 BBAaO
 BBAbg
 BBAbh
-BBEbibj
-CBEbB
-CCEZT
+BBAbibj
+CBAbB
+CCAZT
 CBBT4
-CQEbk
+CQAbk
 CCESJ
 CCEbl
 CCEbm
@@ -5311,13 +5311,13 @@ CQBbn
 CBAbo
 CBAbp
 CCEbq
-CCEbr
+CCAbr
 CCEbs
 CBBF6
 CEC
 BBAbt
 BQAbu
-BCEbvZT
+BCAbvZT
 CBBT4
 CQBbw
 CBAbx
@@ -5331,11 +5331,11 @@ CEC
 BDAbK
 BDBbL
 BQAb3
-BBEb4bj
-CBEbB
-CCEZT
+BBAb4bj
+CBAbB
+CCAZT
 CBBT4
-CQEbk
+CQAbk
 CCESJ
 CCEbl
 CCEbm
@@ -5343,7 +5343,7 @@ CQBbn
 CBAbo
 CBAbp
 CCEbq
-CCEbr
+CCAbr
 CCEbs
 CBBF6
 CEC
@@ -5469,7 +5469,7 @@ export function classifyCollectedShapes(report){
  return {version:1,audited_at:report.audited_at,complete:report.complete,review_required:!report.complete||report.fit_sample_coverage_mismatches>0||summary.unreviewed_paths>0||summary.type_drift_paths>0,rows_scanned:report.rows_scanned,fit_sample_coverage_mismatches:report.fit_sample_coverage_mismatches,summary,findings};
 }
 
-export const contractGitBlob="aa8bd1c76dd4966edc1e027bf7fdaa2bcdf3c509";
+export const contractGitBlob="b9341b9434ed50c67e84deaf7f79cfbbe5e55639";
 function main(){
  if(process.getuid?.()!==0||process.argv.length!==3){console.error("Root operator and explicit collection path required.");process.exitCode=1;return;}
  try{

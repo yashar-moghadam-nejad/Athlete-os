@@ -1,6 +1,6 @@
 import {bodyDictionary} from "./body-projection.ts";
 import {fitDatasetNames,fitDefinitions} from "./fit-contract.ts";
-export const datasetNames = [...["body_composition","competitions","activities","activity_details","daily_health","sleep","hrv","fitness","heart_summary","heart_samples","hrv_samples","sleep_naps","activity_splits"],...fitDatasetNames,"sport_catalog"] as const;
+export const datasetNames = [...["body_composition","competitions","activities","activity_details","daily_health","sleep","hrv","fitness","heart_summary","heart_samples","hrv_samples","sleep_naps","activity_splits","activity_split_summaries","activity_exercise_summaries","body_battery_events"],...fitDatasetNames,"sport_catalog"] as const;
 export type Dataset = typeof datasetNames[number];
 export type Scalar = string | number | boolean | null;
 export type Row = Record<string,Scalar>;
@@ -1640,6 +1640,94 @@ const auditedProviderFields:Record<string,Field[]> = {
       "definition": "Provider-reported v O2Max Value; no unit conversion or inferred values.",
       "source": "GarminRecord.activity.data.vO2MaxValue",
       "nullable": true
+    },
+    {
+      "id": "endTimeGMT",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported endTimeGMT; no inferred value.",
+      "source": "GarminRecord.activity.data.endTimeGMT",
+      "nullable": true
+    },
+    {
+      "id": "fastestSplit_100",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported fastest 100 m split; may be stale after editing an activity.",
+      "source": "GarminRecord.activity.data.fastestSplit_100",
+      "nullable": true
+    },
+    {
+      "id": "fastestSplit_1000",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported fastest 1000 m split; may be stale after editing an activity.",
+      "source": "GarminRecord.activity.data.fastestSplit_1000",
+      "nullable": true
+    },
+    {
+      "id": "fastestSplit_10000",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported fastest 10000 m split; may be stale after editing an activity.",
+      "source": "GarminRecord.activity.data.fastestSplit_10000",
+      "nullable": true
+    },
+    {
+      "id": "fastestSplit_1609",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported fastest 1609 m split; may be stale after editing an activity.",
+      "source": "GarminRecord.activity.data.fastestSplit_1609",
+      "nullable": true
+    },
+    {
+      "id": "fastestSplit_5000",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported fastest 5000 m split; may be stale after editing an activity.",
+      "source": "GarminRecord.activity.data.fastestSplit_5000",
+      "nullable": true
+    },
+    {
+      "id": "hrTimeInZone_1",
+      "type": "number",
+      "unit": "s",
+      "definition": "Time in provider heart-rate zone 1; original Personal API summary value; historical zone thresholds may differ.",
+      "source": "GarminRecord.activity.data.hrTimeInZone_1",
+      "nullable": true
+    },
+    {
+      "id": "hrTimeInZone_2",
+      "type": "number",
+      "unit": "s",
+      "definition": "Time in provider heart-rate zone 2; original Personal API summary value; historical zone thresholds may differ.",
+      "source": "GarminRecord.activity.data.hrTimeInZone_2",
+      "nullable": true
+    },
+    {
+      "id": "hrTimeInZone_3",
+      "type": "number",
+      "unit": "s",
+      "definition": "Time in provider heart-rate zone 3; original Personal API summary value; historical zone thresholds may differ.",
+      "source": "GarminRecord.activity.data.hrTimeInZone_3",
+      "nullable": true
+    },
+    {
+      "id": "hrTimeInZone_4",
+      "type": "number",
+      "unit": "s",
+      "definition": "Time in provider heart-rate zone 4; original Personal API summary value; historical zone thresholds may differ.",
+      "source": "GarminRecord.activity.data.hrTimeInZone_4",
+      "nullable": true
+    },
+    {
+      "id": "hrTimeInZone_5",
+      "type": "number",
+      "unit": "s",
+      "definition": "Time in provider heart-rate zone 5; original Personal API summary value; historical zone thresholds may differ.",
+      "source": "GarminRecord.activity.data.hrTimeInZone_5",
+      "nullable": true
     }
   ],
   "activity_details": [
@@ -1913,6 +2001,14 @@ const auditedProviderFields:Record<string,Field[]> = {
       "unit": "min",
       "definition": "Provider-reported vigorous Intensity Minutes; no unit conversion or inferred values.",
       "source": "GarminRecord.detail.data.summaryDTO.vigorousIntensityMinutes",
+      "nullable": true
+    },
+    {
+      "id": "record.metadataDTO.lapCount",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-recorded lap count.",
+      "source": "GarminRecord.detail.data.metadataDTO.lapCount",
       "nullable": true
     }
   ],
@@ -2210,24 +2306,24 @@ const auditedProviderFields:Record<string,Field[]> = {
     {
       "id": "bodyBatteryChargedValue",
       "type": "number",
-      "unit": "0–100",
-      "definition": "Provider-reported body Battery Charged Value; no unit conversion or inferred values.",
+      "unit": "points",
+      "definition": "Provider-reported Body Battery change in points; not an instantaneous 0–100 level.",
       "source": "GarminRecord.health.data.bodyBatteryChargedValue",
       "nullable": true
     },
     {
       "id": "bodyBatteryDrainedValue",
       "type": "number",
-      "unit": "0–100",
-      "definition": "Provider-reported body Battery Drained Value; no unit conversion or inferred values.",
+      "unit": "points",
+      "definition": "Provider-reported Body Battery change in points; not an instantaneous 0–100 level.",
       "source": "GarminRecord.health.data.bodyBatteryDrainedValue",
       "nullable": true
     },
     {
       "id": "bodyBatteryDuringSleep",
       "type": "number",
-      "unit": "0–100",
-      "definition": "Provider-reported body Battery During Sleep; no unit conversion or inferred values.",
+      "unit": "points",
+      "definition": "Provider-reported Body Battery change in points; not an instantaneous 0–100 level.",
       "source": "GarminRecord.health.data.bodyBatteryDuringSleep",
       "nullable": true
     },
@@ -2550,6 +2646,86 @@ const auditedProviderFields:Record<string,Field[]> = {
       "definition": "Provider-reported wellness Distance Meters; no unit conversion or inferred values.",
       "source": "GarminRecord.health.data.wellnessDistanceMeters",
       "nullable": true
+    },
+    {
+      "id": "abnormalHeartRateAlertsCount",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported abnormal heart rate alert count; only null observed in the initial audit.",
+      "source": "GarminRecord.health.data.abnormalHeartRateAlertsCount",
+      "nullable": true
+    },
+    {
+      "id": "bodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported bodyBatteryDynamicFeedbackEvent.eventTimestampGmt; no inferred value.",
+      "source": "GarminRecord.health.data.bodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
+      "nullable": true
+    },
+    {
+      "id": "consumedKilocalories",
+      "type": "number",
+      "unit": "kcal",
+      "definition": "Provider consumedKilocalories; only null observed in the initial audit.",
+      "source": "GarminRecord.health.data.consumedKilocalories",
+      "nullable": true
+    },
+    {
+      "id": "endOfDayBodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported endOfDayBodyBatteryDynamicFeedbackEvent.eventTimestampGmt; no inferred value.",
+      "source": "GarminRecord.health.data.endOfDayBodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
+      "nullable": true
+    },
+    {
+      "id": "latestRespirationTimeGMT",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported latestRespirationTimeGMT; no inferred value.",
+      "source": "GarminRecord.health.data.latestRespirationTimeGMT",
+      "nullable": true
+    },
+    {
+      "id": "latestSpo2ReadingTimeGmt",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported latestSpo2ReadingTimeGmt; no inferred value.",
+      "source": "GarminRecord.health.data.latestSpo2ReadingTimeGmt",
+      "nullable": true
+    },
+    {
+      "id": "netCalorieGoal",
+      "type": "number",
+      "unit": "kcal",
+      "definition": "Provider netCalorieGoal; only null observed in the initial audit.",
+      "source": "GarminRecord.health.data.netCalorieGoal",
+      "nullable": true
+    },
+    {
+      "id": "remainingKilocalories",
+      "type": "number",
+      "unit": "kcal",
+      "definition": "Provider remainingKilocalories; only null observed in the initial audit.",
+      "source": "GarminRecord.health.data.remainingKilocalories",
+      "nullable": true
+    },
+    {
+      "id": "wellnessEndTimeGmt",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported wellnessEndTimeGmt; no inferred value.",
+      "source": "GarminRecord.health.data.wellnessEndTimeGmt",
+      "nullable": true
+    },
+    {
+      "id": "wellnessStartTimeGmt",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported wellnessStartTimeGmt; no inferred value.",
+      "source": "GarminRecord.health.data.wellnessStartTimeGmt",
+      "nullable": true
     }
   ],
   "hrv": [
@@ -2575,6 +2751,38 @@ const auditedProviderFields:Record<string,Field[]> = {
       "unit": "ms",
       "definition": "Provider-reported hrv Summary / last Night5Min High; no unit conversion or inferred values.",
       "source": "GarminRecord.hrv.data.hrvSummary.lastNight5MinHigh",
+      "nullable": true
+    },
+    {
+      "id": "endTimestampGMT",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported endTimestampGMT; no inferred value.",
+      "source": "GarminRecord.hrv.data.endTimestampGMT",
+      "nullable": true
+    },
+    {
+      "id": "sleepEndTimestampGMT",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported sleepEndTimestampGMT; no inferred value.",
+      "source": "GarminRecord.hrv.data.sleepEndTimestampGMT",
+      "nullable": true
+    },
+    {
+      "id": "sleepStartTimestampGMT",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported sleepStartTimestampGMT; no inferred value.",
+      "source": "GarminRecord.hrv.data.sleepStartTimestampGMT",
+      "nullable": true
+    },
+    {
+      "id": "startTimestampGMT",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported startTimestampGMT; no inferred value.",
+      "source": "GarminRecord.hrv.data.startTimestampGMT",
       "nullable": true
     }
   ],
@@ -2866,6 +3074,294 @@ const auditedProviderFields:Record<string,Field[]> = {
       "definition": "Provider-reported sleep Window Confirmed; no unit conversion or inferred values.",
       "source": "GarminRecord.sleep.data.sleepWindowConfirmed",
       "nullable": true
+    },
+    {
+      "id": "autoSleepEndTimestampGMT",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported autoSleepEndTimestampGMT; no inferred value.",
+      "source": "GarminRecord.sleep.data.autoSleepEndTimestampGMT",
+      "nullable": true
+    },
+    {
+      "id": "autoSleepStartTimestampGMT",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported autoSleepStartTimestampGMT; no inferred value.",
+      "source": "GarminRecord.sleep.data.autoSleepStartTimestampGMT",
+      "nullable": true
+    },
+    {
+      "id": "nextSleepNeed.actual",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider nextSleepNeed adjusted recommended sleep duration; not measured sleep.",
+      "source": "GarminRecord.sleep.data.nextSleepNeed.actual",
+      "nullable": true
+    },
+    {
+      "id": "nextSleepNeed.baseline",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider nextSleepNeed baseline recommended sleep duration; not measured sleep.",
+      "source": "GarminRecord.sleep.data.nextSleepNeed.baseline",
+      "nullable": true
+    },
+    {
+      "id": "nextSleepNeed.calendarDate",
+      "type": "date",
+      "unit": "YYYY-MM-DD",
+      "definition": "Provider-reported nextSleepNeed.calendarDate; no inferred value.",
+      "source": "GarminRecord.sleep.data.nextSleepNeed.calendarDate",
+      "nullable": true
+    },
+    {
+      "id": "nextSleepNeed.displayedForTheDay",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported nextSleepNeed.displayedForTheDay; no inferred value.",
+      "source": "GarminRecord.sleep.data.nextSleepNeed.displayedForTheDay",
+      "nullable": true
+    },
+    {
+      "id": "nextSleepNeed.timestampGmt",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported nextSleepNeed.timestampGmt; no inferred value.",
+      "source": "GarminRecord.sleep.data.nextSleepNeed.timestampGmt",
+      "nullable": true
+    },
+    {
+      "id": "sleepAlignment.calendarDate",
+      "type": "date",
+      "unit": "YYYY-MM-DD",
+      "definition": "Provider-reported sleepAlignment.calendarDate; no inferred value.",
+      "source": "GarminRecord.sleep.data.sleepAlignment.calendarDate",
+      "nullable": true
+    },
+    {
+      "id": "sleepNeed.actual",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider sleepNeed adjusted recommended sleep duration; not measured sleep.",
+      "source": "GarminRecord.sleep.data.sleepNeed.actual",
+      "nullable": true
+    },
+    {
+      "id": "sleepNeed.baseline",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider sleepNeed baseline recommended sleep duration; not measured sleep.",
+      "source": "GarminRecord.sleep.data.sleepNeed.baseline",
+      "nullable": true
+    },
+    {
+      "id": "sleepNeed.calendarDate",
+      "type": "date",
+      "unit": "YYYY-MM-DD",
+      "definition": "Provider-reported sleepNeed.calendarDate; no inferred value.",
+      "source": "GarminRecord.sleep.data.sleepNeed.calendarDate",
+      "nullable": true
+    },
+    {
+      "id": "sleepNeed.displayedForTheDay",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported sleepNeed.displayedForTheDay; no inferred value.",
+      "source": "GarminRecord.sleep.data.sleepNeed.displayedForTheDay",
+      "nullable": true
+    },
+    {
+      "id": "sleepNeed.timestampGmt",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported sleepNeed.timestampGmt; no inferred value.",
+      "source": "GarminRecord.sleep.data.sleepNeed.timestampGmt",
+      "nullable": true
+    }
+  ],
+  "activity_split_summaries": [
+    {
+      "id": "averageElevationGain",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider split-type summary averageElevationGain; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].averageElevationGain",
+      "nullable": true
+    },
+    {
+      "id": "averageSpeed",
+      "type": "number",
+      "unit": "m/s",
+      "definition": "Provider split-type summary averageSpeed; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].averageSpeed",
+      "nullable": true
+    },
+    {
+      "id": "avgGroundContactTime",
+      "type": "number",
+      "unit": "ms",
+      "definition": "Provider split-type summary avgGroundContactTime; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].avgGroundContactTime",
+      "nullable": true
+    },
+    {
+      "id": "distance",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider split-type summary distance; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].distance",
+      "nullable": true
+    },
+    {
+      "id": "duration",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider split-type summary duration; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].duration",
+      "nullable": true
+    },
+    {
+      "id": "elevationLoss",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider split-type summary elevationLoss; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].elevationLoss",
+      "nullable": true
+    },
+    {
+      "id": "maxDistance",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider split-type summary maxDistance; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].maxDistance",
+      "nullable": true
+    },
+    {
+      "id": "maxDistanceWithPrecision",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider split-type summary maxDistanceWithPrecision; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].maxDistanceWithPrecision",
+      "nullable": true
+    },
+    {
+      "id": "maxElevationGain",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider split-type summary maxElevationGain; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].maxElevationGain",
+      "nullable": true
+    },
+    {
+      "id": "maxSpeed",
+      "type": "number",
+      "unit": "m/s",
+      "definition": "Provider split-type summary maxSpeed; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].maxSpeed",
+      "nullable": true
+    },
+    {
+      "id": "noOfSplits",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider split-type summary noOfSplits; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].noOfSplits",
+      "nullable": true
+    },
+    {
+      "id": "totalAscent",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider split-type summary totalAscent; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].totalAscent",
+      "nullable": true
+    },
+    {
+      "id": "verticalRatio",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider split-type summary verticalRatio; summary is not an individual lap.",
+      "source": "GarminRecord.activity.data.splitSummaries[].verticalRatio",
+      "nullable": true
+    }
+  ],
+  "activity_exercise_summaries": [
+    {
+      "id": "duration",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider grouped exercise summary duration; not an individual set.",
+      "source": "GarminRecord.activity.data.summarizedExerciseSets[].duration",
+      "nullable": true
+    },
+    {
+      "id": "reps",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider grouped exercise summary reps; not an individual set.",
+      "source": "GarminRecord.activity.data.summarizedExerciseSets[].reps",
+      "nullable": true
+    },
+    {
+      "id": "sets",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider grouped exercise summary sets; not an individual set.",
+      "source": "GarminRecord.activity.data.summarizedExerciseSets[].sets",
+      "nullable": true
+    }
+  ],
+  "body_battery_events": [
+    {
+      "id": "bodyBatteryImpact",
+      "type": "number",
+      "unit": "points",
+      "definition": "Provider Body Battery event bodyBatteryImpact.",
+      "source": "GarminRecord.health.data.bodyBatteryActivityEventList[].bodyBatteryImpact",
+      "nullable": true
+    },
+    {
+      "id": "durationInMilliseconds",
+      "type": "number",
+      "unit": "ms",
+      "definition": "Provider Body Battery event durationInMilliseconds.",
+      "source": "GarminRecord.health.data.bodyBatteryActivityEventList[].durationInMilliseconds",
+      "nullable": true
+    },
+    {
+      "id": "eventStartTimeGmt",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider Body Battery event eventStartTimeGmt.",
+      "source": "GarminRecord.health.data.bodyBatteryActivityEventList[].eventStartTimeGmt",
+      "nullable": true
+    },
+    {
+      "id": "eventUpdateTimeGmt",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider Body Battery event eventUpdateTimeGmt.",
+      "source": "GarminRecord.health.data.bodyBatteryActivityEventList[].eventUpdateTimeGmt",
+      "nullable": true
+    }
+  ],
+  "heart_summary": [
+    {
+      "id": "endTimestampGMT",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported endTimestampGMT; no inferred value.",
+      "source": "GarminRecord.heart.data.endTimestampGMT",
+      "nullable": true
+    },
+    {
+      "id": "startTimestampGMT",
+      "type": "timestamp",
+      "unit": "ISO-8601",
+      "definition": "Provider-reported startTimestampGMT; no inferred value.",
+      "source": "GarminRecord.heart.data.startTimestampGMT",
+      "nullable": true
     }
   ]
 };
@@ -2878,7 +3374,7 @@ const activityExtra=[...[
 const sampleExtra=[field("activity_id","string",null,"GarminRecord.sourceKey","Activity identifier when applicable"),field("ordinal","integer","count","GarminSample.ordinal","Original sample ordinal",false),field("sample_time","timestamp","ISO-8601","GarminSample.occurredAt","UTC sample timestamp")];
 export const registry:Readonly<Record<Dataset,Definition>>=Object.freeze(Object.fromEntries(datasetNames.map(dataset=>{
  const provider=dataset!=="body_composition"&&dataset!=="competitions";
- const fields=dataset==="body_composition"?manualBody:dataset==="competitions"?manualRace:[date,observed,field("record_id","string",null,"GarminRecord.sourceKey (opaque digest)","Stable opaque record or FIT revision identifier",false),...(dataset==="activities"||dataset==="activity_details"?activityExtra:dataset.startsWith("fit_")||dataset.endsWith("_samples")||dataset==="sleep_naps"||dataset==="activity_splits"?sampleExtra:[]),...(fitDefinitions[dataset]?.fields??providerFields[dataset]),...(auditedProviderFields[dataset]??[])];
+ const fields=dataset==="body_composition"?manualBody:dataset==="competitions"?manualRace:[date,observed,field("record_id","string",null,"GarminRecord.sourceKey (opaque digest)","Stable opaque record or FIT revision identifier",false),...(dataset==="activities"||dataset==="activity_details"?activityExtra:dataset.startsWith("fit_")||dataset.endsWith("_samples")||dataset==="sleep_naps"||dataset==="activity_splits"||dataset==="activity_split_summaries"||dataset==="activity_exercise_summaries"||dataset==="body_battery_events"?sampleExtra:[]),...(fitDefinitions[dataset]?.fields??providerFields[dataset]??[]),...(auditedProviderFields[dataset]??[])];
  return [dataset,Object.freeze({dataset,scope:"v2:"+dataset+":read",provider,fields:Object.freeze(fields.map(f=>Object.freeze({...f,classification:provider||dataset==="body_composition"?"sensitive" as const:"athlete" as const})))})];
 })) as Record<Dataset,Definition>);
 export function isDataset(value:unknown):value is Dataset{return typeof value==="string"&&Object.hasOwn(registry,value);}

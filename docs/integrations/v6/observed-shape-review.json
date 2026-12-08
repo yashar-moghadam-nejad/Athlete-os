@@ -2,18 +2,22 @@
   "description": "Schema-only decisions from owner-local normalized source shape audit; no payload values, account identifiers or report paths.",
   "source": "owner-provided path/type list from 2026-12-07 collection; 1,580 observed paths, 958 previously unreviewed",
   "counts": {
-    "projection-only": 192,
-    "pending": 171,
+    "projection-only": 253,
+    "pending": 110,
     "excluded": 524,
     "structural": 71
   },
   "fields_added": {
-    "activities": 40,
-    "activity_details": 34,
+    "activities": 51,
+    "activity_details": 35,
     "activity_splits": 31,
-    "daily_health": 48,
-    "hrv": 3,
-    "sleep": 36
+    "daily_health": 58,
+    "hrv": 7,
+    "sleep": 49,
+    "activity_split_summaries": 13,
+    "activity_exercise_summaries": 3,
+    "body_battery_events": 4,
+    "heart_summary": 2
   },
   "entries": [
     {
@@ -430,9 +434,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "endTimeGMT"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -480,9 +489,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/448164/editing-activity-distance-time-does-not-recompute-best-effort-splits-stale-fastestsplit_5000",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "fastestSplit_100"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -492,9 +506,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/448164/editing-activity-distance-time-does-not-recompute-best-effort-splits-stale-fastestsplit_5000",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "fastestSplit_1000"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -504,9 +523,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/448164/editing-activity-distance-time-does-not-recompute-best-effort-splits-stale-fastestsplit_5000",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "fastestSplit_10000"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -516,9 +540,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/448164/editing-activity-distance-time-does-not-recompute-best-effort-splits-stale-fastestsplit_5000",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "fastestSplit_1609"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -528,9 +557,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/448164/editing-activity-distance-time-does-not-recompute-best-effort-splits-stale-fastestsplit_5000",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "fastestSplit_5000"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -576,9 +610,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://hermes-agent.nousresearch.com/marketplace/garmin-connect",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "hrTimeInZone_1"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -588,9 +627,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://hermes-agent.nousresearch.com/marketplace/garmin-connect",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "hrTimeInZone_2"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -600,9 +644,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://hermes-agent.nousresearch.com/marketplace/garmin-connect",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "hrTimeInZone_3"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -612,9 +661,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://hermes-agent.nousresearch.com/marketplace/garmin-connect",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "hrTimeInZone_4"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -624,9 +678,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://hermes-agent.nousresearch.com/marketplace/garmin-connect",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "hrTimeInZone_5"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1184,9 +1243,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "averageElevationGain"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1198,9 +1262,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "averageSpeed"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1212,9 +1281,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "avgGroundContactTime"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1254,9 +1328,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "distance"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1268,9 +1347,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "duration"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1282,9 +1366,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "elevationLoss"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1296,9 +1385,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "maxDistance"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1310,9 +1404,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "maxDistanceWithPrecision"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1324,9 +1423,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "maxElevationGain"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1338,9 +1442,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "maxSpeed"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1352,9 +1461,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "noOfSplits"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1380,9 +1494,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "totalAscent"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1408,9 +1527,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_split_summaries",
+          "field": "verticalRatio"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1556,9 +1680,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_exercise_summaries",
+          "field": "duration"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1584,9 +1713,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_exercise_summaries",
+          "field": "reps"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -1598,9 +1732,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_exercise_summaries",
+          "field": "sets"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -2139,9 +2278,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "activity_details",
+          "field": "record.metadataDTO.lapCount"
+        }
+      ]
     },
     {
       "dataset": "detail",
@@ -10758,11 +10902,16 @@
         "abnormalHeartRateAlertsCount"
       ],
       "types": [
-        "null"
+        "number"
       ],
-      "status": "pending",
-      "reason": "Only null observed; semantic type and future non-null values require review.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "daily_health",
+          "field": "abnormalHeartRateAlertsCount"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -10884,9 +11033,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "body_battery_events",
+          "field": "bodyBatteryImpact"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -10912,9 +11066,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "body_battery_events",
+          "field": "durationInMilliseconds"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -10926,9 +11085,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "body_battery_events",
+          "field": "eventStartTimeGmt"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -10954,9 +11118,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "body_battery_events",
+          "field": "eventUpdateTimeGmt"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -11115,9 +11284,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "daily_health",
+          "field": "bodyBatteryDynamicFeedbackEvent.eventTimestampGmt"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -11226,11 +11400,16 @@
         "consumedKilocalories"
       ],
       "types": [
-        "null"
+        "number"
       ],
-      "status": "pending",
-      "reason": "Only null observed; semantic type and future non-null values require review.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "daily_health",
+          "field": "consumedKilocalories"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -11300,9 +11479,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "daily_health",
+          "field": "endOfDayBodyBatteryDynamicFeedbackEvent.eventTimestampGmt"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -11566,9 +11750,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "daily_health",
+          "field": "latestRespirationTimeGMT"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -11612,9 +11801,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "daily_health",
+          "field": "latestSpo2ReadingTimeGmt"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -11804,11 +11998,16 @@
         "netCalorieGoal"
       ],
       "types": [
-        "null"
+        "number"
       ],
-      "status": "pending",
-      "reason": "Only null observed; semantic type and future non-null values require review.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "daily_health",
+          "field": "netCalorieGoal"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -11816,11 +12015,16 @@
         "remainingKilocalories"
       ],
       "types": [
-        "null"
+        "number"
       ],
-      "status": "pending",
-      "reason": "Only null observed; semantic type and future non-null values require review.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "daily_health",
+          "field": "remainingKilocalories"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -12089,9 +12293,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "daily_health",
+          "field": "wellnessEndTimeGmt"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -12113,9 +12322,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "daily_health",
+          "field": "wellnessStartTimeGmt"
+        }
+      ]
     },
     {
       "dataset": "health",
@@ -12137,9 +12351,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "heart_summary",
+          "field": "endTimestampGMT"
+        }
+      ]
     },
     {
       "dataset": "heart",
@@ -12161,9 +12380,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "heart_summary",
+          "field": "startTimestampGMT"
+        }
+      ]
     },
     {
       "dataset": "heart",
@@ -12185,9 +12409,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "hrv",
+          "field": "endTimestampGMT"
+        }
+      ]
     },
     {
       "dataset": "hrv",
@@ -12305,9 +12534,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "hrv",
+          "field": "sleepEndTimestampGMT"
+        }
+      ]
     },
     {
       "dataset": "hrv",
@@ -12329,9 +12563,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "hrv",
+          "field": "sleepStartTimestampGMT"
+        }
+      ]
     },
     {
       "dataset": "hrv",
@@ -12353,9 +12592,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "hrv",
+          "field": "startTimestampGMT"
+        }
+      ]
     },
     {
       "dataset": "hrv",
@@ -12387,11 +12631,17 @@
         "autoSleepEndTimestampGMT"
       ],
       "types": [
-        "null"
+        "number",
+        "string"
       ],
-      "status": "pending",
-      "reason": "Only null observed; semantic type and future non-null values require review.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "autoSleepEndTimestampGMT"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12399,11 +12649,17 @@
         "autoSleepStartTimestampGMT"
       ],
       "types": [
-        "null"
+        "number",
+        "string"
       ],
-      "status": "pending",
-      "reason": "Only null observed; semantic type and future non-null values require review.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "autoSleepStartTimestampGMT"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12533,9 +12789,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://garth.readthedocs.io/en/latest/api/data/",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "nextSleepNeed.actual"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12546,9 +12807,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://garth.readthedocs.io/en/latest/api/data/",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "nextSleepNeed.baseline"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12559,9 +12825,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "nextSleepNeed.calendarDate"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12585,9 +12856,14 @@
       "types": [
         "boolean"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "nextSleepNeed.displayedForTheDay"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12699,9 +12975,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "nextSleepNeed.timestampGmt"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12755,9 +13036,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepAlignment.calendarDate"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12927,9 +13213,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://garth.readthedocs.io/en/latest/api/data/",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepNeed.actual"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12940,9 +13231,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Unit/meaning corroboration (non-authoritative integration evidence): https://garth.readthedocs.io/en/latest/api/data/",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepNeed.baseline"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12953,9 +13249,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepNeed.calendarDate"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -12979,9 +13280,14 @@
       "types": [
         "boolean"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepNeed.displayedForTheDay"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -13093,9 +13399,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Explicit typed projection; no provider live transfer; Named source with reviewed semantic type.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepNeed.timestampGmt"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -13822,5 +14133,9 @@
         }
       ]
     }
+  ],
+  "notes": [
+    "Body Battery charged/drained and during-sleep changes are points, not bounded instantaneous levels. Garmin support: https://support.garmin.com/en-US/aviation/faq/VOFJAsiXut9K19k1qEn5W5/",
+    "Personal API zone time and sleep-need units corroborated with published community implementations; raw archive/export units can differ. No undocumented numeric FIT mapping inferred."
   ]
 }

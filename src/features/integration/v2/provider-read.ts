@@ -12,6 +12,7 @@ const recordKinds:Partial<Record<Dataset,string>>={activities:"activity",activit
 const sampleKinds:Partial<Record<Dataset,readonly [string,string]>>={
  heart_samples:["heart","heartRate"],hrv_samples:["hrv","hrv"],sleep_naps:["sleep","nap"],activity_splits:["detail","split"],
  ...Object.fromEntries(Object.entries(fitDefinitions).map(([dataset,def])=>[dataset,["fit",def.series] as const]))};
+const arrayKinds:Partial<Record<Dataset,readonly [string,string]>>={activity_split_summaries:["activity","splitSummaries"],activity_exercise_summaries:["activity","summarizedExerciseSets"],body_battery_events:["health","bodyBatteryActivityEventList"]};
 const fixed=new Set(["date","observed_at","record_id","activity_id","parent_id","sport","type_key","occurred_at","provider_version","is_top_level","startTimeGMT","ordinal","sample_time","occurredAt","zone_index","element_index"]);
 
 type Selected={date:Date;observedAt:Date;sourceKey:string;dataset:string;activityId:string|null;parentId?:string|null;groupKey?:string|null;typeKey?:string|null;occurredAt?:Date|null;providerVersion?:Date|null;ordinal?:number;sampleTime?:Date|null;zoneIndex?:number;values:Record<string,unknown>};
@@ -32,6 +33,7 @@ function expression(d:Dataset,f:Field):Prisma.Sql{
   return Prisma.sql`CASE WHEN r.dataset='fitness' AND r."sourceKey" LIKE ${f.id+":%"} THEN COALESCE(${positive(path(root,["vo2MaxPreciseValue"]))},${positive(path(root,["vo2MaxValue"]))}) END`;
  }
  if(d==="sport_catalog"&&f.id==="key")return Prisma.sql`to_jsonb(r."sourceKey")`;
+ if(arrayKinds[d])return scalar(path(Prisma.sql`elem.payload`,f.id.split(".")),f);
  if(sampleKinds[d]){
   if(f.id==="value"&&!fitDefinitions[d])return Prisma.sql`to_jsonb(s.value)`;
   if(fitDefinitions[d]?.indexed){const a=path(Prisma.sql`s.attributes`,[f.id]);return scalar(Prisma.sql`CASE WHEN jsonb_typeof(${a})=\'array\' THEN ${a}->z.idx WHEN z.idx=0 THEN ${a} END`,f);}
@@ -52,7 +54,8 @@ function values(d:Dataset):Prisma.Sql{
  }
  return chunks.length?Prisma.join(chunks," || "):Prisma.sql`'{}'::jsonb`;
 }
-function timestamp(v:unknown):string|null{
+function timestamp(v:unknown,explicitGmt=false):string|null{
+ if(explicitGmt&&typeof v==="string"&&/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?$/.test(v)){const normalized=v.replace(" ","T");const dt=new Date(normalized+"Z");if(!Number.isFinite(+dt)||dt.toISOString().slice(0,19)!==normalized.slice(0,19))return null;v=dt.toISOString();}
  if(typeof v!=="number"&&typeof v!=="string")return null;
  if(typeof v==="number"&&(!Number.isFinite(v)||v<0||v>253402300799999))return null;
  if(typeof v==="string"&&!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(v))return null;
@@ -60,7 +63,7 @@ function timestamp(v:unknown):string|null{
 }
 function fromSelected(d:Dataset,r:Selected):Row{
  const v={...r.values};
- for(const f of registry[d].fields)if(f.type==="timestamp"&&Object.hasOwn(v,f.id))v[f.id]=timestamp(v[f.id]);
+ for(const f of registry[d].fields)if(f.type==="timestamp"&&Object.hasOwn(v,f.id))v[f.id]=timestamp(v[f.id],/(?:GMT|Gmt)$/.test(f.id));
  const activity=d==="activities"||d==="activity_details";
  return project(d,{...v,date:iso(r.date),observed_at:ts(r.observedAt),
   record_id:createHash("sha256").update(r.dataset+"\0"+r.sourceKey).digest("hex"),
@@ -71,9 +74,20 @@ export async function readProvider(tx:Prisma.TransactionClient,athleteId:string,
  const d=q.dataset;
  if(!registry[d].provider)throw new QueryRejected("dataset_denied");
  const from=q.start_date,to=q.end_date,max=limits.scan;
- const kind=recordKinds[d],sample=sampleKinds[d],v=values(d);
+ const kind=recordKinds[d],sample=sampleKinds[d],array=arrayKinds[d],v=values(d);
  let rows:Selected[];
- if(kind||d==="fitness"){
+ if(array){
+  const payload=path(Prisma.sql`r.data`,[array[1]]);
+  const activityFilter=q.filters?.find(f=>array[0]==="activity"&&f.field==="activity_id"&&f.op==="eq"&&typeof f.value==="string")?.value;
+  const filter=typeof activityFilter==="string"?Prisma.sql`AND r."sourceKey"=${activityFilter}`:Prisma.empty;
+  rows=await tx.$queryRaw<Selected[]>`
+   SELECT r.date,r."observedAt",r."sourceKey",r.dataset,CASE WHEN r.dataset='activity' THEN r."sourceKey" ELSE NULL END AS "activityId",
+    (elem.ord-1)::integer AS ordinal,${v} AS values
+   FROM garmin_records r
+   CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(${payload})='array' THEN ${payload} ELSE '[]'::jsonb END) WITH ORDINALITY AS elem(payload,ord)
+   WHERE r."athleteId"=${athleteId}::uuid AND r.dataset=${array[0]} AND r.date BETWEEN ${from}::date AND ${to}::date ${filter}
+   ORDER BY r.date,r."sourceKey",elem.ord LIMIT ${max+1}`;
+ }else if(kind||d==="fitness"){
   const date=d==="sport_catalog"?Prisma.sql`(r."observedAt" AT TIME ZONE 'UTC')::date`:Prisma.sql`r.date`;
   const condition=d==="fitness"?Prisma.sql`(r.dataset='fitness' OR (r.dataset='detail' AND ${positive(path(Prisma.sql`r.data`,["summaryDTO","lactateThresholdHeartRate"]))} IS NOT NULL))`:Prisma.sql`r.dataset=${kind}`;
   rows=await tx.$queryRaw<Selected[]>`
