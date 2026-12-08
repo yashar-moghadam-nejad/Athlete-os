@@ -8192,8 +8192,10 @@
     }
   ],
   "unresolved": [
-    "Owner-local normalized shape audit collected 1,567,722 rows and 1,580 paths with zero FIT count mismatch. All 958 initially unreviewed paths were inventoried; 110 still require semantic/type/unit or additional structured projection review. Reclassify the owner-local report against the final contract before release.",
-    "Archive coverage assessment implemented; actual owner-local archive counts, metadata-only historical recovery, FIT multi-file/revision semantics and archive-to-normalized field coverage remain unresolved. Do not expose raw archive payloads."
+    "Roadmap 1.5 reconciled all 958 originally unreviewed normalized paths; ten unqualified local clocks now excluded under current UTC/date policy, 100 paths remain pending (8 synthetic enum implementation candidates, 7 conditional candidates, 7 null-only deferrals, 78 additional semantic holds). Complete implementation and re-audit against the final contract.",
+    "Archive occurrence and JSON shape evidence recorded: 1,949 total archive revisions, 1,863 JSON revisions, 1,008 matched record comparisons, no path/type gaps in matched comparisons; 28 extra schema differences resolved as wrapper or null-only. No value/ordinal equivalence claimed. 21 latest sleep metadata days eligible for guarded future recovery at audit time, not yet recovered; internal sleep_metadata data needs explicit reviewed typed projection if analytically needed. Revalidate recovery and do not expose raw archive payloads.",
+    "FIT: 83/83 scanned subjects linked and decoded, zero missing samples or multiple decoded records; actual unknown numeric keys remain withheld. Review 42 performance and 88 training-context candidate paths and 214 opaque-message paths against authoritative profile definitions, or keep justified exclusions with future drift review. Do not infer units or meaning from numeric identifiers.",
+    "Final owner-local shape/sample audit evidence is missing for the current contract fingerprint. Prior normalized audit (1,567,722 rows, 1,580 paths, zero FIT count mismatch) is historical, not release proof. Provider-backed live transfer remains denied pending separate authorization."
   ],
   "v2_contract": [
     {
@@ -11463,7 +11465,7 @@
     "monitor": "bounded count-only worker warnings",
     "operator": "root-only read-only normalized record, decoded FIT, indexed sample and body shape report; standalone V5-compatible collection and offline classification",
     "actual_stored_data_review": "pending",
-    "contract_git_blob": "b9341b9434ed50c67e84deaf7f79cfbbe5e55639",
+    "contract_git_blob": "c900a7ad09d13aebb3e774990f9d4d587848055d",
     "evidence": null
   }
 }

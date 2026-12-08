@@ -3,8 +3,8 @@
   "source": "owner-provided path/type list from 2026-12-07 collection; 1,580 observed paths, 958 previously unreviewed",
   "counts": {
     "projection-only": 253,
-    "pending": 110,
-    "excluded": 524,
+    "pending": 100,
+    "excluded": 534,
     "structural": 71
   },
   "fields_added": {
@@ -11818,8 +11818,8 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Unqualified provider local wall-clock timestamp is excluded from external projection under current UTC/recorded-date policy. Source retained; existing reviewed GMT counterpart is preferred when present. Offset not verified; one heart end-clock pair failed the plausibility check. Reopen for a documented timezone-aware analytical use, not by appending Z.",
       "mappings": []
     },
     {
@@ -12310,8 +12310,8 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Unqualified provider local wall-clock timestamp is excluded from external projection under current UTC/recorded-date policy. Source retained; existing reviewed GMT counterpart is preferred when present. Offset not verified; one heart end-clock pair failed the plausibility check. Reopen for a documented timezone-aware analytical use, not by appending Z.",
       "mappings": []
     },
     {
@@ -12339,8 +12339,8 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Unqualified provider local wall-clock timestamp is excluded from external projection under current UTC/recorded-date policy. Source retained; existing reviewed GMT counterpart is preferred when present. Offset not verified; one heart end-clock pair failed the plausibility check. Reopen for a documented timezone-aware analytical use, not by appending Z.",
       "mappings": []
     },
     {
@@ -12368,8 +12368,8 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Unqualified provider local wall-clock timestamp is excluded from external projection under current UTC/recorded-date policy. Source retained; existing reviewed GMT counterpart is preferred when present. Offset not verified; one heart end-clock pair failed the plausibility check. Reopen for a documented timezone-aware analytical use, not by appending Z.",
       "mappings": []
     },
     {
@@ -12397,8 +12397,8 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Unqualified provider local wall-clock timestamp is excluded from external projection under current UTC/recorded-date policy. Source retained; existing reviewed GMT counterpart is preferred when present. Offset not verified; one heart end-clock pair failed the plausibility check. Reopen for a documented timezone-aware analytical use, not by appending Z.",
       "mappings": []
     },
     {
@@ -12426,8 +12426,8 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Unqualified provider local wall-clock timestamp is excluded from external projection under current UTC/recorded-date policy. Source retained; existing reviewed GMT counterpart is preferred when present. Offset not verified; one heart end-clock pair failed the plausibility check. Reopen for a documented timezone-aware analytical use, not by appending Z.",
       "mappings": []
     },
     {
@@ -12440,8 +12440,8 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Unqualified provider local wall-clock timestamp is excluded from external projection under current UTC/recorded-date policy. Source retained; existing reviewed GMT counterpart is preferred when present. Offset not verified; one heart end-clock pair failed the plausibility check. Reopen for a documented timezone-aware analytical use, not by appending Z.",
       "mappings": []
     },
     {
@@ -12551,8 +12551,8 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Unqualified provider local wall-clock timestamp is excluded from external projection under current UTC/recorded-date policy. Source retained; existing reviewed GMT counterpart is preferred when present. Offset not verified; one heart end-clock pair failed the plausibility check. Reopen for a documented timezone-aware analytical use, not by appending Z.",
       "mappings": []
     },
     {
@@ -12580,8 +12580,8 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Unqualified provider local wall-clock timestamp is excluded from external projection under current UTC/recorded-date policy. Source retained; existing reviewed GMT counterpart is preferred when present. Offset not verified; one heart end-clock pair failed the plausibility check. Reopen for a documented timezone-aware analytical use, not by appending Z.",
       "mappings": []
     },
     {
@@ -12609,8 +12609,8 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Unqualified provider local wall-clock timestamp is excluded from external projection under current UTC/recorded-date policy. Source retained; existing reviewed GMT counterpart is preferred when present. Offset not verified; one heart end-clock pair failed the plausibility check. Reopen for a documented timezone-aware analytical use, not by appending Z.",
       "mappings": []
     },
     {
@@ -14136,6 +14136,7 @@
   ],
   "notes": [
     "Body Battery charged/drained and during-sleep changes are points, not bounded instantaneous levels. Garmin support: https://support.garmin.com/en-US/aviation/faq/VOFJAsiXut9K19k1qEn5W5/",
-    "Personal API zone time and sleep-need units corroborated with published community implementations; raw archive/export units can differ. No undocumented numeric FIT mapping inferred."
+    "Personal API zone time and sleep-need units corroborated with published community implementations; raw archive/export units can differ. No undocumented numeric FIT mapping inferred.",
+    "Roadmap 1.5: ten unqualified local clocks excluded under existing UTC/date policy after paired local evidence; source data retained. Remaining 100 pending paths have explicit implementation candidates or unresolved evidence in INVENTORY-DECISIONS-1.5.json. Original 524 exclusions preserved."
   ]
 }

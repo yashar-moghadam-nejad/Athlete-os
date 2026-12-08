@@ -27,3 +27,38 @@ For 9eaef5a8aa5adb52b8dada55c8de8d140da9feb1, dependency audit success (47996338
 
 ## Next
 Review the two fitness paths and 26 archive type differences using the local shape report; retain unknown paths pending verified interpretation. Then reconcile inventory decisions and pending semantics; do not mark release evidence complete. No code change, database mutation, merge, migration, deploy, or live scope activation.
+
+## 1.5 closure — all 28 schema-only differences
+
+Operator supplied the bounded path/type subset from the same local report. Two fitness paths are structural wrapper/null-only, ten heart and sixteen sleep paths have only additional null types. This does not establish exact value preservation or remove the separate 21-day recovery gap. No new normalized contract path required for raw wrappers; existing null acceptance and source retention remain. See [INVENTORY-DECISIONS-1.5.json](INVENTORY-DECISIONS-1.5.json) for exact schema/type decisions.
+
+| Dataset | Path | Archive types | Expected types | Decision |
+|---|---|---|---|---|
+| fitness | `[].cycling` | null | none | NULL_ONLY_BRANCH |
+| fitness | `[]` | object | none | STRUCTURAL_WRAPPER |
+| heart | `endTimestampGMT` | null, string | string | ADDITIONAL_NULL_ONLY |
+| heart | `endTimestampLocal` | null, string | string | ADDITIONAL_NULL_ONLY |
+| heart | `heartRateValueDescriptors` | array, null | array | ADDITIONAL_NULL_ONLY |
+| heart | `heartRateValues` | array, null | array | ADDITIONAL_NULL_ONLY |
+| heart | `lastSevenDaysAvgRestingHeartRate` | null, number | number | ADDITIONAL_NULL_ONLY |
+| heart | `maxHeartRate` | null, number | number | ADDITIONAL_NULL_ONLY |
+| heart | `minHeartRate` | null, number | number | ADDITIONAL_NULL_ONLY |
+| heart | `restingHeartRate` | null, number | number | ADDITIONAL_NULL_ONLY |
+| heart | `startTimestampGMT` | null, string | string | ADDITIONAL_NULL_ONLY |
+| heart | `startTimestampLocal` | null, string | string | ADDITIONAL_NULL_ONLY |
+| sleep | `awakeSleepSeconds` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `calendarDate` | null, string | string | ADDITIONAL_NULL_ONLY |
+| sleep | `deepSleepSeconds` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `id` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `lightSleepSeconds` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `napTimeSeconds` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `remSleepSeconds` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `sleepEndTimestampGMT` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `sleepEndTimestampLocal` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `sleepStartTimestampGMT` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `sleepStartTimestampLocal` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `sleepTimeSeconds` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `sleepWindowConfirmationType` | null, string | string | ADDITIONAL_NULL_ONLY |
+| sleep | `sleepWindowConfirmed` | boolean, null | boolean | ADDITIONAL_NULL_ONLY |
+| sleep | `unmeasurableSleepSeconds` | null, number | number | ADDITIONAL_NULL_ONLY |
+| sleep | `userProfilePK` | null, number | number | ADDITIONAL_NULL_ONLY |
