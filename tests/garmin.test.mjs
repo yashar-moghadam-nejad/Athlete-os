@@ -178,3 +178,14 @@ test("archive coverage separates metadata, empty responses, invalid shapes and m
   assert.equal(expectedRecords("activity", "fixture", { invalid: true }).status, "normalization_failed");
   assert.equal(expectedRecords("unknown", day, {}).status, "unknown_dataset");
 });
+
+import { shape, difference, normalizedRows, candidateStatus } from "../scripts/provider-archive-shape-collect.mjs";
+import * as archiveAdapter from "../src/features/garmin/adapters.mjs";
+test("archive shape comparison separates missing paths, nulls and type differences", () => {
+  const d = difference(shape({ a: 1, b: [2] }), shape({ a: null }));
+  assert.equal(d.missing.length, 2);
+  assert.equal(d.null_only_in_actual.length, 1);
+  assert.equal(d.missing_type.length, 1);
+  assert.equal(normalizedRows(archiveAdapter, "sleep", "2024-02-29", {sleepNeed:{fixture:1}})[0].dataset, "sleep_metadata");
+  assert.equal(candidateStatus(archiveAdapter, "2024-02-29", null, null, null, {enabled:false}, null), "connection_not_verified");
+});
