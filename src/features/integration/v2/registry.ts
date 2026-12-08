@@ -235,16 +235,16 @@ const providerFields:Record<string,Field[]> = {
       "id": "strideLength",
       "type": "number",
       "unit": "cm",
-      "definition": "Stride Length",
-      "source": "GarminRecord.activity.data.strideLength | GarminRecord.detail.data.summaryDTO.strideLength",
+      "definition": "Stride Length; for top-level running activity summaries only, positive avgStrideLength is a fallback when canonical value is absent or null.",
+      "source": "GarminRecord.activity.data.strideLength | GarminRecord.activity.data.avgStrideLength (conditional running fallback) | GarminRecord.detail.data.summaryDTO.strideLength",
       "nullable": true
     },
     {
       "id": "verticalOscillation",
       "type": "number",
       "unit": "cm",
-      "definition": "Vertical Oscillation",
-      "source": "GarminRecord.activity.data.verticalOscillation | GarminRecord.detail.data.summaryDTO.verticalOscillation",
+      "definition": "Vertical Oscillation; for top-level running activity summaries only, positive avgVerticalOscillation is a fallback when canonical value is absent or null.",
+      "source": "GarminRecord.activity.data.verticalOscillation | GarminRecord.activity.data.avgVerticalOscillation (conditional running fallback) | GarminRecord.detail.data.summaryDTO.verticalOscillation",
       "nullable": true
     },
     {
@@ -259,8 +259,8 @@ const providerFields:Record<string,Field[]> = {
       "id": "maxRunCadence",
       "type": "number",
       "unit": "spm",
-      "definition": "Max Run Cadence",
-      "source": "GarminRecord.activity.data.maxRunCadence | GarminRecord.detail.data.summaryDTO.maxRunCadence",
+      "definition": "Max Run Cadence; for top-level running activity summaries only, positive maxDoubleCadence is a fallback when canonical value is absent or null.",
+      "source": "GarminRecord.activity.data.maxRunCadence | GarminRecord.activity.data.maxDoubleCadence (conditional running fallback) | GarminRecord.detail.data.summaryDTO.maxRunCadence",
       "nullable": true
     },
     {

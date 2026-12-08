@@ -6661,11 +6661,11 @@
       "type": "number",
       "unit": "cm",
       "label": "Stride Length",
-      "source": "GarminRecord.activity.data.strideLength | GarminRecord.detail.data.summaryDTO.strideLength",
+      "source": "GarminRecord.activity.data.strideLength | GarminRecord.activity.data.avgStrideLength (conditional running fallback) | GarminRecord.detail.data.summaryDTO.strideLength",
       "classification": "sensitive",
       "status": "projection-only",
       "v5": null,
-      "reason": "Fixed typed V2 synthetic/dormant projection; live provider transfer remains denied.",
+      "reason": "Fixed typed V2 synthetic/dormant projection; live provider transfer remains denied. Conditional alias fallback in activities only, reviewed in 2.2.",
       "v2": [
         {
           "dataset": "activities",
@@ -6683,11 +6683,11 @@
       "type": "number",
       "unit": "cm",
       "label": "Vertical Oscillation",
-      "source": "GarminRecord.activity.data.verticalOscillation | GarminRecord.detail.data.summaryDTO.verticalOscillation",
+      "source": "GarminRecord.activity.data.verticalOscillation | GarminRecord.activity.data.avgVerticalOscillation (conditional running fallback) | GarminRecord.detail.data.summaryDTO.verticalOscillation",
       "classification": "sensitive",
       "status": "projection-only",
       "v5": null,
-      "reason": "Fixed typed V2 synthetic/dormant projection; live provider transfer remains denied.",
+      "reason": "Fixed typed V2 synthetic/dormant projection; live provider transfer remains denied. Conditional alias fallback in activities only, reviewed in 2.2.",
       "v2": [
         {
           "dataset": "activities",
@@ -6727,11 +6727,11 @@
       "type": "number",
       "unit": "spm",
       "label": "Max Run Cadence",
-      "source": "GarminRecord.activity.data.maxRunCadence | GarminRecord.detail.data.summaryDTO.maxRunCadence",
+      "source": "GarminRecord.activity.data.maxRunCadence | GarminRecord.activity.data.maxDoubleCadence (conditional running fallback) | GarminRecord.detail.data.summaryDTO.maxRunCadence",
       "classification": "sensitive",
       "status": "projection-only",
       "v5": null,
-      "reason": "Fixed typed V2 synthetic/dormant projection; live provider transfer remains denied.",
+      "reason": "Fixed typed V2 synthetic/dormant projection; live provider transfer remains denied. Conditional alias fallback in activities only, reviewed in 2.2.",
       "v2": [
         {
           "dataset": "activities",
@@ -8192,7 +8192,7 @@
     }
   ],
   "unresolved": [
-    "Roadmap 2.1 implemented eight sleep qualifier closed-enum synthetic/dormant projections; 92 normalized paths remain pending (7 conditional candidates, 7 null-only deferrals, 78 additional semantic holds). Validate candidates and remaining meanings; re-audit against final contract, including observed qualifier code drift.",
+    "Roadmap 2.2: three top-level running aliases conditionally mapped to existing canonical fields, redundant raw beginTimestamp excluded. 88 normalized paths remain pending (3 conditional candidates, 7 null-only deferrals, 78 additional semantic holds). Eight sleep qualifier enums already implemented. Complete semantic review and re-audit final contract. No live provider approval.",
     "Archive occurrence and JSON shape evidence recorded: 1,949 total archive revisions, 1,863 JSON revisions, 1,008 matched record comparisons, no path/type gaps in matched comparisons; 28 extra schema differences resolved as wrapper or null-only. No value/ordinal equivalence claimed. 21 latest sleep metadata days eligible for guarded future recovery at audit time, not yet recovered; internal sleep_metadata data needs explicit reviewed typed projection if analytically needed. Revalidate recovery and do not expose raw archive payloads.",
     "FIT: 83/83 scanned subjects linked and decoded, zero missing samples or multiple decoded records; actual unknown numeric keys remain withheld. Review 42 performance and 88 training-context candidate paths and 214 opaque-message paths against authoritative profile definitions, or keep justified exclusions with future drift review. Do not infer units or meaning from numeric identifiers.",
     "Final owner-local shape/sample audit evidence is missing for the current contract fingerprint. Prior normalized audit (1,567,722 rows, 1,580 paths, zero FIT count mismatch) is historical, not release proof. Provider-backed live transfer remains denied pending separate authorization."
@@ -11473,7 +11473,7 @@
     "monitor": "bounded count-only worker warnings",
     "operator": "root-only read-only normalized record, decoded FIT, indexed sample and body shape report; standalone V5-compatible collection and offline classification",
     "actual_stored_data_review": "pending",
-    "contract_git_blob": "2fddabb1bdbe5996d205880f077f09262825c9c7",
+    "contract_git_blob": "8798abb11d102066cca07e18c449d58a5ec46fc0",
     "evidence": null
   }
 }

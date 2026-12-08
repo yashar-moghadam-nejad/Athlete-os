@@ -2,9 +2,9 @@
   "description": "Schema-only decisions from owner-local normalized source shape audit; no payload values, account identifiers or report paths.",
   "source": "owner-provided path/type list from 2026-12-07 collection; 1,580 observed paths, 958 previously unreviewed",
   "counts": {
-    "projection-only": 261,
-    "pending": 92,
-    "excluded": 534,
+    "projection-only": 264,
+    "pending": 88,
+    "excluded": 535,
     "structural": 71
   },
   "fields_added": {
@@ -260,9 +260,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Observed same-owner top-level running alias: 36/36 exact Detail pairs and 36/36 single-session running FIT pairs within 2%. Conditional positive numeric fallback to existing strideLength when canonical field absent/null; canonical zero or invalid present value is not replaced; no fallback for nonrunning or child activities. Synthetic/dormant only.",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "strideLength"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -301,9 +306,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Observed same-owner top-level running alias: 36/36 exact Detail pairs and 36/36 single-session running FIT pairs within 2%. Conditional positive numeric fallback to existing verticalOscillation when canonical field absent/null; canonical zero or invalid present value is not replaced; no fallback for nonrunning or child activities. Synthetic/dormant only.",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "verticalOscillation"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -330,8 +340,8 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
+      "status": "excluded",
+      "reason": "Redundant raw start timestamp under existing UTC projection policy: 83/83 exact millisecond matches against occurredAt, startTimeGMT and Detail occurredAt. Retain raw data; use occurred_at/startTimeGMT; no independent raw timestamp exposure.",
       "mappings": []
     },
     {
@@ -855,9 +865,14 @@
       "types": [
         "number"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Observed same-owner top-level running alias: 36/36 exact Detail pairs and 36/36 single-session running FIT pairs within 2%. Conditional positive numeric fallback to existing maxRunCadence when canonical field absent/null; canonical zero or invalid present value is not replaced; no fallback for nonrunning or child activities. Synthetic/dormant only.",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "maxRunCadence"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -14178,6 +14193,7 @@
     "Body Battery charged/drained and during-sleep changes are points, not bounded instantaneous levels. Garmin support: https://support.garmin.com/en-US/aviation/faq/VOFJAsiXut9K19k1qEn5W5/",
     "Personal API zone time and sleep-need units corroborated with published community implementations; raw archive/export units can differ. No undocumented numeric FIT mapping inferred.",
     "Roadmap 1.5: ten unqualified local clocks excluded under existing UTC/date policy after paired local evidence; source data retained. Remaining 100 pending paths have explicit implementation candidates or unresolved evidence in INVENTORY-DECISIONS-1.5.json. Original 524 exclusions preserved.",
-    "Roadmap 2.1: eight sleep qualifiers implemented as exact observed closed enums in synthetic/dormant API; no provider live permission. Unknown codes null and count-only worker warning."
+    "Roadmap 2.1: eight sleep qualifiers implemented as exact observed closed enums in synthetic/dormant API; no provider live permission. Unknown codes null and count-only worker warning.",
+    "Roadmap 2.2: three reviewed running aliases mapped to existing canonical fields (not new field IDs); redundant beginTimestamp excluded. 3 other conditional candidates remain pending."
   ]
 }

@@ -4,7 +4,7 @@
   "reviewed_head": "9d9d0cc52dade84a60e70b8c7110645db759ede2",
   "baseline_ledger_git_blob": "f33d6e461929d4ed1e6dccb76602683be67a6b40",
   "baseline_contract_git_blob": "b9341b9434ed50c67e84deaf7f79cfbbe5e55639",
-  "current_contract_git_blob": "2fddabb1bdbe5996d205880f077f09262825c9c7",
+  "current_contract_git_blob": "8798abb11d102066cca07e18c449d58a5ec46fc0",
   "source_documents": {
     "docs/integrations/v6/SEMANTIC-REVIEW-1.2.md": "bdd7b6786093a1d451f40c97ccc63b6a3d706d63",
     "docs/integrations/v6/SEMANTIC-EVIDENCE-1.2.1.md": "223a36d35fba3f6744f51f8b822f795b59ddfcd9",
@@ -20,9 +20,9 @@
     "HOLD_TAXONOMY_PARITY": 4,
     "KEEP_IDENTITY": 18,
     "HOLD_FEEDBACK": 13,
-    "CONDITIONAL_CONVERSION": 3,
+    "IMPLEMENTED_RUNNING_ALIAS": 3,
     "HOLD_UNIT": 27,
-    "CONDITIONAL_CANONICAL_TIME": 1,
+    "EXCLUDE_VERIFIED_REDUNDANT_START": 1,
     "KEEP_LOCATION": 8,
     "HOLD_CODE": 4,
     "HOLD_ENUM": 28,
@@ -45,9 +45,9 @@
     "IMPLEMENTED_SYNTHETIC_ENUM": 8
   },
   "runtime_status_counts": {
-    "projection-only": 261,
-    "pending": 92,
-    "excluded": 534,
+    "projection-only": 264,
+    "pending": 88,
+    "excluded": 535,
     "structural": 71
   },
   "archive_difference_count": 28,
@@ -775,13 +775,18 @@
         "number"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "CONDITIONAL_CONVERSION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_RUNNING_ALIAS",
       "priority": "P1",
-      "rationale": "Mean reported running stride length; length; JSON unit unverified",
-      "evidence": "37/37 matched FIT avgStepLength x10 within 2%; one of 38 finite JSON observations not paired.",
-      "action": "Compare exact step/stride definition, sport applicability and existing strideLength projection; if distinct and verified, JSON cm /100 to m. Avoid duplicate metrics.",
-      "mappings": []
+      "rationale": "Observed same-owner top-level running alias: 36/36 exact Detail pairs and 36/36 single-session running FIT pairs within 2%. Conditional positive numeric fallback to existing strideLength when canonical field absent/null; canonical zero or invalid present value is not replaced; no fallback for nonrunning or child activities. Synthetic/dormant only.",
+      "evidence": "36/36 exact Detail values and 36/36 positive running FIT comparisons within 2%; CONDITIONAL-EVIDENCE-2.2.md.",
+      "action": "Synthetic/dormant conditional alias fallback implemented; re-audit current contract, validate future drift; no live permission.",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "strideLength"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -830,13 +835,18 @@
         "number"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "CONDITIONAL_CONVERSION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_RUNNING_ALIAS",
       "priority": "P1",
-      "rationale": "Mean vertical body oscillation; FIT avgVerticalOscillation mm; JSON unverified",
-      "evidence": "37/37 matched FIT avgVerticalOscillation x10 within 2%.",
-      "action": "Check same metric and existing verticalOscillation field; if distinct and verified, JSON cm x10 to mm. Test bounds and sport.",
-      "mappings": []
+      "rationale": "Observed same-owner top-level running alias: 36/36 exact Detail pairs and 36/36 single-session running FIT pairs within 2%. Conditional positive numeric fallback to existing verticalOscillation when canonical field absent/null; canonical zero or invalid present value is not replaced; no fallback for nonrunning or child activities. Synthetic/dormant only.",
+      "evidence": "36/36 exact Detail values and 36/36 positive running FIT comparisons within 2%; CONDITIONAL-EVIDENCE-2.2.md.",
+      "action": "Synthetic/dormant conditional alias fallback implemented; re-audit current contract, validate future drift; no live permission.",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "verticalOscillation"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -868,12 +878,12 @@
         "number"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "CONDITIONAL_CANONICAL_TIME",
+      "runtime_status": "excluded",
+      "decision": "EXCLUDE_VERIFIED_REDUNDANT_START",
       "priority": "P1",
-      "rationale": "Possible activity start instant; unknown timestamp encoding",
-      "evidence": "83/83 epoch-ms candidates within one second of occurredAt.",
-      "action": "Prefer existing activities.occurred_at; verify exact precision and non-null coverage before omitting redundant raw timestamp. Do not equate tolerance with equality.",
+      "rationale": "Redundant raw start timestamp under existing UTC projection policy: 83/83 exact millisecond matches against occurredAt, startTimeGMT and Detail occurredAt. Retain raw data; use occurred_at/startTimeGMT; no independent raw timestamp exposure.",
+      "evidence": "83/83 exact ms for all three comparisons; CONDITIONAL-EVIDENCE-2.2.md.",
+      "action": "Retain raw source; use existing UTC fields; monitor future drift.",
       "mappings": []
     },
     {
@@ -1539,13 +1549,18 @@
         "number"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "CONDITIONAL_CONVERSION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_RUNNING_ALIAS",
       "priority": "P1",
-      "rationale": "Maximum double cadence; sport and doubling convention unverified; steps/min candidate; not verified",
-      "evidence": "38/38 JSON x0.5 matched FIT maxCadence within 2%.",
-      "action": "Verify running step/cycle definition and existing maxRunCadence; expose steps/min only with proven semantics and nonduplicated mapping.",
-      "mappings": []
+      "rationale": "Observed same-owner top-level running alias: 36/36 exact Detail pairs and 36/36 single-session running FIT pairs within 2%. Conditional positive numeric fallback to existing maxRunCadence when canonical field absent/null; canonical zero or invalid present value is not replaced; no fallback for nonrunning or child activities. Synthetic/dormant only.",
+      "evidence": "36/36 exact Detail values and 36/36 positive running FIT comparisons within 2%; CONDITIONAL-EVIDENCE-2.2.md.",
+      "action": "Synthetic/dormant conditional alias fallback implemented; re-audit current contract, validate future drift; no live permission.",
+      "mappings": [
+        {
+          "dataset": "activities",
+          "field": "maxRunCadence"
+        }
+      ]
     },
     {
       "dataset": "activity",
@@ -5319,8 +5334,8 @@
       "decision": "CONDITIONAL_INTERNAL_CONTEXT",
       "priority": "P1",
       "rationale": "Provider activity timezone representation; unknown timezone representation",
-      "evidence": "83/83 values recognized by Intl.DateTimeFormat.",
-      "action": "Use only reviewed timezone-aware internal conversion after validating actual offsets; recognition does not prove correct event zone. Review privacy before any external representation.",
+      "evidence": "83/83 recognized zones, 83/83 start clock matches to second, end clock pairs unavailable 83/83.",
+      "action": "Retain pending, internal context only; no external location/timezone projection. Do not infer end-clock correctness.",
       "mappings": []
     },
     {
@@ -14886,8 +14901,8 @@
       "decision": "CONDITIONAL_SPORT",
       "priority": "P1",
       "rationale": "Provider sport classification of fitness observation; not applicable / categorical",
-      "evidence": "7/7 generic-running candidates agree; archive cycling wrapper is null-only.",
-      "action": "Preserve generic/cycling distinction. Require explicit validated vocabulary and cycling fixtures; never claim all generic measurements are running.",
+      "evidence": "7/7 exact RUNNING generic observations, no cycling observation.",
+      "action": "Retain pending; cycling fixture and independently verified vocabulary required.",
       "mappings": []
     },
     {
@@ -15027,8 +15042,8 @@
       "decision": "CONDITIONAL_SCOPED_JOIN",
       "priority": "P1",
       "rationale": "Activity reference attached to Body Battery event; identifier, not a measure",
-      "evidence": "78/78 eligible same-owner activity references found.",
-      "action": "Define owner-scoped opaque reference to permitted activity, missing/foreign reference null; dedicated synthetic DB authorization tests. No numeric aggregation or unreviewed raw identifier.",
+      "evidence": "186 events, 108 missing references, 78 valid unique references, all 78 same-owner matched.",
+      "action": "Retain pending until independent activities scope authorization and opaque join identifier design are tested; no raw numeric ID.",
       "mappings": []
     },
     {

@@ -93,6 +93,25 @@ test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 F
   console.log("V6 PostgreSQL FIT field matrix:",verifiedFields,"source fields verified");
   await db.bodyAnalysis.create({data:{athleteId:aid,testDate:day,device:"Synthetic",values:{weight:80,mbf:16,notes:"hidden"},createdBy:a.id,updatedBy:a.id}});
   assert.equal((await readManual(web,aid,query("body_composition")))[0].ffm,64);assert.equal((await readManual(web,bid,query("body_composition"))).length,0);
+  // Conditional running aliases, canonical precedence and type/null safety.
+  const aliasCases=[
+   ["alias-run",{avgStrideLength:104,avgVerticalOscillation:8.2,maxDoubleCadence:182},{groupKey:"running"},[104,8.2,182]],
+   ["alias-null",{strideLength:null,verticalOscillation:null,maxRunCadence:null,avgStrideLength:105,avgVerticalOscillation:8,maxDoubleCadence:180},{groupKey:"running"},[105,8,180]],
+   ["alias-canonical",{strideLength:99,verticalOscillation:0,maxRunCadence:170,avgStrideLength:104,avgVerticalOscillation:8,maxDoubleCadence:182},{groupKey:"running"},[99,0,170]],
+   ["alias-bad",{strideLength:"bad",avgStrideLength:104,avgVerticalOscillation:0,maxDoubleCadence:-5},{groupKey:"running"},[null,null,null]],
+   ["alias-bike",{avgStrideLength:104,avgVerticalOscillation:8,maxDoubleCadence:182},{groupKey:"cycling"},[null,null,null]],
+   ["alias-child",{avgStrideLength:104,avgVerticalOscillation:8,maxDoubleCadence:182},{groupKey:"running",parentId:"demo-run"},[null,null,null]],
+   ["alias-unknown",{avgStrideLength:104,avgVerticalOscillation:8,maxDoubleCadence:182},{},[null,null,null]],
+   ["alias-types",{avgStrideLength:"104",avgVerticalOscillation:[],maxDoubleCadence:true},{groupKey:"running"},[null,null,null]]
+  ];
+  for(const [id,data,extra] of aliasCases)await record(aid,"activity",id,data,extra);
+  const aliasRows=await read("activities");
+  for(const [id,,,expected] of aliasCases){
+   const row=aliasRows.find(r=>r.activity_id===id);
+   assert.ok(row,id);assert.deepEqual([row.strideLength,row.verticalOscillation,row.maxRunCadence],expected,id);
+   for(const raw of ["avgStrideLength","avgVerticalOscillation","maxDoubleCadence","beginTimestamp"])assert.equal(Object.hasOwn(row,raw),false);
+  }
+  assert.ok(!(await readProvider(web,bid,query("activities"))).some(r=>r.activity_id==="alias-run"));
   // A decoded payload can contain a field omitted from its indexed sample.
   // The local collector must inspect BOTH stores, not assume their shapes match.
   await db.garminRecord.update({where:{athleteId_dataset_sourceKey:{athleteId:aid,dataset:"fit",sourceKey:"demo-run:"+old}},data:{data:{recordMesgs:[{heartRate:255,rawOnlyMetric:17}]}}});

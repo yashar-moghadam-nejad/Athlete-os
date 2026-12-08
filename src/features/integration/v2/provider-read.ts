@@ -27,6 +27,10 @@ const scalar=(value:Prisma.Sql,f:Field)=>f.type==="enum"?
  Prisma.sql`CASE WHEN jsonb_typeof(${value}) IN ('string','number') AND length(${value} #>> '{}')<=256 THEN to_jsonb(${value} #>> '{}') END`;
 const numeric=(value:Prisma.Sql)=>Prisma.sql`CASE WHEN jsonb_typeof(${value})='number' THEN ${value} END`;
 const positive=(value:Prisma.Sql)=>Prisma.sql`CASE WHEN jsonb_typeof(${value})='number' AND ${value}>'0'::jsonb THEN ${value} END`;
+// Validated against 36 same-owner top-level running activities and single-session FIT.
+ // Preserve the established canonical value (including zero). Fallback only for
+ // absent/JSON-null canonical values, positive numeric aliases and top-level running.
+const runningAliases:Readonly<Record<string,string>>=Object.freeze({"strideLength":"avgStrideLength","verticalOscillation":"avgVerticalOscillation","maxRunCadence":"maxDoubleCadence"});
 function expression(d:Dataset,f:Field):Prisma.Sql{
  const root=d==="activity_details"?Prisma.sql`r.data->'summaryDTO'`:Prisma.sql`r.data`;
  if(d==="activity_details"&&f.id.startsWith("record."))return scalar(path(Prisma.sql`r.data`,f.id.slice(7).split(".")),f);
@@ -40,6 +44,10 @@ function expression(d:Dataset,f:Field):Prisma.Sql{
   if(f.id==="value"&&!fitDefinitions[d])return Prisma.sql`to_jsonb(s.value)`;
   if(fitDefinitions[d]?.indexed){const a=path(Prisma.sql`s.attributes`,[f.id]);return scalar(Prisma.sql`CASE WHEN jsonb_typeof(${a})=\'array\' THEN ${a}->z.idx WHEN z.idx=0 THEN ${a} END`,f);}
   return scalar(path(Prisma.sql`s.attributes`,f.id.split(".")),f);
+ }
+ if(d==="activities"&&Object.hasOwn(runningAliases,f.id)){
+  const canonical=path(root,[f.id]),alias=path(root,[runningAliases[f.id]]);
+  return Prisma.sql`CASE WHEN (${canonical} IS NULL OR ${canonical}='null'::jsonb) AND r."groupKey"='running' AND r."parentId" IS NULL THEN ${positive(alias)} ELSE ${numeric(canonical)} END`;
  }
  if((d==="activities"||d==="activity_details")&&["duration","calories","distance"].includes(f.id)){
   const column=f.id==="duration"?Prisma.sql`r.duration`:f.id==="calories"?Prisma.sql`r.calories`:Prisma.sql`r.distance`;

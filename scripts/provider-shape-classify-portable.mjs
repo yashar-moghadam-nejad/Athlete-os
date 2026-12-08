@@ -1,5 +1,5 @@
 // Standalone offline V6 audit classifier for existing root operator terminals.
-// Generated from contract git blob 2fddabb1bdbe5996d205880f077f09262825c9c7; field decisions are lossless.
+// Generated from contract git blob 8798abb11d102066cca07e18c449d58a5ec46fc0; field decisions are lossless.
 // No DB connection, HTTP, network, credentials, or payload values.
 import {readFileSync,writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
@@ -1849,13 +1849,13 @@ BBAAd
 BBAAe
 BBAAf
 BBAAg
-BBEAh
+BBAAh
 BBEAi
 BBAAj
-BBEAk
+BBAAk
 BBAAl
 BBAAm
-BBEAn
+BBBAn
 BBAAo
 BBAAp
 BBAAq
@@ -1904,7 +1904,7 @@ BQABS
 BCBBT
 BBABU
 BBABV
-BBEBW
+BBABW
 BBABX
 BBABY
 BBABZ
@@ -5469,7 +5469,7 @@ export function classifyCollectedShapes(report){
  return {version:1,audited_at:report.audited_at,complete:report.complete,review_required:!report.complete||report.fit_sample_coverage_mismatches>0||summary.unreviewed_paths>0||summary.type_drift_paths>0,rows_scanned:report.rows_scanned,fit_sample_coverage_mismatches:report.fit_sample_coverage_mismatches,summary,findings};
 }
 
-export const contractGitBlob="2fddabb1bdbe5996d205880f077f09262825c9c7";
+export const contractGitBlob="8798abb11d102066cca07e18c449d58a5ec46fc0";
 function main(){
  if(process.getuid?.()!==0||process.argv.length!==3){console.error("Root operator and explicit collection path required.");process.exitCode=1;return;}
  try{
