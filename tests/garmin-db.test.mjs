@@ -6,7 +6,16 @@ import { Encoder, Profile } from "@garmin/fitsdk";
 import { zipSync } from "fflate";
 import { canonicalJson, sha, shift } from "../src/features/garmin/adapters.mjs";
 import { GarminError } from "../src/features/garmin/client.mjs";
-import { claim, processJob, reprocessFit, retryParseFailures } from "../src/features/garmin/worker.mjs";
+import { claim, processJob, reprocessFit, reprocessSleepMetadata, retryParseFailures } from "../src/features/garmin/worker.mjs";
+import { collectArchiveCoverage } from "../scripts/provider-archive-coverage.mjs";
+import pg from "pg";
+
+async function archiveCoverage(athleteId) {
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try { return await collectArchiveCoverage(client, athleteId); }
+  finally { await client.end(); }
+}
 
 test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry and shared FIT content", async () => {
   assert.equal(new URL(process.env.DATABASE_URL ?? "").pathname, "/athlete_os_test");
@@ -110,7 +119,19 @@ test("Garmin PostgreSQL archive replay, corrections, fencing, independent retry 
     assert.equal(links.length, 3);
     assert.equal(links[0].hash, links[1].hash);
     assert.equal(links[2].status, "decode_failed");
+    // A re-decode replaces the entire decoder snapshot, rather than retaining
+    // obsolete fields from a previous profile. Original FIT bytes remain intact.
+    const fitWhere = { athleteId_dataset_sourceKey: { athleteId, dataset: "fit", sourceKey: "100:" + links[0].hash } };
+    const previousFit = await db.garminRecord.findUniqueOrThrow({ where: fitWhere });
+    await db.garminRecord.update({ where: fitWhere, data: { data: { ...previousFit.data, staleSyntheticField: [{ value: 1 }] } } });
     assert.equal(await reprocessFit(runtime, athleteId, "100"), 1);
+    assert.equal(Object.hasOwn((await db.garminRecord.findUniqueOrThrow({ where: fitWhere })).data, "staleSyntheticField"), false);
+    const coverage = await archiveCoverage(athleteId);
+    assert.equal(coverage.complete, true);
+    assert.equal(coverage.fit.subjects, 3);
+    assert.equal(coverage.fit.failed_links, 1);
+    assert.equal(coverage.fit.without_decoded_record, 1);
+    assert.equal(coverage.fit.decoded_links_missing_record, 0);
     assert.equal(await db.garminSample.count({ where: { athleteId, dataset: "fit", series: "recordMesgs" } }), 2);
     await makeJob("health");
     await db.garminJob.updateMany({ where: { athleteId, dataset: "health" },
@@ -251,6 +272,22 @@ test("Garmin recovers legacy cursors and isolates individual failed days without
     assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "sleep_metadata" } }), 1);
     assert.equal(await db.garminSample.count({ where: { athleteId, dataset: "sleep_metadata" } }), 0);
     assert.equal(await db.garminRecord.count({ where: { athleteId: anotherAthlete, dataset: "sleep_metadata" } }), 0);
+    // Simulate the legacy gap in the disposable test DB only.
+    await db.garminRecord.delete({ where: { athleteId_dataset_sourceKey: {
+      athleteId, dataset: "sleep_metadata", sourceKey: "2026-02-28",
+    } } });
+    const before = await archiveCoverage(athleteId);
+    assert.equal(before.complete, true);
+    assert.equal(before.datasets.sleep.metadata_only, 1);
+    assert.equal(before.datasets.sleep.missing_record_occurrences, 1);
+    assert.equal(await reprocessSleepMetadata(db, athleteId, "2026-02-28"), "inserted");
+    assert.equal(await reprocessSleepMetadata(db, athleteId, "2026-02-28"), "already_current");
+    assert.equal(await reprocessSleepMetadata(db, anotherAthlete, "2026-02-28"), "no_archive");
+    assert.equal(await reprocessSleepMetadata(db, athleteId, "2026-01-01"), "no_metadata");
+    const after = await archiveCoverage(athleteId);
+    assert.equal(after.complete, true);
+    assert.equal(after.datasets.sleep.missing_record_occurrences ?? 0, 0);
+    assert.equal(after.datasets.sleep.same_archive_hash_occurrences, 1);
     assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "heart" } }), 1);
     assert.equal(await db.garminSample.count({ where: { athleteId, dataset: "heart" } }), 1);
 

@@ -156,9 +156,9 @@ async function persist(tx, job, row, hash, observedAt) {
   // A complete, versioned detail carrying an explicit null parent can detach a child.
   if (job.dataset === "detail" && version && Object.hasOwn(row.data, "parentId")) updates.parentId = row.parentId;
   if (job.dataset === "activity" && Object.hasOwn(row.data, "parentId")) updates.parentId = row.parentId;
-  // Recommendation snapshots must not mix fields from different responses.
-  // Earlier snapshots remain in the original sleep archives.
-  const data = job.dataset === "sleep_metadata" ? row.data
+  // Exact decoded FIT snapshots and recommendation snapshots must not mix
+  // fields from different decoder/response versions. Originals remain archived.
+  const data = ["fit", "sleep_metadata"].includes(job.dataset) ? row.data
     : merge(existing.data, row.data, Boolean(version && version > existing.providerVersion));
   const changed = canonicalJson(Buffer.from(JSON.stringify(existing.data))) !== canonicalJson(Buffer.from(JSON.stringify(data)))
     || Object.entries(updates).some(([key, value]) =>
@@ -381,6 +381,46 @@ export function configuration(env = process.env) {
     !Number.isInteger(overlap) || overlap < 1 || overlap > 90 ||
     !Number.isInteger(interval) || interval < 15 || interval > 10_080) throw new GarminError("configuration");
   return { profileId: env.GARMIN_PROFILE_ID, historyStart, overlap, interval, today };
+}
+
+// Internal recovery primitive, deliberately not wired to HTTP, jobs or a CLI.
+ // Replays only the latest archive for a separately authorized owner/request day.
+export async function reprocessSleepMetadata(db, athleteId, day) {
+  if (!date(day)) throw new GarminError("invalid_shape");
+  return db.$transaction(async tx => {
+    const [connection] = await tx.$queryRaw`
+      SELECT "enabled", "providerId" FROM "garmin_connections"
+      WHERE "athleteId" = ${athleteId}::uuid FOR UPDATE
+    `;
+    if (!connection?.enabled || !id(connection.providerId)) throw new GarminError("connection_disabled");
+    // Ties between two distinct revisions cannot establish a latest snapshot.
+    const candidates = await tx.garminArchive.findMany({
+      where: { athleteId, dataset: "sleep", sourceKey: day },
+      orderBy: [{ fetchedAt: "desc" }, { hash: "desc" }], take: 2,
+      select: { hash: true, fetchedAt: true },
+    });
+    const [latest, previous] = candidates;
+    if (!latest) return "no_archive";
+    if (previous && +latest.fetchedAt === +previous.fetchedAt) return "ambiguous_revision";
+    const key = recordKey({ athleteId, dataset: "sleep_metadata", sourceKey: day });
+    const existing = await tx.garminRecord.findUnique({ where: { athleteId_dataset_sourceKey: key },
+      select: { observedAt: true, sourceHash: true } });
+    if (existing && +existing.observedAt >= +latest.fetchedAt) return "already_current";
+    const [archive] = await tx.$queryRaw`
+      SELECT CASE WHEN octet_length(bytes) <= 2097152 THEN bytes ELSE NULL END AS bytes
+      FROM "garmin_archives" WHERE "athleteId" = ${athleteId}::uuid AND dataset = 'sleep'
+      AND "sourceKey" = ${day} AND hash = ${latest.hash}
+    `;
+    if (!archive?.bytes) return "archive_budget_or_missing";
+    const bytes = Buffer.from(archive.bytes);
+    if (!bytes.length) return "no_metadata";
+    const payload = decodeJson(bytes);
+    if (sha(canonicalJson(bytes)) !== latest.hash) throw new GarminError("archive_integrity");
+    if (providerIds("sleep", payload).some(value => value !== connection.providerId)) throw new GarminError("account_mismatch");
+    const rows = normalizeSleepMetadata({ day }, payload);
+    if (!rows.length) return "no_metadata";
+    return persist(tx, { athleteId, dataset: "sleep_metadata" }, rows[0], latest.hash, latest.fetchedAt);
+  }, { timeout: 30_000 });
 }
 
 export async function reprocessFit(db, athleteId, activityId) {

@@ -8172,7 +8172,7 @@
     },
     {
       "path": "src/features/garmin/worker.mjs",
-      "git_blob_sha": "0087e5999ef9ccff20911cb7bdcd9887b0e42003"
+      "git_blob_sha": "f24db326a7a7d8689918375bfe8192a4a10f68ff"
     },
     {
       "path": "src/features/garmin/metrics.ts",
