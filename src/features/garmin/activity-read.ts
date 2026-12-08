@@ -14,10 +14,11 @@ export const activityGroups: Record<string, string> = {
 };
 
 export const activityPageSize = 24;
+export const missingActivityType = "__missing__";
 export const natural = (value: string | undefined) => value && /^\d{1,8}$/.test(value) ? Number(value) : 1;
 const activityCardSelect = {
   sourceKey: true, data: true, date: true, occurredAt: true,
-  groupKey: true, duration: true, distance: true,
+  groupKey: true, typeKey: true, duration: true, distance: true,
 } satisfies Prisma.GarminRecordSelect;
 
 export type ActivityCard = Prisma.GarminRecordGetPayload<{ select: typeof activityCardSelect }>;
@@ -27,40 +28,32 @@ export async function readActivityHistory(access: AnalyticsAccess, query: RangeQ
   const {from,to,range,anchor} = resolveAnalyticsRange(query,"activities");
   const search = param(query,"q")?.trim().slice(0,100);
   const type = param(query, "type")?.slice(0, 100) || undefined, group = param(query, "group");
-  const [catalog, foundTypes] = await Promise.all([
-    db.garminRecord.findMany({ where: { athleteId, dataset: "catalog" }, select: { sourceKey: true, data: true }, orderBy: { sourceKey: "asc" } }),
-    db.garminRecord.groupBy({ by: ["typeKey"], where: { athleteId, dataset: "activity", typeKey: { not: null } } }),
-  ]);
-  const descendants = new Set(type ? [type] : []);
-  if (type) {
-    for (let iteration = 0; iteration < catalog.length; iteration++) {
-      const count = descendants.size;
-      for (const row of catalog) {
-        const parent = at(row.data, "parent");
-        if (typeof parent === "string" && descendants.has(parent)) descendants.add(row.sourceKey);
-      }
-      if (count === descendants.size) break;
-    }
-  }
+  const catalog = await db.garminRecord.findMany({ where: { athleteId, dataset: "catalog" }, select: { sourceKey: true, data: true }, orderBy: { sourceKey: "asc" } });
+  const typeNames = Object.fromEntries(catalog.flatMap(row => {
+    const name = at(row.data, "displayName") ?? at(row.data, "name");
+    return typeof name === "string" && name.trim() ? [[row.sourceKey, name.trim()]] : [];
+  })) as Record<string, string>;
   const filters: Prisma.GarminRecordWhereInput = {
     athleteId, dataset: "activity",
     ...(search ? {data:{path:["activityName"],string_contains:search,mode:"insensitive" as const}} : {}),
-    ...(type ? { typeKey: { in: [...descendants] } } : {}),
     ...(group && Object.hasOwn(activityGroups, group) ? { groupKey: group } : {}),
     ...(range !== "all" && (from && validISO(from) || to && validISO(to)) ? { date: {
       ...(from && validISO(from) ? { gte: asDate(from) } : {}), ...(to && validISO(to) ? { lte: asDate(to) } : {}),
     } } : {}),
   };
-  const where: Prisma.GarminRecordWhereInput = { ...filters, parentId: null };
-  const aggregate = await db.garminRecord.aggregate({
-    where, _count: true, _sum: { duration: true, distance: true },
-  });
+  const baseWhere: Prisma.GarminRecordWhereInput = { ...filters, parentId: null };
+  const where: Prisma.GarminRecordWhereInput = { ...baseWhere, ...(type ? { typeKey: type === missingActivityType ? null : type } : {}) };
+  const [aggregate, typeTotals, foundTypes] = await Promise.all([
+    db.garminRecord.aggregate({ where, _count: true, _sum: { duration: true, distance: true } }),
+    db.garminRecord.groupBy({ by: ["typeKey"], where: baseWhere, _count: { _all: true }, _sum: { duration: true, distance: true } }),
+    db.garminRecord.groupBy({ by: ["typeKey"], where: { athleteId, dataset: "activity", parentId: null } }),
+  ]);
   const page = Math.max(1, Math.min(natural(param(query, "page")), Math.ceil(aggregate._count / activityPageSize)));
   const rows = await db.garminRecord.findMany({ where, orderBy: [
     { occurredAt: { sort: "desc", nulls: "last" } }, { date: { sort: "desc", nulls: "last" } }, { sourceKey: "desc" },
   ], skip: (page - 1) * activityPageSize, take: activityPageSize, select: activityCardSelect });
-  const options = [...new Set([...catalog.map(row => row.sourceKey), ...foundTypes.flatMap(row => row.typeKey ? [row.typeKey] : [])])].sort();
-  return { to, range, anchor, search, type, group, page, options, aggregate, rows };
+  const options = [...new Set([...foundTypes.map(row => row.typeKey ?? missingActivityType), ...(type ? [type] : [])])].sort();
+  return { to, range, anchor, search, type, group, page, options, typeNames, typeTotals, aggregate, rows };
 }
 
 export async function readActivityDetail(access: AnalyticsAccess, id: string, query: RangeQuery) {
