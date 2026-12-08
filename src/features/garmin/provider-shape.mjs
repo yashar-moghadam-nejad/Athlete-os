@@ -1,4 +1,5 @@
 import {sourceShapeContract} from "./provider-shape-contract.mjs";
+import {unknownSleepQualifierCount} from "./sleep-qualifiers.mjs";
 const key=(dataset,path)=>JSON.stringify([dataset,...path]);
 const known=new Map(sourceShapeContract.map(([d,p,k,s,r,m])=>[key(d,p),{kinds:k,status:s,reason:r,mappings:m}]));
 export const observedDatasets=new Set(["activity","detail","health","heart","sleep","hrv","fitness","catalog","fit","body"]);
@@ -30,10 +31,19 @@ export function shapeSummary(result){
  return {unreviewed_paths:result.findings.filter(f=>f.statuses.includes("unreviewed")||f.statuses.includes("pending")).length,type_drift_paths:result.findings.filter(f=>f.statuses.includes("type_drift")).length,truncated:result.truncated};
 }
 const emitted=new Set();
+const qualifierWarningCounts=new Set();
 export function monitorProviderShape(dataset,data){
  try{
   // Never perform an unbounded walk in the Garmin ingest transaction. FIT may
   // exceed this budget; the operator scan separately inspects every stored sample.
+  // Fixed eight fields; never log raw codes or identities.
+  if(dataset==="sleep"){
+   const unknown=unknownSleepQualifierCount(data);
+   if(unknown&&!qualifierWarningCounts.has(unknown)){
+    qualifierWarningCounts.add(unknown);
+    console.warn(JSON.stringify({event:"provider_sleep_qualifier_review_required",dataset:"sleep",unknown_fields:unknown}));
+   }
+  }
   const result=scanShape(dataset,data,{maxNodes:dataset==="fit"?50000:100000,maxPaths:5000}),summary=shapeSummary(result);
   if(summary.unreviewed_paths||summary.type_drift_paths||summary.truncated){
    const id=JSON.stringify([dataset,summary]);

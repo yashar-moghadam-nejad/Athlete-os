@@ -8192,7 +8192,7 @@
     }
   ],
   "unresolved": [
-    "Roadmap 1.5 reconciled all 958 originally unreviewed normalized paths; ten unqualified local clocks now excluded under current UTC/date policy, 100 paths remain pending (8 synthetic enum implementation candidates, 7 conditional candidates, 7 null-only deferrals, 78 additional semantic holds). Complete implementation and re-audit against the final contract.",
+    "Roadmap 2.1 implemented eight sleep qualifier closed-enum synthetic/dormant projections; 92 normalized paths remain pending (7 conditional candidates, 7 null-only deferrals, 78 additional semantic holds). Validate candidates and remaining meanings; re-audit against final contract, including observed qualifier code drift.",
     "Archive occurrence and JSON shape evidence recorded: 1,949 total archive revisions, 1,863 JSON revisions, 1,008 matched record comparisons, no path/type gaps in matched comparisons; 28 extra schema differences resolved as wrapper or null-only. No value/ordinal equivalence claimed. 21 latest sleep metadata days eligible for guarded future recovery at audit time, not yet recovered; internal sleep_metadata data needs explicit reviewed typed projection if analytically needed. Revalidate recovery and do not expose raw archive payloads.",
     "FIT: 83/83 scanned subjects linked and decoded, zero missing samples or multiple decoded records; actual unknown numeric keys remain withheld. Review 42 performance and 88 training-context candidate paths and 214 opaque-message paths against authoritative profile definitions, or keep justified exclusions with future drift review. Do not infer units or meaning from numeric identifiers.",
     "Final owner-local shape/sample audit evidence is missing for the current contract fingerprint. Prior normalized audit (1,567,722 rows, 1,580 paths, zero FIT count mismatch) is historical, not release proof. Provider-backed live transfer remains denied pending separate authorization."
@@ -8777,7 +8777,15 @@
         "sleepNeed.baseline",
         "sleepNeed.calendarDate",
         "sleepNeed.displayedForTheDay",
-        "sleepNeed.timestampGmt"
+        "sleepNeed.timestampGmt",
+        "sleepScores.awakeCount.qualifierKey",
+        "sleepScores.deepPercentage.qualifierKey",
+        "sleepScores.lightPercentage.qualifierKey",
+        "sleepScores.overall.qualifierKey",
+        "sleepScores.remPercentage.qualifierKey",
+        "sleepScores.restlessness.qualifierKey",
+        "sleepScores.stress.qualifierKey",
+        "sleepScores.totalDuration.qualifierKey"
       ]
     },
     {
@@ -11465,7 +11473,7 @@
     "monitor": "bounded count-only worker warnings",
     "operator": "root-only read-only normalized record, decoded FIT, indexed sample and body shape report; standalone V5-compatible collection and offline classification",
     "actual_stored_data_review": "pending",
-    "contract_git_blob": "c900a7ad09d13aebb3e774990f9d4d587848055d",
+    "contract_git_blob": "2fddabb1bdbe5996d205880f077f09262825c9c7",
     "evidence": null
   }
 }

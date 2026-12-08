@@ -3089,22 +3089,30 @@
                       "sleepQualityTypePK",
                       "sleepScores.awakeCount.optimalEnd",
                       "sleepScores.awakeCount.optimalStart",
+                      "sleepScores.awakeCount.qualifierKey",
                       "sleepScores.deepPercentage.idealEndInSeconds",
                       "sleepScores.deepPercentage.idealStartInSeconds",
                       "sleepScores.deepPercentage.optimalEnd",
                       "sleepScores.deepPercentage.optimalStart",
+                      "sleepScores.deepPercentage.qualifierKey",
                       "sleepScores.deepPercentage.value",
                       "sleepScores.lightPercentage.idealEndInSeconds",
                       "sleepScores.lightPercentage.idealStartInSeconds",
                       "sleepScores.lightPercentage.optimalEnd",
                       "sleepScores.lightPercentage.optimalStart",
+                      "sleepScores.lightPercentage.qualifierKey",
                       "sleepScores.lightPercentage.value",
+                      "sleepScores.overall.qualifierKey",
                       "sleepScores.overall.value",
                       "sleepScores.remPercentage.idealEndInSeconds",
                       "sleepScores.remPercentage.idealStartInSeconds",
                       "sleepScores.remPercentage.optimalEnd",
                       "sleepScores.remPercentage.optimalStart",
+                      "sleepScores.remPercentage.qualifierKey",
                       "sleepScores.remPercentage.value",
+                      "sleepScores.restlessness.qualifierKey",
+                      "sleepScores.stress.qualifierKey",
+                      "sleepScores.totalDuration.qualifierKey",
                       "sleepStartTimestampGMT",
                       "sleepTimeSeconds",
                       "sleepWindowConfirmed",
@@ -3165,29 +3173,279 @@
                           "sleepQualityTypePK",
                           "sleepScores.awakeCount.optimalEnd",
                           "sleepScores.awakeCount.optimalStart",
+                          "sleepScores.awakeCount.qualifierKey",
                           "sleepScores.deepPercentage.idealEndInSeconds",
                           "sleepScores.deepPercentage.idealStartInSeconds",
                           "sleepScores.deepPercentage.optimalEnd",
                           "sleepScores.deepPercentage.optimalStart",
+                          "sleepScores.deepPercentage.qualifierKey",
                           "sleepScores.deepPercentage.value",
                           "sleepScores.lightPercentage.idealEndInSeconds",
                           "sleepScores.lightPercentage.idealStartInSeconds",
                           "sleepScores.lightPercentage.optimalEnd",
                           "sleepScores.lightPercentage.optimalStart",
+                          "sleepScores.lightPercentage.qualifierKey",
                           "sleepScores.lightPercentage.value",
+                          "sleepScores.overall.qualifierKey",
                           "sleepScores.overall.value",
                           "sleepScores.remPercentage.idealEndInSeconds",
                           "sleepScores.remPercentage.idealStartInSeconds",
                           "sleepScores.remPercentage.optimalEnd",
                           "sleepScores.remPercentage.optimalStart",
+                          "sleepScores.remPercentage.qualifierKey",
                           "sleepScores.remPercentage.value",
+                          "sleepScores.restlessness.qualifierKey",
+                          "sleepScores.stress.qualifierKey",
+                          "sleepScores.totalDuration.qualifierKey",
                           "sleepStartTimestampGMT",
                           "sleepTimeSeconds",
                           "sleepWindowConfirmed",
                           "unmeasurableSleepSeconds"
                         ]
                       }
-                    }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.awakeCount.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "eq",
+                                "ne"
+                              ]
+                            },
+                            "value": {
+                              "enum": [
+                                "EXCELLENT",
+                                "GOOD",
+                                "FAIR",
+                                "POOR"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.deepPercentage.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "eq",
+                                "ne"
+                              ]
+                            },
+                            "value": {
+                              "enum": [
+                                "EXCELLENT",
+                                "GOOD",
+                                "FAIR",
+                                "POOR"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.lightPercentage.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "eq",
+                                "ne"
+                              ]
+                            },
+                            "value": {
+                              "enum": [
+                                "EXCELLENT",
+                                "GOOD",
+                                "FAIR",
+                                "POOR"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.overall.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "eq",
+                                "ne"
+                              ]
+                            },
+                            "value": {
+                              "enum": [
+                                "EXCELLENT",
+                                "GOOD",
+                                "FAIR",
+                                "POOR"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.remPercentage.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "eq",
+                                "ne"
+                              ]
+                            },
+                            "value": {
+                              "enum": [
+                                "EXCELLENT",
+                                "GOOD",
+                                "FAIR",
+                                "POOR"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.restlessness.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "eq",
+                                "ne"
+                              ]
+                            },
+                            "value": {
+                              "enum": [
+                                "EXCELLENT",
+                                "GOOD",
+                                "FAIR",
+                                "POOR"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.stress.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "eq",
+                                "ne"
+                              ]
+                            },
+                            "value": {
+                              "enum": [
+                                "EXCELLENT",
+                                "GOOD",
+                                "FAIR",
+                                "POOR"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.totalDuration.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "eq",
+                                "ne"
+                              ]
+                            },
+                            "value": {
+                              "enum": [
+                                "EXCELLENT",
+                                "GOOD",
+                                "FAIR",
+                                "POOR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
                   }
                 },
                 "aggregations": {
@@ -3243,29 +3501,191 @@
                           "sleepQualityTypePK",
                           "sleepScores.awakeCount.optimalEnd",
                           "sleepScores.awakeCount.optimalStart",
+                          "sleepScores.awakeCount.qualifierKey",
                           "sleepScores.deepPercentage.idealEndInSeconds",
                           "sleepScores.deepPercentage.idealStartInSeconds",
                           "sleepScores.deepPercentage.optimalEnd",
                           "sleepScores.deepPercentage.optimalStart",
+                          "sleepScores.deepPercentage.qualifierKey",
                           "sleepScores.deepPercentage.value",
                           "sleepScores.lightPercentage.idealEndInSeconds",
                           "sleepScores.lightPercentage.idealStartInSeconds",
                           "sleepScores.lightPercentage.optimalEnd",
                           "sleepScores.lightPercentage.optimalStart",
+                          "sleepScores.lightPercentage.qualifierKey",
                           "sleepScores.lightPercentage.value",
+                          "sleepScores.overall.qualifierKey",
                           "sleepScores.overall.value",
                           "sleepScores.remPercentage.idealEndInSeconds",
                           "sleepScores.remPercentage.idealStartInSeconds",
                           "sleepScores.remPercentage.optimalEnd",
                           "sleepScores.remPercentage.optimalStart",
+                          "sleepScores.remPercentage.qualifierKey",
                           "sleepScores.remPercentage.value",
+                          "sleepScores.restlessness.qualifierKey",
+                          "sleepScores.stress.qualifierKey",
+                          "sleepScores.totalDuration.qualifierKey",
                           "sleepStartTimestampGMT",
                           "sleepTimeSeconds",
                           "sleepWindowConfirmed",
                           "unmeasurableSleepSeconds"
                         ]
                       }
-                    }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.awakeCount.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "const": "count"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.deepPercentage.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "const": "count"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.lightPercentage.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "const": "count"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.overall.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "const": "count"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.remPercentage.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "const": "count"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.restlessness.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "const": "count"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.stress.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "const": "count"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "field": {
+                              "const": "sleepScores.totalDuration.qualifierKey"
+                            }
+                          },
+                          "required": [
+                            "field"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "op": {
+                              "const": "count"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   }
                 },
                 "group_by": {
@@ -3319,22 +3739,30 @@
                       "sleepQualityTypePK",
                       "sleepScores.awakeCount.optimalEnd",
                       "sleepScores.awakeCount.optimalStart",
+                      "sleepScores.awakeCount.qualifierKey",
                       "sleepScores.deepPercentage.idealEndInSeconds",
                       "sleepScores.deepPercentage.idealStartInSeconds",
                       "sleepScores.deepPercentage.optimalEnd",
                       "sleepScores.deepPercentage.optimalStart",
+                      "sleepScores.deepPercentage.qualifierKey",
                       "sleepScores.deepPercentage.value",
                       "sleepScores.lightPercentage.idealEndInSeconds",
                       "sleepScores.lightPercentage.idealStartInSeconds",
                       "sleepScores.lightPercentage.optimalEnd",
                       "sleepScores.lightPercentage.optimalStart",
+                      "sleepScores.lightPercentage.qualifierKey",
                       "sleepScores.lightPercentage.value",
+                      "sleepScores.overall.qualifierKey",
                       "sleepScores.overall.value",
                       "sleepScores.remPercentage.idealEndInSeconds",
                       "sleepScores.remPercentage.idealStartInSeconds",
                       "sleepScores.remPercentage.optimalEnd",
                       "sleepScores.remPercentage.optimalStart",
+                      "sleepScores.remPercentage.qualifierKey",
                       "sleepScores.remPercentage.value",
+                      "sleepScores.restlessness.qualifierKey",
+                      "sleepScores.stress.qualifierKey",
+                      "sleepScores.totalDuration.qualifierKey",
                       "sleepStartTimestampGMT",
                       "sleepTimeSeconds",
                       "sleepWindowConfirmed",

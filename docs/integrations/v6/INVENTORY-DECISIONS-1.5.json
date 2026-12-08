@@ -4,7 +4,7 @@
   "reviewed_head": "9d9d0cc52dade84a60e70b8c7110645db759ede2",
   "baseline_ledger_git_blob": "f33d6e461929d4ed1e6dccb76602683be67a6b40",
   "baseline_contract_git_blob": "b9341b9434ed50c67e84deaf7f79cfbbe5e55639",
-  "current_contract_git_blob": "c900a7ad09d13aebb3e774990f9d4d587848055d",
+  "current_contract_git_blob": "2fddabb1bdbe5996d205880f077f09262825c9c7",
   "source_documents": {
     "docs/integrations/v6/SEMANTIC-REVIEW-1.2.md": "bdd7b6786093a1d451f40c97ccc63b6a3d706d63",
     "docs/integrations/v6/SEMANTIC-EVIDENCE-1.2.1.md": "223a36d35fba3f6744f51f8b822f795b59ddfcd9",
@@ -42,11 +42,11 @@
     "CONDITIONAL_SCOPED_JOIN": 1,
     "HOLD_TIME": 2,
     "EXCLUDE_UNQUALIFIED_LOCAL_CLOCK": 10,
-    "READY_FOR_SYNTHETIC_ENUM_IMPLEMENTATION": 8
+    "IMPLEMENTED_SYNTHETIC_ENUM": 8
   },
   "runtime_status_counts": {
-    "projection-only": 253,
-    "pending": 100,
+    "projection-only": 261,
+    "pending": 92,
     "excluded": 534,
     "structural": 71
   },
@@ -18274,13 +18274,18 @@
         "string"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "READY_FOR_SYNTHETIC_ENUM_IMPLEMENTATION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_SYNTHETIC_ENUM",
       "priority": "P1",
-      "rationale": "Bounded categorical provider assessment; no numeric threshold inference.",
+      "rationale": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
       "evidence": "58/58 values per field matched candidate set EXCELLENT, GOOD, FAIR, POOR; 464/464 across eight fields.",
-      "action": "Add closed four-code enum and unknown->null tests, provenance, scope/registry/OpenAPI/inventory synchronization. No runtime exposure yet; no live provider approval.",
-      "mappings": []
+      "action": "Typed registry, SQL allowlist, projection, OpenAPI and tests implemented. Re-audit stored codes before release; no live permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.awakeCount.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -18402,13 +18407,18 @@
         "string"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "READY_FOR_SYNTHETIC_ENUM_IMPLEMENTATION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_SYNTHETIC_ENUM",
       "priority": "P1",
-      "rationale": "Bounded categorical provider assessment; no numeric threshold inference.",
+      "rationale": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
       "evidence": "58/58 values per field matched candidate set EXCELLENT, GOOD, FAIR, POOR; 464/464 across eight fields.",
-      "action": "Add closed four-code enum and unknown->null tests, provenance, scope/registry/OpenAPI/inventory synchronization. No runtime exposure yet; no live provider approval.",
-      "mappings": []
+      "action": "Typed registry, SQL allowlist, projection, OpenAPI and tests implemented. Re-audit stored codes before release; no live permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.deepPercentage.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -18553,13 +18563,18 @@
         "string"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "READY_FOR_SYNTHETIC_ENUM_IMPLEMENTATION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_SYNTHETIC_ENUM",
       "priority": "P1",
-      "rationale": "Bounded categorical provider assessment; no numeric threshold inference.",
+      "rationale": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
       "evidence": "58/58 values per field matched candidate set EXCELLENT, GOOD, FAIR, POOR; 464/464 across eight fields.",
-      "action": "Add closed four-code enum and unknown->null tests, provenance, scope/registry/OpenAPI/inventory synchronization. No runtime exposure yet; no live provider approval.",
-      "mappings": []
+      "action": "Typed registry, SQL allowlist, projection, OpenAPI and tests implemented. Re-audit stored codes before release; no live permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.lightPercentage.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -18612,13 +18627,18 @@
         "string"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "READY_FOR_SYNTHETIC_ENUM_IMPLEMENTATION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_SYNTHETIC_ENUM",
       "priority": "P1",
-      "rationale": "Bounded categorical provider assessment; no numeric threshold inference.",
+      "rationale": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
       "evidence": "58/58 values per field matched candidate set EXCELLENT, GOOD, FAIR, POOR; 464/464 across eight fields.",
-      "action": "Add closed four-code enum and unknown->null tests, provenance, scope/registry/OpenAPI/inventory synchronization. No runtime exposure yet; no live provider approval.",
-      "mappings": []
+      "action": "Typed registry, SQL allowlist, projection, OpenAPI and tests implemented. Re-audit stored codes before release; no live permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.overall.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -18723,13 +18743,18 @@
         "string"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "READY_FOR_SYNTHETIC_ENUM_IMPLEMENTATION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_SYNTHETIC_ENUM",
       "priority": "P1",
-      "rationale": "Bounded categorical provider assessment; no numeric threshold inference.",
+      "rationale": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
       "evidence": "58/58 values per field matched candidate set EXCELLENT, GOOD, FAIR, POOR; 464/464 across eight fields.",
-      "action": "Add closed four-code enum and unknown->null tests, provenance, scope/registry/OpenAPI/inventory synchronization. No runtime exposure yet; no live provider approval.",
-      "mappings": []
+      "action": "Typed registry, SQL allowlist, projection, OpenAPI and tests implemented. Re-audit stored codes before release; no live permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.remPercentage.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -18820,13 +18845,18 @@
         "string"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "READY_FOR_SYNTHETIC_ENUM_IMPLEMENTATION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_SYNTHETIC_ENUM",
       "priority": "P1",
-      "rationale": "Bounded categorical provider assessment; no numeric threshold inference.",
+      "rationale": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
       "evidence": "58/58 values per field matched candidate set EXCELLENT, GOOD, FAIR, POOR; 464/464 across eight fields.",
-      "action": "Add closed four-code enum and unknown->null tests, provenance, scope/registry/OpenAPI/inventory synchronization. No runtime exposure yet; no live provider approval.",
-      "mappings": []
+      "action": "Typed registry, SQL allowlist, projection, OpenAPI and tests implemented. Re-audit stored codes before release; no live permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.restlessness.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -18894,13 +18924,18 @@
         "string"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "READY_FOR_SYNTHETIC_ENUM_IMPLEMENTATION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_SYNTHETIC_ENUM",
       "priority": "P1",
-      "rationale": "Bounded categorical provider assessment; no numeric threshold inference.",
+      "rationale": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
       "evidence": "58/58 values per field matched candidate set EXCELLENT, GOOD, FAIR, POOR; 464/464 across eight fields.",
-      "action": "Add closed four-code enum and unknown->null tests, provenance, scope/registry/OpenAPI/inventory synchronization. No runtime exposure yet; no live provider approval.",
-      "mappings": []
+      "action": "Typed registry, SQL allowlist, projection, OpenAPI and tests implemented. Re-audit stored codes before release; no live permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.stress.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -18968,13 +19003,18 @@
         "string"
       ],
       "prior_status": "pending",
-      "runtime_status": "pending",
-      "decision": "READY_FOR_SYNTHETIC_ENUM_IMPLEMENTATION",
+      "runtime_status": "projection-only",
+      "decision": "IMPLEMENTED_SYNTHETIC_ENUM",
       "priority": "P1",
-      "rationale": "Bounded categorical provider assessment; no numeric threshold inference.",
+      "rationale": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
       "evidence": "58/58 values per field matched candidate set EXCELLENT, GOOD, FAIR, POOR; 464/464 across eight fields.",
-      "action": "Add closed four-code enum and unknown->null tests, provenance, scope/registry/OpenAPI/inventory synchronization. No runtime exposure yet; no live provider approval.",
-      "mappings": []
+      "action": "Typed registry, SQL allowlist, projection, OpenAPI and tests implemented. Re-audit stored codes before release; no live permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.totalDuration.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",

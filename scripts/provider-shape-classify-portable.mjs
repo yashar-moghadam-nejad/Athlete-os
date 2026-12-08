@@ -1,5 +1,5 @@
 // Standalone offline V6 audit classifier for existing root operator terminals.
-// Generated from contract git blob b9341b9434ed50c67e84deaf7f79cfbbe5e55639; field decisions are lossless.
+// Generated from contract git blob 2fddabb1bdbe5996d205880f077f09262825c9c7; field decisions are lossless.
 // No DB connection, HTTP, network, credentials, or payload values.
 import {readFileSync,writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
@@ -5185,7 +5185,7 @@ BCAaJ
 BBAaK
 BBAaL
 BCAaM
-BCEaN
+BCBaN
 BBAaO
 BBAaP
 BBAaQ
@@ -5226,13 +5226,13 @@ BBACl
 BgBar
 BBAas
 BCAat
-BCEau
+BCBau
 BCAav
-BCEaw
+BCBaw
 ACCaxZTay
 CGC
 BCAaz
-BCEa0
+BCBa0
 BBCa1B+a2
 DCCFV
 DEC
@@ -5245,13 +5245,13 @@ BBAQW
 BBAQn
 BBARs
 BCAa4
-BCEa5
+BCBa5
 BDBa6
 ACAa7az
-BCEa0
+BCBa0
 BBAa8B+a9
 DDAa+
-DCEa/
+DCBa/
 DEC
 CIC
 BBAbAbBbC
@@ -5268,11 +5268,11 @@ CDAJR
 CBAbJ
 CEC
 BCAbK
-BCEbL
+BCBbL
 BCAbM
-BCEbN
+BCBbN
 BCAa4
-BCEa5
+BCBa5
 BDBF6
 ACEbObP
 BDAbQ
@@ -5354,43 +5354,43 @@ BCEb8
 BCEb9
 BBAb+bWb/
 DBAcA
-DCEcB
+DCAcB
 DEC
 CBAcCcD
 DBAcE
 DBAb/
 DBAcA
-DCEcB
+DCAcB
 DBAOa
 DEC
 CBAcFcD
 DBAcE
 DBAb/
 DBAcA
-DCEcB
+DCAcB
 DBAOa
 DEC
-CCEcGcB
+CCAcGcB
 DBAOa
 DEC
 CBAcHcD
 DBAcE
 DBAb/
 DBAcA
-DCEcB
+DCAcB
 DBAOa
 DEC
 CBEcIb/
 DBEcA
-DCEcB
+DCAcB
 DEC
 CBEcJb/
 DBEcA
-DCEcB
+DCAcB
 DEC
 CBEcKb/
 DBEcA
-DCEcB
+DCAcB
 DEC
 CEC
 BDAbM
@@ -5469,7 +5469,7 @@ export function classifyCollectedShapes(report){
  return {version:1,audited_at:report.audited_at,complete:report.complete,review_required:!report.complete||report.fit_sample_coverage_mismatches>0||summary.unreviewed_paths>0||summary.type_drift_paths>0,rows_scanned:report.rows_scanned,fit_sample_coverage_mismatches:report.fit_sample_coverage_mismatches,summary,findings};
 }
 
-export const contractGitBlob="b9341b9434ed50c67e84deaf7f79cfbbe5e55639";
+export const contractGitBlob="2fddabb1bdbe5996d205880f077f09262825c9c7";
 function main(){
  if(process.getuid?.()!==0||process.argv.length!==3){console.error("Root operator and explicit collection path required.");process.exitCode=1;return;}
  try{

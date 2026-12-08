@@ -26,7 +26,8 @@ test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 F
   await record(aid,"detail","demo-run",{summaryDTO:{lactateThresholdHeartRate:165,averageHR:141,recoveryHeartRate:110},metadataDTO:{hasRunPowerWindData:false}});
   await record(aid,"health","demo-day",{totalSteps:0,averageStressLevel:30,avgWakingRespirationValue:14,bodyBatteryAtWakeTime:81,lowestSpo2:91,bodyBatteryActivityEventList:[{bodyBatteryImpact:-20,durationInMilliseconds:120000,eventStartTimeGmt:"2026-12-01T10:00:00",deviceId:123}],unknown:"hidden"});
   await record(aid,"heart","demo-day",{restingHeartRate:55});
-  await record(aid,"sleep","demo-sleep",{sleepStartTimestampGMT:+day,sleepTimeSeconds:24000,sleepQualityTypePK:2,awakeCount:0,sleepNeed:{recommendedBedtimeStartMins:1320,actual:480,baseline:450,deviceId:123}});
+  await record(aid,"sleep","demo-sleep",{sleepStartTimestampGMT:+day,sleepTimeSeconds:24000,sleepQualityTypePK:2,awakeCount:0,sleepNeed:{recommendedBedtimeStartMins:1320,actual:480,baseline:450,deviceId:123},sleepScores:{awakeCount:{qualifierKey:"EXCELLENT"},deepPercentage:{qualifierKey:"GOOD"},lightPercentage:{qualifierKey:"FAIR"},overall:{qualifierKey:"POOR"},remPercentage:{qualifierKey:"FUTURE_PRIVATE_CODE"},restlessness:{qualifierKey:123},stress:{qualifierKey:null},totalDuration:{}}});
+  await record(bid,"sleep","other-sleep",{sleepScores:{overall:{qualifierKey:"EXCELLENT"}}});
   await record(aid,"hrv","demo-day",{hrvSummary:{lastNightAvg:52,lastNight5MinHigh:70}});
   await record(aid,"fitness","generic:2026-12-01",{vo2MaxPreciseValue:42.5,vo2MaxValue:42});
   await record(aid,"catalog","running",{parent:"fitness"});
@@ -44,6 +45,12 @@ test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 F
   assert.equal((await read("activity_details"))[0].lactateThresholdHeartRate,165);assert.equal((await read("activity_details"))[0]["record.metadataDTO.hasRunPowerWindData"],false);assert.equal((await read("activity_details"))[0].recoveryHeartRate,110);
   assert.equal((await read("daily_health"))[0].totalSteps,0);assert.equal((await read("daily_health"))[0].bodyBatteryAtWakeTime,81);assert.equal((await read("daily_health"))[0].lowestSpo2,91);
   assert.equal((await read("sleep"))[0].sleepStartTimestampGMT,day.toISOString());
+  const sleep=(await read("sleep"))[0],qualifiers=registry.sleep.fields.filter(f=>f.id.endsWith(".qualifierKey"));
+  assert.equal(qualifiers.length,8);
+  assert.deepEqual(qualifiers.map(f=>sleep[f.id]),["EXCELLENT","GOOD","FAIR","POOR",null,null,null,null]);
+  assert.ok(!JSON.stringify(sleep).includes("FUTURE_PRIVATE_CODE"));
+  const otherSleep=await readProvider(web,bid,query("sleep"));assert.equal(otherSleep.length,1);assert.equal(otherSleep[0]["sleepScores.overall.qualifierKey"],"EXCELLENT");
+  assert.equal((await read("sleep")).length,1);
   assert.equal((await read("sleep"))[0].sleepQualityTypePK,"2");assert.equal((await read("sleep"))[0].awakeCount,0);assert.equal((await read("sleep"))[0]["sleepNeed.recommendedBedtimeStartMins"],1320);assert.equal(Object.hasOwn((await read("sleep"))[0],"sleepNeed.deviceId"),false);
   assert.equal((await read("hrv"))[0]["hrvSummary.lastNightAvg"],52);assert.equal((await read("hrv"))[0]["hrvSummary.lastNight5MinHigh"],70);assert.equal((await read("activity_splits"))[0].averagePower,200);assert.deepEqual((await read("activity_split_summaries")).map(r=>r.distance),[1000,500]);assert.equal((await read("activity_split_summaries"))[1].averageSpeed,0);assert.equal((await readProvider(web,bid,query("activity_split_summaries"))).length,0);assert.equal((await read("activity_exercise_summaries"))[0].reps,15);const bb=(await read("body_battery_events"))[0];assert.equal(bb.bodyBatteryImpact,-20);assert.equal(bb.eventStartTimeGmt,"2026-12-01T10:00:00.000Z");assert.equal(Object.hasOwn(bb,"deviceId"),false);assert.equal((await read("sleep"))[0]["sleepNeed.actual"],480);
   assert.ok((await read("fitness")).some(r=>r.generic===42.5));assert.ok((await read("fitness")).some(r=>r.threshold===165));
@@ -95,6 +102,7 @@ test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 F
   try{const report=await auditStoredShapes(auditClient,aid);assert.equal(report.complete,true);assert.ok(report.review_required);assert.ok(report.findings.some(f=>f.path.includes("futureSecret")));assert.ok(report.findings.some(f=>f.path.includes("rawOnlyMetric")));assert.ok(!JSON.stringify(report).includes("hidden note"));assert.ok(!JSON.stringify(report).includes(aid));assert.ok(!JSON.stringify(report).includes(bid));assert.ok(report.rows_scanned>=20000);assert.ok(report.fit_sample_coverage_mismatches>0);const clean=await auditStoredShapes(auditClient,bid);assert.equal(clean.complete,true);assert.equal(clean.fit_sample_coverage_mismatches,0);assert.equal(clean.review_required,false);assert.ok(!clean.findings.some(f=>f.path.includes("rawOnlyMetric")));const limited=await auditStoredShapes(auditClient,aid,{maxRows:1});assert.equal(limited.complete,false);}finally{await auditClient.end();}
   const cred={athleteId:aid,name:"fixture",tokenHash:randomBytes(32).toString("hex"),expiresAt:new Date(Date.now()+3600000)};
   await assert.rejects(db.integrationCredential.create({data:{...cred,mode:"live",scopes:[registry.fit_samples.scope]}}));
+  await assert.rejects(db.integrationCredential.create({data:{...cred,mode:"live",scopes:[registry.sleep.scope]}}));
   await assert.rejects(db.integrationCredential.create({data:{...cred,mode:"synthetic",scopes:["activities",registry.fit_samples.scope]}}));
   await db.integrationCredential.create({data:{...cred,mode:"synthetic",scopes:[registry.fit_samples.scope]}});
  }finally{

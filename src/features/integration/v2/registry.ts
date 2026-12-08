@@ -1,5 +1,6 @@
 import {bodyDictionary} from "./body-projection.ts";
 import {fitDatasetNames,fitDefinitions} from "./fit-contract.ts";
+import {sleepQualifierComponents,sleepQualifierChoices} from "../../garmin/sleep-qualifiers.mjs";
 export const datasetNames = [...["body_composition","competitions","activities","activity_details","daily_health","sleep","hrv","fitness","heart_summary","heart_samples","hrv_samples","sleep_naps","activity_splits","activity_split_summaries","activity_exercise_summaries","body_battery_events"],...fitDatasetNames,"sport_catalog"] as const;
 export type Dataset = typeof datasetNames[number];
 export type Scalar = string | number | boolean | null;
@@ -3365,6 +3366,11 @@ const auditedProviderFields:Record<string,Field[]> = {
     }
   ]
 };
+// Append to existing fields; preserve default response ordering.
+const sleepQualifierFields:Field[]=sleepQualifierComponents.map(component=>{
+ const id="sleepScores."+component+".qualifierKey";
+ return {id,type:"enum",unit:null,definition:"Provider qualitative assessment of sleep component "+component+"; exact observed code only, unknown or missing is null. No numeric score threshold is inferred.",source:"GarminRecord.sleep.data."+id,nullable:true,choices:sleepQualifierChoices};
+});
 const activityExtra=[...[
  field("startTimeLocal","string",null,"GarminRecord.data.startTimeLocal","Provider recorded local start, no inferred offset"),
  field("startTimeGMT","timestamp","ISO-8601","GarminRecord.occurredAt","Provider recorded UTC start"),
@@ -3374,7 +3380,7 @@ const activityExtra=[...[
 const sampleExtra=[field("activity_id","string",null,"GarminRecord.sourceKey","Activity identifier when applicable"),field("ordinal","integer","count","GarminSample.ordinal","Original sample ordinal",false),field("sample_time","timestamp","ISO-8601","GarminSample.occurredAt","UTC sample timestamp")];
 export const registry:Readonly<Record<Dataset,Definition>>=Object.freeze(Object.fromEntries(datasetNames.map(dataset=>{
  const provider=dataset!=="body_composition"&&dataset!=="competitions";
- const fields=dataset==="body_composition"?manualBody:dataset==="competitions"?manualRace:[date,observed,field("record_id","string",null,"GarminRecord.sourceKey (opaque digest)","Stable opaque record or FIT revision identifier",false),...(dataset==="activities"||dataset==="activity_details"?activityExtra:dataset.startsWith("fit_")||dataset.endsWith("_samples")||dataset==="sleep_naps"||dataset==="activity_splits"||dataset==="activity_split_summaries"||dataset==="activity_exercise_summaries"||dataset==="body_battery_events"?sampleExtra:[]),...(fitDefinitions[dataset]?.fields??providerFields[dataset]??[]),...(auditedProviderFields[dataset]??[])];
+ const fields=dataset==="body_composition"?manualBody:dataset==="competitions"?manualRace:[date,observed,field("record_id","string",null,"GarminRecord.sourceKey (opaque digest)","Stable opaque record or FIT revision identifier",false),...(dataset==="activities"||dataset==="activity_details"?activityExtra:dataset.startsWith("fit_")||dataset.endsWith("_samples")||dataset==="sleep_naps"||dataset==="activity_splits"||dataset==="activity_split_summaries"||dataset==="activity_exercise_summaries"||dataset==="body_battery_events"?sampleExtra:[]),...(fitDefinitions[dataset]?.fields??providerFields[dataset]??[]),...(auditedProviderFields[dataset]??[]),...(dataset==="sleep"?sleepQualifierFields:[])];
  return [dataset,Object.freeze({dataset,scope:"v2:"+dataset+":read",provider,fields:Object.freeze(fields.map(f=>Object.freeze({...f,classification:provider||dataset==="body_composition"?"sensitive" as const:"athlete" as const})))})];
 })) as Record<Dataset,Definition>);
 export function isDataset(value:unknown):value is Dataset{return typeof value==="string"&&Object.hasOwn(registry,value);}

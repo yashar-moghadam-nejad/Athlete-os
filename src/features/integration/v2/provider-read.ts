@@ -18,7 +18,9 @@ const fixed=new Set(["date","observed_at","record_id","activity_id","parent_id",
 type Selected={date:Date;observedAt:Date;sourceKey:string;dataset:string;activityId:string|null;parentId?:string|null;groupKey?:string|null;typeKey?:string|null;occurredAt?:Date|null;providerVersion?:Date|null;ordinal?:number;sampleTime?:Date|null;zoneIndex?:number;values:Record<string,unknown>};
 const ts=(d:Date|null|undefined)=>d?.toISOString()??null;
 const path=(root:Prisma.Sql,keys:string[])=>Prisma.sql`jsonb_extract_path(${root},${Prisma.join(keys)})`;
-const scalar=(value:Prisma.Sql,f:Field)=>f.type==="boolean"?Prisma.sql`CASE WHEN jsonb_typeof(${value})='boolean' THEN ${value} WHEN ${value} IN ('1'::jsonb,'"true"'::jsonb) THEN 'true'::jsonb WHEN ${value} IN ('0'::jsonb,'"false"'::jsonb) THEN 'false'::jsonb END`:
+const scalar=(value:Prisma.Sql,f:Field)=>f.type==="enum"?
+ (f.choices?.length?Prisma.sql`CASE WHEN jsonb_typeof(${value})='string' AND (${value} #>> '{}') IN (${Prisma.join(f.choices)}) THEN ${value} END`:Prisma.sql`NULL::jsonb`):
+ f.type==="boolean"?Prisma.sql`CASE WHEN jsonb_typeof(${value})='boolean' THEN ${value} WHEN ${value} IN ('1'::jsonb,'"true"'::jsonb) THEN 'true'::jsonb WHEN ${value} IN ('0'::jsonb,'"false"'::jsonb) THEN 'false'::jsonb END`:
  f.type==="number"||f.type==="integer"?
  Prisma.sql`CASE WHEN jsonb_typeof(${value})='number' THEN ${value} END`:
  f.type==="timestamp"?Prisma.sql`CASE WHEN jsonb_typeof(${value})='number' THEN ${value} WHEN jsonb_typeof(${value})='string' AND length(${value} #>> '{}')<=64 THEN ${value} END`:

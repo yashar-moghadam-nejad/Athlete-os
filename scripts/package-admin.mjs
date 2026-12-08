@@ -64,6 +64,6 @@ for (const name of ["provision-users.mjs", "provision-viewer.mjs", "reset-passwo
 mkdirSync(join(destination, "src/lib"), { recursive: true });
 cpSync(join(source, "src/lib/identity.mjs"), join(destination, "src/lib/identity.mjs"));
 mkdirSync(join(destination, "src/features/garmin"), { recursive: true });
-for(const name of ["provider-shape.mjs","provider-shape-contract.mjs","adapters.mjs","client.mjs"])cpSync(join(source,"src/features/garmin",name),join(destination,"src/features/garmin",name));
+for(const name of ["provider-shape.mjs","provider-shape-contract.mjs","sleep-qualifiers.mjs","adapters.mjs","client.mjs"])cpSync(join(source,"src/features/garmin",name),join(destination,"src/features/garmin",name));
 cpSync(join(source, "scripts/admin.mjs"), join(destination, "admin.mjs"));
 console.log("Packaged " + installed.size + " locked administrative packages.");

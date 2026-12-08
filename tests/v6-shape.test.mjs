@@ -41,3 +41,10 @@ test("portable collection is classified without copying values; FIT coverage mis
  assert.ok(report.review_required);assert.equal(report.summary.unreviewed_paths,0);assert.ok(!JSON.stringify(report).includes("PRIVATE_FIXTURE"));
  assert.throws(()=>classifyCollectedShapes({version:1,complete:true,rows_scanned:1,findings:[]}));
 });
+
+import {unknownSleepQualifierCount} from "../src/features/garmin/sleep-qualifiers.mjs";
+test("sleep qualifier drift detection counts only invalid present values",()=>{
+ assert.equal(unknownSleepQualifierCount({sleepScores:{overall:{qualifierKey:"GOOD"},stress:{qualifierKey:null}}}),0);
+ assert.equal(unknownSleepQualifierCount({sleepScores:{overall:{qualifierKey:"FUTURE_PRIVATE_CODE"},stress:{qualifierKey:2},totalDuration:{qualifierKey:["GOOD"]}}}),3);
+ assert.equal(unknownSleepQualifierCount(null),0);
+});

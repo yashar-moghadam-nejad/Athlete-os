@@ -2,8 +2,8 @@
   "description": "Schema-only decisions from owner-local normalized source shape audit; no payload values, account identifiers or report paths.",
   "source": "owner-provided path/type list from 2026-12-07 collection; 1,580 observed paths, 958 previously unreviewed",
   "counts": {
-    "projection-only": 253,
-    "pending": 100,
+    "projection-only": 261,
+    "pending": 92,
     "excluded": 534,
     "structural": 71
   },
@@ -13,7 +13,7 @@
     "activity_splits": 31,
     "daily_health": 58,
     "hrv": 7,
-    "sleep": 49,
+    "sleep": 57,
     "activity_split_summaries": 13,
     "activity_exercise_summaries": 3,
     "body_battery_events": 4,
@@ -13530,9 +13530,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.awakeCount.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -13633,9 +13638,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.deepPercentage.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -13755,9 +13765,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.lightPercentage.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -13801,9 +13816,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.overall.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -13891,9 +13911,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.remPercentage.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -13965,9 +13990,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.restlessness.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -14020,9 +14050,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.stress.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -14075,9 +14110,14 @@
       "types": [
         "string"
       ],
-      "status": "pending",
-      "reason": "Observed field; exact semantics, units, code allowlist or dedicated array projection require review before external exposure.",
-      "mappings": []
+      "status": "projection-only",
+      "reason": "Closed observed provider qualitative enum EXCELLENT/GOOD/FAIR/POOR; exact string only, unknown/missing -> null. Synthetic/dormant projection; no numeric thresholds or live provider permission.",
+      "mappings": [
+        {
+          "dataset": "sleep",
+          "field": "sleepScores.totalDuration.qualifierKey"
+        }
+      ]
     },
     {
       "dataset": "sleep",
@@ -14137,6 +14177,7 @@
   "notes": [
     "Body Battery charged/drained and during-sleep changes are points, not bounded instantaneous levels. Garmin support: https://support.garmin.com/en-US/aviation/faq/VOFJAsiXut9K19k1qEn5W5/",
     "Personal API zone time and sleep-need units corroborated with published community implementations; raw archive/export units can differ. No undocumented numeric FIT mapping inferred.",
-    "Roadmap 1.5: ten unqualified local clocks excluded under existing UTC/date policy after paired local evidence; source data retained. Remaining 100 pending paths have explicit implementation candidates or unresolved evidence in INVENTORY-DECISIONS-1.5.json. Original 524 exclusions preserved."
+    "Roadmap 1.5: ten unqualified local clocks excluded under existing UTC/date policy after paired local evidence; source data retained. Remaining 100 pending paths have explicit implementation candidates or unresolved evidence in INVENTORY-DECISIONS-1.5.json. Original 524 exclusions preserved.",
+    "Roadmap 2.1: eight sleep qualifiers implemented as exact observed closed enums in synthetic/dormant API; no provider live permission. Unknown codes null and count-only worker warning."
   ]
 }

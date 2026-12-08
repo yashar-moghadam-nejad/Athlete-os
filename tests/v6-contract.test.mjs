@@ -13,3 +13,16 @@ test("release gate does not pass merely by relabeling status",()=>{
  const profile=structuredClone(profileInventory);const f=profile.messages.flatMap(m=>m.fields).find(f=>f.status==="projection-only");f.status="pending";delete f.v2;
  assert.ok(validateV2(changed,{release:true,profile}).some(x=>x.includes("unreviewed fields")));
 });
+
+test("OpenAPI sleep qualifier filters and aggregation operations match the closed vocabulary",()=>{
+ const rule=openapi.components.schemas.Query.allOf.find(r=>r.if.properties.dataset.const==="sleep").then.properties;
+ const fields=["sleepScores.awakeCount.qualifierKey","sleepScores.deepPercentage.qualifierKey","sleepScores.lightPercentage.qualifierKey","sleepScores.overall.qualifierKey","sleepScores.remPercentage.qualifierKey","sleepScores.restlessness.qualifierKey","sleepScores.stress.qualifierKey","sleepScores.totalDuration.qualifierKey"];
+ for(const id of fields){
+  assert.ok(rule.fields.items.enum.includes(id));
+  assert.ok(rule.group_by.items.enum.includes(id));
+  const f=rule.filters.items.allOf.find(x=>x.if.properties.field.const===id);
+  assert.deepEqual(f.then.properties.value.enum,["EXCELLENT","GOOD","FAIR","POOR"]);assert.deepEqual(f.then.properties.op.enum,["eq","ne"]);
+  const a=rule.aggregations.items.allOf.find(x=>x.if.properties.field.const===id);
+  assert.equal(a.then.properties.op.const,"count");
+ }
+});

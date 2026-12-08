@@ -4,6 +4,8 @@
 
 ### Added
 
+- V6 preview: eight sleep quality component enums with exact observed code allowlist, unknown-to-null projection and privacy-safe drift warning. Provider live scopes remain denied.
+
 - V5 read-only analytical integration API, five explicitly registered datasets, synthetic mode, owner-only expiring and revocable hashed credentials, and Persian integration settings.
 
 - Authorized Garmin read services, bounded dashboard body and race queries, and request-local identity reuse.
