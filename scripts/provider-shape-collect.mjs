@@ -47,7 +47,7 @@ export async function collectStoredShapes(client,athleteId,{maxRows=5000000,maxM
    if(!budget()){truncated=true;break;}
    const result=await client.query(`SELECT dataset,"sourceKey",CASE WHEN octet_length(data::text)<=4194304 THEN data ELSE NULL END AS data FROM garmin_records WHERE "athleteId"=$1::uuid AND dataset<>'fit' AND (dataset,"sourceKey")>($2,$3) ORDER BY dataset,"sourceKey" LIMIT $4`,[athleteId,...cursor,Math.min(4,maxRows-rows)]);
    if(!result.rows.length)break;
-   for(const r of result.rows){rows++;consume(r.dataset,r.data);cursor=[r.dataset,r.sourceKey];}
+   for(const r of result.rows){rows++;consume(r.dataset==="sleep_metadata"?"sleep":r.dataset,r.data);cursor=[r.dataset,r.sourceKey];}
   }
   let bodyCursor="00000000-0000-0000-0000-000000000000";
   for(;;){

@@ -197,6 +197,21 @@ export function normalize(dataset, subject, cursor, input) {
   }
 }
 
+// A metadata-only response is not a measured sleep session. Use request day
+// as its identity, not as the date of each nested recommendation.
+export function normalizeSleepMetadata(cursor, input) {
+  if (normalize("sleep", "", cursor, input).length) return [];
+  const value = asObject(input);
+  const fields = ["sleepNeed", "nextSleepNeed", "sleepAlignment"];
+  const data = Object.fromEntries(fields.flatMap(key => {
+    const item = asObject(value[key]);
+    return Object.keys(item).length ? [[key, item]] : [];
+  }));
+  if (!Object.keys(data).length) return [];
+  if (!date(cursor.day)) throw new GarminError("invalid_shape");
+  return [record(cursor.day, cursor.day, data)];
+}
+
 export function providerIds(dataset, input) {
   const rows = Array.isArray(input) ? input : [input];
   const field = { health: "userProfileId", heart: "userProfilePK", sleep: "userProfilePK",

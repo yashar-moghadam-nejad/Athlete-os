@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { Encoder, Profile } from "@garmin/fitsdk";
 import { zipSync } from "fflate";
 import { GarminClient } from "../src/features/garmin/client.mjs";
-import { canonicalJson, decodeFit, decodeJson, extractFit, group, normalize, requestFor, sampleRows, shift, sportGroups } from "../src/features/garmin/adapters.mjs";
+import { canonicalJson, decodeFit, decodeJson, extractFit, group, normalize, normalizeSleepMetadata, requestFor, sampleRows, shift, sportGroups } from "../src/features/garmin/adapters.mjs";
 import { aggregate, health } from "../src/features/garmin/metrics.ts";
 
 const token = sign => "fixture." + Buffer.from(JSON.stringify({ exp: Date.now() / 1000 + 300 })).toString("base64url") + "." + sign;
@@ -123,6 +123,15 @@ test("sleep metadata without a session stays separate from sleep measurements", 
   for (const data of [noSleep, { calendarDate: null, sleepTimeSeconds: null }, { ...noSleep, ...metadata }, metadata]) {
     assert.deepEqual(normalize("sleep", "history", { day }, data), []);
   }
+  assert.deepEqual(normalizeSleepMetadata({ day }, noSleep), []);
+  assert.deepEqual(normalizeSleepMetadata({ day }, { ...noSleep, sleepNeed: {} }), []);
+  const [metadataRow] = normalizeSleepMetadata({ day }, { ...noSleep, ...metadata });
+  assert.equal(metadataRow.sourceKey, day);
+  assert.equal(metadataRow.date.toISOString(), day + "T00:00:00.000Z");
+  assert.deepEqual(metadataRow.data, metadata);
+  assert.equal(metadataRow.occurredAt, undefined);
+  assert.deepEqual(normalizeSleepMetadata({ day }, { id: 12, calendarDate: day, sleepTimeSeconds: 0, ...metadata }), []);
+  assert.throws(() => normalizeSleepMetadata({}, metadata), { code: "invalid_shape" });
   assert.throws(() => normalize("sleep", "", { day }, { ...noSleep, sleepTimeSeconds: 100 }), { code: "invalid_shape" });
   const [session] = normalize("sleep", "", { day }, { id: 12, calendarDate: day, sleepTimeSeconds: 0 });
   assert.equal(session.sourceKey, "12");
@@ -157,4 +166,15 @@ test("FIT ZIP expansion has an independent ceiling", () => {
   const zip = zipSync({ "fixture.fit": new Uint8Array(24 * 1024 * 1024 + 1) });
   assert.ok(zip.length < 1024 * 1024);
   assert.throws(() => extractFit(zip), { code: "fit_archive_size" });
+});
+
+import { expectedRecords } from "../scripts/provider-archive-coverage.mjs";
+test("archive coverage separates metadata, empty responses, invalid shapes and measured sessions", () => {
+  const day = "2024-02-29";
+  assert.deepEqual(expectedRecords("sleep", day, { sleepNeed: { actual: 480 } }), { status: "metadata_only", rows: [{ dataset: "sleep_metadata", sourceKey: day }] });
+  assert.deepEqual(expectedRecords("sleep", day, { id: 12, calendarDate: day, sleepTimeSeconds: 0 }), { status: "expected_records", rows: [{ dataset: "sleep", sourceKey: "12" }] });
+  assert.equal(expectedRecords("sleep", day, { id: null, calendarDate: null, sleepTimeSeconds: null }).status, "no_normalized_record");
+  assert.equal(expectedRecords("hrv", day, null).status, "null_payload");
+  assert.equal(expectedRecords("activity", "fixture", { invalid: true }).status, "normalization_failed");
+  assert.equal(expectedRecords("unknown", day, {}).status, "unknown_dataset");
 });

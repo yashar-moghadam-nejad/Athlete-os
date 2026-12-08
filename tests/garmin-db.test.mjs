@@ -242,6 +242,15 @@ test("Garmin recovers legacy cursors and isolates individual failed days without
     assert.equal(sleepArchive.payload.nextSleepNeed.fixture, "next");
     assert.deepEqual(Buffer.from(sleepArchive.bytes), fixtures.get("sleep:")[1]);
     assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "sleep" } }), 0);
+    const metadataRow = await db.garminRecord.findUniqueOrThrow({ where: { athleteId_dataset_sourceKey: {
+      athleteId, dataset: "sleep_metadata", sourceKey: "2026-02-28",
+    } } });
+    assert.equal(metadataRow.sourceHash, sleepArchive.hash);
+    assert.deepEqual(metadataRow.data, { sleepNeed: { fixture: "current" }, nextSleepNeed: { fixture: "next" }, sleepAlignment: { fixture: "aligned" } });
+    assert.equal(metadataRow.occurredAt, null);
+    assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "sleep_metadata" } }), 1);
+    assert.equal(await db.garminSample.count({ where: { athleteId, dataset: "sleep_metadata" } }), 0);
+    assert.equal(await db.garminRecord.count({ where: { athleteId: anotherAthlete, dataset: "sleep_metadata" } }), 0);
     assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "heart" } }), 1);
     assert.equal(await db.garminSample.count({ where: { athleteId, dataset: "heart" } }), 1);
 

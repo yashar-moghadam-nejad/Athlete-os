@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { GarminError } from "./client.mjs";
 import { monitorProviderShape } from "./provider-shape.mjs";
 import { asObject, canonicalJson, dailyDatasets, date, decodeFit, decodeJson, extractFit,
-  id, normalize, providerIds, requestFor, sampleRows, sha, shift, tehranDay } from "./adapters.mjs";
+  id, normalize, normalizeSleepMetadata, providerIds, requestFor, sampleRows, sha, shift, tehranDay } from "./adapters.mjs";
 
 const parserVersion = "Garmin FIT SDK 21.223.0 / 1";
 const parked = new Date("9999-12-31T00:00:00Z");
@@ -143,7 +143,7 @@ async function persist(tx, job, row, hash, observedAt) {
   if (!existing) {
     await tx.garminRecord.create({ data: { ...key, ...row, sourceHash: hash, observedAt } });
     await persistSamples(tx, key, job.dataset, row.data);
-    monitorProviderShape(job.dataset,row.data);
+    monitorProviderShape(job.dataset === "sleep_metadata" ? "sleep" : job.dataset,row.data);
     return "inserted";
   }
   const version = row.providerVersion;
@@ -156,12 +156,15 @@ async function persist(tx, job, row, hash, observedAt) {
   // A complete, versioned detail carrying an explicit null parent can detach a child.
   if (job.dataset === "detail" && version && Object.hasOwn(row.data, "parentId")) updates.parentId = row.parentId;
   if (job.dataset === "activity" && Object.hasOwn(row.data, "parentId")) updates.parentId = row.parentId;
-  const data = merge(existing.data, row.data, Boolean(version && version > existing.providerVersion));
+  // Recommendation snapshots must not mix fields from different responses.
+  // Earlier snapshots remain in the original sleep archives.
+  const data = job.dataset === "sleep_metadata" ? row.data
+    : merge(existing.data, row.data, Boolean(version && version > existing.providerVersion));
   const changed = canonicalJson(Buffer.from(JSON.stringify(existing.data))) !== canonicalJson(Buffer.from(JSON.stringify(data)))
     || Object.entries(updates).some(([key, value]) =>
       value instanceof Date ? +value !== +existing[key] : value !== existing[key]);
   await tx.garminRecord.update({ where, data: { ...updates, data, sourceHash: hash, observedAt } });
-  if (changed) { await persistSamples(tx, key, job.dataset, data); monitorProviderShape(job.dataset,data); }
+  if (changed) { await persistSamples(tx, key, job.dataset, data); monitorProviderShape(job.dataset === "sleep_metadata" ? "sleep" : job.dataset,data); }
   return changed ? "updated" : "unchanged";
 }
 
@@ -250,6 +253,7 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
       });
     }
     let records = [];
+    let sleepMetadata = [];
     let files = [];
     let fitError;
     if (bytes && binary) {
@@ -265,6 +269,7 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
     } else if (bytes) {
       if (jsonError) throw new GarminError(jsonError);
       records = normalize(job.dataset, job.subject, cursor, payload);
+      if (job.dataset === "sleep" && !records.length) sleepMetadata = normalizeSleepMetadata(cursor, payload);
       const recordLimit = job.dataset === "catalog" ? 1024 : job.dataset === "activity" ? 99 : 64;
       if (records.length > recordLimit) throw new GarminError("batch_budget");
       if (job.dataset === "detail" && records.some(row =>
@@ -285,6 +290,9 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
           }
         }
       }
+      // Keep metadata in the same fenced transaction, without creating a sleep
+      // measurement, sample, job or public dataset. Session counters/status stay unchanged.
+      for (const row of sleepMetadata) await persist(tx, { ...job, dataset: "sleep_metadata" }, row, hash, observedAt);
       const error = binary && bytes ? fitError ?? await saveFiles(tx, job, files, hash, observedAt) : null;
       await tx.garminRun.create({ data: { athleteId: job.athleteId, dataset: job.dataset, ...counts, error } });
       await tx.garminJob.update({ where: { athleteId_dataset_subject: taskKey(job) }, data: {

@@ -8168,11 +8168,11 @@
     },
     {
       "path": "src/features/garmin/adapters.mjs",
-      "git_blob_sha": "f7fc62c81017a6020b278eafbd4fd2ea521c79ee"
+      "git_blob_sha": "764331817cacd0e7a7d6f9bc2ea44f4ebd275557"
     },
     {
       "path": "src/features/garmin/worker.mjs",
-      "git_blob_sha": "66282b4e9f2c184ceb8558ba0bf2e7397b759a25"
+      "git_blob_sha": "0087e5999ef9ccff20911cb7bdcd9887b0e42003"
     },
     {
       "path": "src/features/garmin/metrics.ts",
@@ -8193,7 +8193,7 @@
   ],
   "unresolved": [
     "Owner-local normalized shape audit collected 1,567,722 rows and 1,580 paths with zero FIT count mismatch. All 958 initially unreviewed paths were inventoried; 110 still require semantic/type/unit or additional structured projection review. Reclassify the owner-local report against the final contract before release.",
-    "Raw archive-only records and metadata-only sleep responses outside normalized records require separate coverage assessment; do not expose raw archive payloads."
+    "Archive coverage assessment implemented; actual owner-local archive counts, metadata-only historical recovery, FIT multi-file/revision semantics and archive-to-normalized field coverage remain unresolved. Do not expose raw archive payloads."
   ],
   "v2_contract": [
     {
