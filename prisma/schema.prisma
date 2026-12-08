@@ -337,7 +337,7 @@ model IntegrationAccessEvent {
   credential IntegrationCredential @relation(fields: [credentialId], references: [id], onDelete: Restrict)
   at DateTime @default(now()) @db.Timestamptz(3)
   operation String @db.VarChar(24)
-  dataset String? @db.VarChar(24)
+  dataset String? @db.VarChar(64)
   outcome String @db.VarChar(24)
   @@index([credentialId, at])
   @@map("integration_access_events")

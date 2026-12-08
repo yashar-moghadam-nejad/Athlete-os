@@ -15,6 +15,9 @@ const canonical=(series,f,parent,array)=>JSON.stringify([series,f.name??f.field,
 export function validateV2(data,{release=false,profile=profileInventory,spec=openapi}={}){
  const failures=[],check=(ok,message)=>{if(!ok)failures.push(message);};
  check(same((data.v2_contract??[]).map(d=>d.dataset),datasetNames),"V2 dataset inventory drift");
+ const auditModel=read("prisma/schema.prisma").match(/model IntegrationAccessEvent\s*\{([\s\S]*?)\}/)?.[1];
+ const auditWidth=Number(auditModel?.match(/\bdataset\s+String\?\s+@db\.VarChar\((\d+)\)/)?.[1]);
+ check(Number.isSafeInteger(auditWidth)&&datasetNames.every(d=>d.length<=auditWidth),"V2 dataset name exceeds audit event column capacity");
  check(JSON.stringify(spec)===JSON.stringify(buildOpenApi(registry)),"V2 OpenAPI does not match the runtime registry");
  const actual=[],reviewed=[];
  for(const m of Object.values(Profile.messages))for(const f of Object.values(m.fields)){

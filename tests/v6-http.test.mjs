@@ -22,6 +22,10 @@ try{
  const next=await request("v2/query",v2.token,200,{...q,cursor:first.next_cursor});assert.equal(next.rows[0].ordinal,100);
  await request("v2/query",v2.token,400,{...q,fields:["positionLat"]});await request("v2/query",v2.token,400,{...q,athleteId:bid});
  for(let i=0;i<datasetNames.length;i+=40){const descToken=await credential(aid,datasetNames.map(d=>registry[d].scope));for(const d of datasetNames.slice(i,i+40)){const desc=await request("v2/datasets/"+d,descToken.token,200);assert.equal(desc.scope,registry[d].scope);assert.deepEqual(desc.fields.map(f=>f.id),registry[d].fields.map(f=>f.id));}}
+ const longDataset="activity_exercise_summaries";
+ assert.ok(longDataset.length>24);
+ const audit=await db.integrationAccessEvent.findFirst({where:{credentialId:{in:credentials},dataset:longDataset}});
+ assert.ok(audit,"Full long dataset name must be persisted in integration access audit");
  await db.bodyAnalysis.createMany({data:[{athleteId:aid,testDate:new Date("2026-12-01"),device:"A",values:{weight:80,notes:"hidden"},createdBy:a.id,updatedBy:a.id},{athleteId:bid,testDate:new Date("2026-12-01"),device:"B",values:{weight:99},createdBy:b.id,updatedBy:b.id}]});
  const manual=await request("v2/query",live.token,200,{...q,dataset:"body_composition",fields:["weight"]});assert.deepEqual(manual.rows,[{weight:80}]);await request("v2/query",live.token,403,q);
  await db.integrationCredential.update({where:{id:v2.id},data:{revokedAt:new Date()}});await request("v2/status",v2.token,401);
