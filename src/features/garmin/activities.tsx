@@ -40,14 +40,14 @@ export function ActivitySummary({ row, data = row.data, compact = false }: { row
   const group = row.groupKey ?? "other", speed = num(at(data,"averageSpeed"));
   const fields: [string, string | number | null, string][] = [
     ["مدت",row.duration === null ? null : duration(row.duration),""],
-    ...(group === "gym" ? [] : [["مسافت",row.distance === null ? null : number(row.distance/(group === "swimming" ? 1 : 1000)),group === "swimming" ? "m" : "km"] as [string,string|null,string]]),
+    ...(group === "gym" && !(row.distance !== null && row.distance > 0) ? [] : [["مسافت",row.distance === null ? null : number(row.distance/(group === "swimming" ? 1 : 1000)),group === "swimming" ? "m" : "km"] as [string,string|null,string]]),
     ...(group === "running" || group === "swimming" ? [["ریتم",pace(speed,group === "swimming" ? 100 : 1000),group === "swimming" ? "min/100m" : "min/km"] as [string,string|null,string]] : []),
     ...(group === "cycling" ? [["سرعت",speed === null ? null : number(speed*3.6),"km/h"],["توان",num(at(data,"averagePower")),"W"]] as [string,string|number|null,string][] : []),
     ...(group === "gym" ? [["ست",num(at(data,"totalSets")),""],["تکرار",num(at(data,"totalReps")),""],["انرژی",num(at(data,"calories")),"kcal"]] as [string,number|null,string][] : []),
     ...(group === "swimming" ? [["SWOLF",num(at(data,"averageSWOLF")),""]] as [string,number|null,string][] : []),
     ["ضربان",num(at(data,"averageHR")),"bpm"],
   ];
-  if (!compact && group !== "gym") [fields[0], fields[1]] = [fields[1], fields[0]];
+  if (!compact && fields[1]?.[0] === "مسافت") [fields[0], fields[1]] = [fields[1], fields[0]];
   const available = fields.filter(([label, value]) => value !== null &&
     (!compact || ["مدت", "مسافت", "ریتم", "سرعت"].includes(label)));
   if (!available.length) return compact ? null : <p className="muted">اندازه‌گیری خلاصه ثبت نشده است.</p>;
@@ -200,12 +200,14 @@ export async function ActivityDetail({ access, id, query }: { access: AnalyticsA
   const linkQuery = (values: Record<string, string>) => "?" + new URLSearchParams({ ...values, ...(context ? { context } : {}) });
   const backHref = context ? "/activities?" + new URLSearchParams(context) : "/activities";
   const actual = list(at(decoded?.data, "recordMesgs"));
+  const availableFitMetrics = Object.entries(fitMetrics).filter(([key])=>actual.some(sample=>typeof at(sample,key)==="number"));
   const childIds = list(at(detail?.data, "metadataDTO.childIds")).map(String);
   const related = [...children].sort((a, b) => {
     const order = (value: string) => childIds.includes(value) ? childIds.indexOf(value) : childIds.length;
     return order(a.sourceKey) - order(b.sourceKey);
   });
   const exactType = summary?.typeKey ?? row.typeKey;
+  const metricSections = recordedMetricSections(metrics);
   const originalName = activityNameOf(summary ?? row);
   const local = at(row.data, "startTimeLocal") ?? at(row.data, "summaryDTO.startTimeLocal");
   const sections = [
@@ -221,13 +223,9 @@ export async function ActivityDetail({ access, id, query }: { access: AnalyticsA
         {activityTypeLabel(exactType)} · {detail ? "جزئیات ثبت‌شده در دسترس است" : "خلاصه موجود است؛ جزئیات هنوز دریافت نشده"}
         {typeof local === "string" && <> · زمان محلی منبع <bdi>{local}</bdi></>}
       </p></Panel>
-      {sportSections(group).map(([title,keys])=>{
-        const available=keys.filter(key=>metrics[key]!=null);
-        return available.length ? <details key={title} className="panel v3-detail-disclosure"><summary>{title}</summary>
-          <div className="garmin-grid">{available.map(key=><MetricCard key={key} metric={activity[key]} value={metrics[key]}/>)}</div>
-        </details>:null;
-      })}
-      <details className="panel v3-detail-disclosure"><summary>سایر شاخص‌های ثبت‌شده</summary><div className="garmin-grid">{Object.entries(activity).filter(([key])=>metrics[key]!=null && !sportSections(group).some(([,keys])=>keys.includes(key as keyof typeof activity))).map(([key,metric])=><MetricCard key={key} metric={metric} value={metrics[key]}/>)}</div></details>
+      {metricSections.map(([title,keys])=><details key={title} className="panel v3-detail-disclosure"><summary>{title}</summary>
+        <div className="garmin-grid">{keys.map(key=><MetricCard key={key} metric={activity[key]} value={metrics[key]}/>)}</div>
+      </details>)}
       {(related.length > 0 || childIds.length > 0 || row.parentId) && <Panel title="بخش‌های چندورزشی">
         {row.parentId && <Link href={"/activities/" + row.parentId}>فعالیت اصلی</Link>}
         {related.map(child => <ActivityLink key={child.sourceKey} row={child} context={context}/>)}
@@ -236,13 +234,13 @@ export async function ActivityDetail({ access, id, query }: { access: AnalyticsA
       </Panel>}
     </>}
     {tab === "charts" && (actual.length ? <>{allowRaw&&<LocalTrack records={actual}/>}<div className="garmin-grid">
-      {Object.entries(fitMetrics).filter(([key])=>actual.some(sample=>typeof at(sample,key)==="number")).map(([key, metric]) => {
+      {availableFitMetrics.map(([key, metric]) => {
         const speed = key === "speed" || key === "enhancedSpeed", paced = group === "running" || group === "swimming";
         const shown: Metric = speed ? [paced?"ریتم":"سرعت",metric[1],"تبدیل سرعت ثبت‌شده بر حسب متر بر ثانیه",paced?group==="swimming"?"min/100m":"min/km":"km/h"] : metric;
         const points=activitySeries(actual,key).map(p=>({...p,y:!speed||p.y===null?p.y:paced?p.y>0?(group==="swimming"?100:1000)/p.y/60:null:p.y*3.6}));
         return <Series key={key} metric={shown} points={visualSamples(points).map(p=>({...p,label:timeLabel(new Date(p.x))}))} sourceHref={points.length>1000?linkQuery({tab:"samples",metric:key,...(allowRaw && file?{file:file.hash}:{})}):undefined}/>;
       })}
-    </div></> : <p className="panel">نمونه‌های زمانی FIT در دسترس نیستند.</p>)}
+    </div>{!availableFitMetrics.length && <p className="panel">برای نمونه‌های ثبت‌شده نمودار استاندارد تعریف نشده است.{allowRaw && <> <Link href={linkQuery({tab:"raw",...(file?{file:file.hash}:{})})}>اطلاعات کامل</Link></>}</p>}</> : <p className="panel">نمونه‌های زمانی FIT در دسترس نیستند.</p>)}
     {tab === "samples" && (()=>{
       const key=param(query,"metric")??"heartRate",definition=Object.hasOwn(fitMetrics,key)?fitMetrics[key as keyof typeof fitMetrics]:null;
       if(!definition)return <p className="panel">شاخص انتخاب‌شده معتبر نیست.</p>;
@@ -300,13 +298,26 @@ export async function ActivityDetail({ access, id, query }: { access: AnalyticsA
   </>;
 }
 
-function sportSections(group: string | null): [string, (keyof typeof activity)[]][] {
-  const shared: [string, (keyof typeof activity)[]][] = [["قلب و اثر تمرین",["averageHR","maxHR","trainingEffect","anaerobicTrainingEffect","activityTrainingLoad"]]];
-  if(group === "running") return [["دینامیک دویدن",["averageRunCadence","strideLength","groundContactTime","verticalOscillation","verticalRatio","groundContactBalanceLeft"]],["مسیر و ارتفاع",["elevationGain","elevationLoss"]],...shared];
-  if(group === "cycling") return [["توان و کادنس",["averagePower","maxPower","normalizedPower","intensityFactor","trainingStressScore","averageBikeCadence"]],["ارتفاع",["elevationGain","elevationLoss"]],...shared];
-  if(group === "swimming") return [["کارایی و طول‌های شنا",["averageSWOLF","poolLength","numberOfActiveLengths","totalNumberOfStrokes","averageSwimCadence"]],...shared];
-  if(group === "gym") return [["ست‌ها و تکرارها",["totalSets","totalReps","calories"]],...shared];
-  return shared;
+// The source's actual measurements determine which sections are visible, not a
+// four-sport allowlist. Exact activity identity is kept separately from metric layout.
+function recordedMetricSections(metrics: Record<string, Value>): [string, (keyof typeof activity)[]][] {
+  type Key = keyof typeof activity;
+  const groups: [string, Key[]][] = [
+    ["زمان، مسافت و سرعت",["duration","movingDuration","elapsedDuration","distance","averageSpeed","maxSpeed","avgGradeAdjustedSpeed"]],
+    ["ضربان قلب و اثر تمرین",["averageHR","maxHR","minHR","trainingEffect","anaerobicTrainingEffect","activityTrainingLoad","trainingEffectLabel","lactateThresholdHeartRate"]],
+    ["دینامیک دویدن",["averageRunCadence","maxRunCadence","strideLength","groundContactTime","verticalOscillation","verticalRatio","groundContactBalanceLeft"]],
+    ["توان و رکاب‌زدن",["averagePower","maxPower","normalizedPower","intensityFactor","trainingStressScore","averageBikeCadence","maxBikeCadence","totalWork","seatedTime","standingTime"]],
+    ["شنا و حرکت دست یا پارو",["averageSWOLF","poolLength","numberOfActiveLengths","totalNumberOfStrokes","averageSwimCadence","maxSwimCadence","averageStrokeCadence","averageStrokeDistance"]],
+    ["ست‌ها و تکرارها",["totalSets","totalReps"]],
+    ["ارتفاع و عمق",["elevationGain","elevationLoss","avgVerticalSpeed","maxDepth","bottomTime"]],
+    ["انرژی، شرایط و احساس تمرین",["calories","averageTemperature","waterEstimated","perceivedWorkoutEffort","directWorkoutFeel","differenceStress"]],
+  ];
+  const assigned = new Set(groups.flatMap(([,keys])=>keys));
+  groups.push(["سایر شاخص‌های ثبت‌شده",(Object.keys(activity) as Key[]).filter(key=>!assigned.has(key))]);
+  return groups.map(([title,keys]):[string,Key[]]=>[title,keys.filter(key=>{
+    const value = metrics[key];
+    return typeof value === "number" && Number.isFinite(value) || typeof value === "string" && value.trim().length > 0;
+  })]).filter(([,keys])=>keys.length>0);
 }
 
 function LapTable({values,title}:{values:Value[];title:string}) {
