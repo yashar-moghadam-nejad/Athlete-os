@@ -212,7 +212,7 @@ export async function ActivityDetail({ access, id, query }: { access: AnalyticsA
     ["overview", "خلاصه"], ["charts", "نمودارها"], ["laps", "دورها و ست‌ها"],
     ["effort", "شدت تمرین"], ["raw", "اطلاعات کامل"],
   ].filter(([key])=>key!=="raw" || allowRaw);
-  return <><Link className="v3-back" href={backHref} prefetch={false}>بازگشت به تمرینات</Link><PageHeading title={activityTypeLabel(exactType)} description={[originalName,exactType,row.occurredAt ? timeLabel(row.occurredAt) : null].filter(Boolean).join(" · ")} action={access.owner ? <ActivityShare athleteId={access.athleteId} activityId={id}/> : undefined}/>
+  return <><Link className="v3-back" href={backHref} prefetch={false}>بازگشت به تمرینات</Link><PageHeading title={originalName ?? activityTypeLabel(exactType)} description={[activityTypeLabel(exactType),exactType,row.occurredAt ? timeLabel(row.occurredAt) : null].filter(Boolean).join(" · ")} action={access.owner ? <ActivityShare athleteId={access.athleteId} activityId={id}/> : undefined}/>
     {tab === "overview" && <ActivitySummary row={summary ?? row} data={metrics}/>}
     <nav className="garmin-tabs" aria-label="جزئیات فعالیت">{sections.map(([key, label]) =>
       <Link key={key} className="button" href={linkQuery({tab:key,...(requestedHash && file ? {file:file.hash} : {})})} prefetch={false}
