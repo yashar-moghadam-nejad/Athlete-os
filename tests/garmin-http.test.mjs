@@ -115,14 +115,27 @@ try {
     ["910", "hiking", "outdoor", "Fixture Hiking Exact"],
     ["911", "treadmill_running", "running", "Fixture Child Exact"],
   ];
+  const recordedFields = {
+    "901": {averageRunCadence: 171}, "902": {averageRunCadence: 165, averageHR: 154},
+    "903": {averagePower: 183}, "904": {averageBikeCadence: 82},
+    "905": {averageSWOLF: 42, poolLength: 25}, "906": {averageStrokeDistance: 1.4},
+    "907": {totalSets: 12, totalReps: 90}, "908": {averageHR: 91},
+    "909": {averageSpeed: 1.3}, "910": {elevationGain: 320},
+  };
   await db.garminRecord.createMany({data:exactFixtures.map(([sourceKey,typeKey,groupKey,activityName])=>({
-    ...seed,sourceKey,typeKey,groupKey,dataset:"activity",duration:600,distance:1000,data:{activityName},
+    ...seed,sourceKey,typeKey,groupKey,dataset:"activity",duration:600,distance:1000,data:{activityName,...recordedFields[sourceKey]},
     ...(sourceKey==="911"?{parentId:"901"}:{})
   }))});
   await db.garminRecord.createMany({data:[
     {...seed,dataset:"catalog",sourceKey:"running",date:null,data:{key:"running"}},
     {...seed,dataset:"catalog",sourceKey:"treadmill_running",date:null,data:{key:"treadmill_running",parent:"running"}}
   ]});
+  await db.garminRecord.create({data:{...seed,dataset:"detail",sourceKey:"902",data:{summaryDTO:{averageRunCadence:null,averageHR:155}}}});
+  const expectedSections = {
+    "901":"دینامیک دویدن", "902":"دینامیک دویدن", "903":"توان و رکاب‌زدن", "904":"توان و رکاب‌زدن",
+    "905":"شنا و حرکت دست یا پارو", "906":"شنا و حرکت دست یا پارو", "907":"ست‌ها و تکرارها",
+    "908":"ضربان قلب و اثر تمرین", "909":"زمان، مسافت و سرعت", "910":"ارتفاع و عمق",
+  };
   for (const [sourceKey,typeKey,,activityName] of exactFixtures.slice(0,-1)) {
     const response = await own("/activities?range=all&type="+typeKey);
     assert.equal(response.status,200);
@@ -133,7 +146,15 @@ try {
     }
     const detail = await own("/activities/"+sourceKey);
     assert.equal(detail.status,200);
-    assert.ok((await detail.text()).includes(typeKey));
+    const detailHtml = await detail.text();
+    assert.ok(detailHtml.includes(typeKey));
+    assert.ok(detailHtml.includes(expectedSections[sourceKey]), sourceKey+" missing recorded section");
+    if (sourceKey==="902") {
+      assert.match(detailHtml,/کادنس متوسط دویدن/);
+      assert.doesNotMatch(detailHtml,/ست‌ها و تکرارها/);
+    }
+    if (sourceKey==="908") assert.doesNotMatch(detailHtml,/ست‌ها و تکرارها/);
+    assert.doesNotMatch(detailHtml,/سایر شاخص‌های ثبت‌شده/);
   }
   const unknown = await (await own("/activities?type=unseen_future_sport")).text();
   assert.match(unknown,/Synthetic future activity/);
@@ -142,6 +163,7 @@ try {
   assert.doesNotMatch(missing,/Synthetic future activity/);
   await db.garminRecord.deleteMany({where:{athleteId,OR:[
     {dataset:"activity",sourceKey:{in:exactFixtures.map(row=>row[0])}},
+    {dataset:"detail",sourceKey:"902"},
     {dataset:"catalog",sourceKey:{in:["running","treadmill_running"]}}
   ]}});
 
