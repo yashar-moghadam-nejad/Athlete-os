@@ -239,6 +239,6 @@ jobs:
       - run: npm ci
       - run: npm run db:generate
       - run: node scripts/validate-api-coverage.mjs
-      - run: node --test tests/api-coverage.test.mjs tests/v6-body-projection.test.mjs tests/v6-query.test.mjs tests/v6-contract.test.mjs tests/v6-shape.test.mjs
+      - run: node --test tests/api-coverage.test.mjs tests/v6-body-projection.test.mjs tests/v6-query.test.mjs tests/v6-contract.test.mjs tests/v6-shape.test.mjs scripts/provider-shape-classify-portable.test.mjs
       - name: V6 release coverage (runtime, scope, OpenAPI and inventory)
         run: node scripts/validate-api-coverage.mjs --release

@@ -1318,6 +1318,1557 @@ const providerFields:Record<string,Field[]> = {
     }
   ]
 };
+// Reviewed scalar additions from the owner-local normalized shape audit.
+const auditedProviderFields:Record<string,Field[]> = {
+  "activities": [
+    {
+      "id": "activeLengths",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported active Lengths; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.activeLengths",
+      "nullable": true
+    },
+    {
+      "id": "activeSets",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported active Sets; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.activeSets",
+      "nullable": true
+    },
+    {
+      "id": "aerobicTrainingEffect",
+      "type": "number",
+      "unit": null,
+      "definition": "Provider-reported aerobic Training Effect; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.aerobicTrainingEffect",
+      "nullable": true
+    },
+    {
+      "id": "autoCalcCalories",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported auto Calc Calories; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.autoCalcCalories",
+      "nullable": true
+    },
+    {
+      "id": "averageRunningCadenceInStepsPerMinute",
+      "type": "number",
+      "unit": "spm",
+      "definition": "Provider-reported average Running Cadence In Steps Per Minute; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.averageRunningCadenceInStepsPerMinute",
+      "nullable": true
+    },
+    {
+      "id": "averageSwimCadenceInStrokesPerMinute",
+      "type": "number",
+      "unit": "spm",
+      "definition": "Provider-reported average Swim Cadence In Strokes Per Minute; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.averageSwimCadenceInStrokesPerMinute",
+      "nullable": true
+    },
+    {
+      "id": "averageSwolf",
+      "type": "number",
+      "unit": null,
+      "definition": "Provider-reported average Swolf; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.averageSwolf",
+      "nullable": true
+    },
+    {
+      "id": "avgElevation",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported avg Elevation; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.avgElevation",
+      "nullable": true
+    },
+    {
+      "id": "avgGroundContactTime",
+      "type": "number",
+      "unit": "ms",
+      "definition": "Provider-reported avg Ground Contact Time; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.avgGroundContactTime",
+      "nullable": true
+    },
+    {
+      "id": "avgPower",
+      "type": "number",
+      "unit": "W",
+      "definition": "Provider-reported avg Power; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.avgPower",
+      "nullable": true
+    },
+    {
+      "id": "avgStrokes",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported avg Strokes; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.avgStrokes",
+      "nullable": true
+    },
+    {
+      "id": "avgVerticalRatio",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported avg Vertical Ratio; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.avgVerticalRatio",
+      "nullable": true
+    },
+    {
+      "id": "bmrCalories",
+      "type": "number",
+      "unit": "kcal",
+      "definition": "Provider-reported bmr Calories; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.bmrCalories",
+      "nullable": true
+    },
+    {
+      "id": "decoDive",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported deco Dive; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.decoDive",
+      "nullable": true
+    },
+    {
+      "id": "differenceBodyBattery",
+      "type": "number",
+      "unit": null,
+      "definition": "Provider-reported difference Body Battery; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.differenceBodyBattery",
+      "nullable": true
+    },
+    {
+      "id": "elevationCorrected",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported elevation Corrected; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.elevationCorrected",
+      "nullable": true
+    },
+    {
+      "id": "isAutoCalcCalories",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported is Auto Calc Calories; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.isAutoCalcCalories",
+      "nullable": true
+    },
+    {
+      "id": "isDecoDive",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported is Deco Dive; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.isDecoDive",
+      "nullable": true
+    },
+    {
+      "id": "isElevationCorrected",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported is Elevation Corrected; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.isElevationCorrected",
+      "nullable": true
+    },
+    {
+      "id": "isManualActivity",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported is Manual Activity; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.isManualActivity",
+      "nullable": true
+    },
+    {
+      "id": "isParent",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported is Parent; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.isParent",
+      "nullable": true
+    },
+    {
+      "id": "isPR",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported is PR; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.isPR",
+      "nullable": true
+    },
+    {
+      "id": "lapCount",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported lap Count; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.lapCount",
+      "nullable": true
+    },
+    {
+      "id": "manualActivity",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported manual Activity; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.manualActivity",
+      "nullable": true
+    },
+    {
+      "id": "maxElevation",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported max Elevation; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.maxElevation",
+      "nullable": true
+    },
+    {
+      "id": "maxRunningCadenceInStepsPerMinute",
+      "type": "number",
+      "unit": "spm",
+      "definition": "Provider-reported max Running Cadence In Steps Per Minute; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.maxRunningCadenceInStepsPerMinute",
+      "nullable": true
+    },
+    {
+      "id": "maxTemperature",
+      "type": "number",
+      "unit": "°C",
+      "definition": "Provider-reported max Temperature; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.maxTemperature",
+      "nullable": true
+    },
+    {
+      "id": "maxVerticalSpeed",
+      "type": "number",
+      "unit": "m/s",
+      "definition": "Provider-reported max Vertical Speed; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.maxVerticalSpeed",
+      "nullable": true
+    },
+    {
+      "id": "minElevation",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported min Elevation; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.minElevation",
+      "nullable": true
+    },
+    {
+      "id": "minTemperature",
+      "type": "number",
+      "unit": "°C",
+      "definition": "Provider-reported min Temperature; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.minTemperature",
+      "nullable": true
+    },
+    {
+      "id": "moderateIntensityMinutes",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported moderate Intensity Minutes; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.moderateIntensityMinutes",
+      "nullable": true
+    },
+    {
+      "id": "normPower",
+      "type": "number",
+      "unit": "W",
+      "definition": "Provider-reported norm Power; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.normPower",
+      "nullable": true
+    },
+    {
+      "id": "packWeightCalories",
+      "type": "number",
+      "unit": "kcal",
+      "definition": "Provider-reported pack Weight Calories; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.packWeightCalories",
+      "nullable": true
+    },
+    {
+      "id": "parent",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported parent; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.parent",
+      "nullable": true
+    },
+    {
+      "id": "pr",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported pr; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.pr",
+      "nullable": true
+    },
+    {
+      "id": "qualifyingDive",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported qualifying Dive; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.qualifyingDive",
+      "nullable": true
+    },
+    {
+      "id": "steps",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported steps; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.steps",
+      "nullable": true
+    },
+    {
+      "id": "strokes",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported strokes; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.strokes",
+      "nullable": true
+    },
+    {
+      "id": "vigorousIntensityMinutes",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported vigorous Intensity Minutes; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.vigorousIntensityMinutes",
+      "nullable": true
+    },
+    {
+      "id": "vO2MaxValue",
+      "type": "number",
+      "unit": "ml/kg/min",
+      "definition": "Provider-reported v O2Max Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.activity.data.vO2MaxValue",
+      "nullable": true
+    }
+  ],
+  "activity_details": [
+    {
+      "id": "record.isMultiSportParent",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported is Multi Sport Parent; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.isMultiSportParent",
+      "nullable": true
+    },
+    {
+      "id": "record.metadataDTO.autoCalcCalories",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported metadata DTO / auto Calc Calories; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.metadataDTO.autoCalcCalories",
+      "nullable": true
+    },
+    {
+      "id": "record.metadataDTO.elevationCorrected",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported metadata DTO / elevation Corrected; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.metadataDTO.elevationCorrected",
+      "nullable": true
+    },
+    {
+      "id": "record.metadataDTO.hasMultiDayActivities",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported metadata DTO / has Multi Day Activities; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.metadataDTO.hasMultiDayActivities",
+      "nullable": true
+    },
+    {
+      "id": "record.metadataDTO.hasRunPowerWindData",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported metadata DTO / has Run Power Wind Data; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.metadataDTO.hasRunPowerWindData",
+      "nullable": true
+    },
+    {
+      "id": "record.metadataDTO.isOriginal",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported metadata DTO / is Original; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.metadataDTO.isOriginal",
+      "nullable": true
+    },
+    {
+      "id": "record.metadataDTO.manualActivity",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported metadata DTO / manual Activity; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.metadataDTO.manualActivity",
+      "nullable": true
+    },
+    {
+      "id": "record.metadataDTO.personalRecord",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported metadata DTO / personal Record; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.metadataDTO.personalRecord",
+      "nullable": true
+    },
+    {
+      "id": "record.metadataDTO.runPowerWindDataEnabled",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported metadata DTO / run Power Wind Data Enabled; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.metadataDTO.runPowerWindDataEnabled",
+      "nullable": true
+    },
+    {
+      "id": "record.metadataDTO.trimmed",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported metadata DTO / trimmed; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.metadataDTO.trimmed",
+      "nullable": true
+    },
+    {
+      "id": "activeSets",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported active Sets; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.activeSets",
+      "nullable": true
+    },
+    {
+      "id": "averageMovingSpeed",
+      "type": "number",
+      "unit": "m/s",
+      "definition": "Provider-reported average Moving Speed; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.averageMovingSpeed",
+      "nullable": true
+    },
+    {
+      "id": "averageStrokes",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported average Strokes; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.averageStrokes",
+      "nullable": true
+    },
+    {
+      "id": "avgElevation",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported avg Elevation; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.avgElevation",
+      "nullable": true
+    },
+    {
+      "id": "beginPotentialStamina",
+      "type": "number",
+      "unit": null,
+      "definition": "Provider-reported begin Potential Stamina; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.beginPotentialStamina",
+      "nullable": true
+    },
+    {
+      "id": "bmrCalories",
+      "type": "number",
+      "unit": "kcal",
+      "definition": "Provider-reported bmr Calories; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.bmrCalories",
+      "nullable": true
+    },
+    {
+      "id": "differenceBodyBattery",
+      "type": "number",
+      "unit": null,
+      "definition": "Provider-reported difference Body Battery; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.differenceBodyBattery",
+      "nullable": true
+    },
+    {
+      "id": "directWorkoutComplianceScore",
+      "type": "number",
+      "unit": null,
+      "definition": "Provider-reported direct Workout Compliance Score; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.directWorkoutComplianceScore",
+      "nullable": true
+    },
+    {
+      "id": "directWorkoutRpe",
+      "type": "number",
+      "unit": null,
+      "definition": "Provider-reported direct Workout Rpe; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.directWorkoutRpe",
+      "nullable": true
+    },
+    {
+      "id": "endPotentialStamina",
+      "type": "number",
+      "unit": null,
+      "definition": "Provider-reported end Potential Stamina; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.endPotentialStamina",
+      "nullable": true
+    },
+    {
+      "id": "impactLoad",
+      "type": "number",
+      "unit": null,
+      "definition": "Provider-reported impact Load; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.impactLoad",
+      "nullable": true
+    },
+    {
+      "id": "maxElevation",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported max Elevation; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.maxElevation",
+      "nullable": true
+    },
+    {
+      "id": "maxTemperature",
+      "type": "number",
+      "unit": "°C",
+      "definition": "Provider-reported max Temperature; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.maxTemperature",
+      "nullable": true
+    },
+    {
+      "id": "maxVerticalSpeed",
+      "type": "number",
+      "unit": "m/s",
+      "definition": "Provider-reported max Vertical Speed; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.maxVerticalSpeed",
+      "nullable": true
+    },
+    {
+      "id": "minAvailableStamina",
+      "type": "number",
+      "unit": null,
+      "definition": "Provider-reported min Available Stamina; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.minAvailableStamina",
+      "nullable": true
+    },
+    {
+      "id": "minElevation",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported min Elevation; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.minElevation",
+      "nullable": true
+    },
+    {
+      "id": "minPower",
+      "type": "number",
+      "unit": "W",
+      "definition": "Provider-reported min Power; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.minPower",
+      "nullable": true
+    },
+    {
+      "id": "minTemperature",
+      "type": "number",
+      "unit": "°C",
+      "definition": "Provider-reported min Temperature; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.minTemperature",
+      "nullable": true
+    },
+    {
+      "id": "moderateIntensityMinutes",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported moderate Intensity Minutes; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.moderateIntensityMinutes",
+      "nullable": true
+    },
+    {
+      "id": "packWeightCalories",
+      "type": "number",
+      "unit": "kcal",
+      "definition": "Provider-reported pack Weight Calories; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.packWeightCalories",
+      "nullable": true
+    },
+    {
+      "id": "recoveryHeartRate",
+      "type": "number",
+      "unit": "bpm",
+      "definition": "Provider-reported recovery Heart Rate; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.recoveryHeartRate",
+      "nullable": true
+    },
+    {
+      "id": "steps",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported steps; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.steps",
+      "nullable": true
+    },
+    {
+      "id": "totalExerciseReps",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported total Exercise Reps; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.totalExerciseReps",
+      "nullable": true
+    },
+    {
+      "id": "vigorousIntensityMinutes",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported vigorous Intensity Minutes; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.summaryDTO.vigorousIntensityMinutes",
+      "nullable": true
+    }
+  ],
+  "activity_splits": [
+    {
+      "id": "averageElevationGain",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported average Elevation Gain; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].averageElevationGain",
+      "nullable": true
+    },
+    {
+      "id": "averageHR",
+      "type": "number",
+      "unit": "bpm",
+      "definition": "Provider-reported average HR; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].averageHR",
+      "nullable": true
+    },
+    {
+      "id": "averageMovingSpeed",
+      "type": "number",
+      "unit": "m/s",
+      "definition": "Provider-reported average Moving Speed; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].averageMovingSpeed",
+      "nullable": true
+    },
+    {
+      "id": "averagePower",
+      "type": "number",
+      "unit": "W",
+      "definition": "Provider-reported average Power; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].averagePower",
+      "nullable": true
+    },
+    {
+      "id": "averageRunCadence",
+      "type": "number",
+      "unit": "spm",
+      "definition": "Provider-reported average Run Cadence; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].averageRunCadence",
+      "nullable": true
+    },
+    {
+      "id": "averageSpeed",
+      "type": "number",
+      "unit": "m/s",
+      "definition": "Provider-reported average Speed; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].averageSpeed",
+      "nullable": true
+    },
+    {
+      "id": "averageTemperature",
+      "type": "number",
+      "unit": "°C",
+      "definition": "Provider-reported average Temperature; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].averageTemperature",
+      "nullable": true
+    },
+    {
+      "id": "avgGradeAdjustedSpeed",
+      "type": "number",
+      "unit": "m/s",
+      "definition": "Provider-reported avg Grade Adjusted Speed; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].avgGradeAdjustedSpeed",
+      "nullable": true
+    },
+    {
+      "id": "avgVerticalSpeed",
+      "type": "number",
+      "unit": "m/s",
+      "definition": "Provider-reported avg Vertical Speed; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].avgVerticalSpeed",
+      "nullable": true
+    },
+    {
+      "id": "bmrCalories",
+      "type": "number",
+      "unit": "kcal",
+      "definition": "Provider-reported bmr Calories; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].bmrCalories",
+      "nullable": true
+    },
+    {
+      "id": "calories",
+      "type": "number",
+      "unit": "kcal",
+      "definition": "Provider-reported calories; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].calories",
+      "nullable": true
+    },
+    {
+      "id": "distance",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported distance; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].distance",
+      "nullable": true
+    },
+    {
+      "id": "elapsedDuration",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported elapsed Duration; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].elapsedDuration",
+      "nullable": true
+    },
+    {
+      "id": "elevationGain",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported elevation Gain; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].elevationGain",
+      "nullable": true
+    },
+    {
+      "id": "elevationLoss",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported elevation Loss; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].elevationLoss",
+      "nullable": true
+    },
+    {
+      "id": "groundContactTime",
+      "type": "number",
+      "unit": "ms",
+      "definition": "Provider-reported ground Contact Time; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].groundContactTime",
+      "nullable": true
+    },
+    {
+      "id": "maxDistance",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported max Distance; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].maxDistance",
+      "nullable": true
+    },
+    {
+      "id": "maxDistanceWithPrecision",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported max Distance With Precision; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].maxDistanceWithPrecision",
+      "nullable": true
+    },
+    {
+      "id": "maxElevationGain",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported max Elevation Gain; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].maxElevationGain",
+      "nullable": true
+    },
+    {
+      "id": "maxHR",
+      "type": "number",
+      "unit": "bpm",
+      "definition": "Provider-reported max HR; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].maxHR",
+      "nullable": true
+    },
+    {
+      "id": "maxPower",
+      "type": "number",
+      "unit": "W",
+      "definition": "Provider-reported max Power; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].maxPower",
+      "nullable": true
+    },
+    {
+      "id": "maxRunCadence",
+      "type": "number",
+      "unit": "spm",
+      "definition": "Provider-reported max Run Cadence; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].maxRunCadence",
+      "nullable": true
+    },
+    {
+      "id": "maxSpeed",
+      "type": "number",
+      "unit": "m/s",
+      "definition": "Provider-reported max Speed; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].maxSpeed",
+      "nullable": true
+    },
+    {
+      "id": "maxTemperature",
+      "type": "number",
+      "unit": "°C",
+      "definition": "Provider-reported max Temperature; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].maxTemperature",
+      "nullable": true
+    },
+    {
+      "id": "minHR",
+      "type": "number",
+      "unit": "bpm",
+      "definition": "Provider-reported min HR; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].minHR",
+      "nullable": true
+    },
+    {
+      "id": "minTemperature",
+      "type": "number",
+      "unit": "°C",
+      "definition": "Provider-reported min Temperature; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].minTemperature",
+      "nullable": true
+    },
+    {
+      "id": "movingDuration",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported moving Duration; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].movingDuration",
+      "nullable": true
+    },
+    {
+      "id": "noOfSplits",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported no Of Splits; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].noOfSplits",
+      "nullable": true
+    },
+    {
+      "id": "normalizedPower",
+      "type": "number",
+      "unit": "W",
+      "definition": "Provider-reported normalized Power; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].normalizedPower",
+      "nullable": true
+    },
+    {
+      "id": "totalExerciseReps",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported total Exercise Reps; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].totalExerciseReps",
+      "nullable": true
+    },
+    {
+      "id": "verticalRatio",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported vertical Ratio; no unit conversion or inferred values.",
+      "source": "GarminRecord.detail.data.splitSummaries[].verticalRatio",
+      "nullable": true
+    }
+  ],
+  "daily_health": [
+    {
+      "id": "activeSeconds",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported active Seconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.activeSeconds",
+      "nullable": true
+    },
+    {
+      "id": "activityStressPercentage",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported activity Stress Percentage; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.activityStressPercentage",
+      "nullable": true
+    },
+    {
+      "id": "averageMonitoringEnvironmentAltitude",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported average Monitoring Environment Altitude; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.averageMonitoringEnvironmentAltitude",
+      "nullable": true
+    },
+    {
+      "id": "averageSpo2",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported average Spo2; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.averageSpo2",
+      "nullable": true
+    },
+    {
+      "id": "bodyBatteryAtWakeTime",
+      "type": "number",
+      "unit": "0–100",
+      "definition": "Provider-reported body Battery At Wake Time; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.bodyBatteryAtWakeTime",
+      "nullable": true
+    },
+    {
+      "id": "bodyBatteryChargedValue",
+      "type": "number",
+      "unit": "0–100",
+      "definition": "Provider-reported body Battery Charged Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.bodyBatteryChargedValue",
+      "nullable": true
+    },
+    {
+      "id": "bodyBatteryDrainedValue",
+      "type": "number",
+      "unit": "0–100",
+      "definition": "Provider-reported body Battery Drained Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.bodyBatteryDrainedValue",
+      "nullable": true
+    },
+    {
+      "id": "bodyBatteryDuringSleep",
+      "type": "number",
+      "unit": "0–100",
+      "definition": "Provider-reported body Battery During Sleep; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.bodyBatteryDuringSleep",
+      "nullable": true
+    },
+    {
+      "id": "bodyBatteryHighestValue",
+      "type": "number",
+      "unit": "0–100",
+      "definition": "Provider-reported body Battery Highest Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.bodyBatteryHighestValue",
+      "nullable": true
+    },
+    {
+      "id": "bodyBatteryLowestValue",
+      "type": "number",
+      "unit": "0–100",
+      "definition": "Provider-reported body Battery Lowest Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.bodyBatteryLowestValue",
+      "nullable": true
+    },
+    {
+      "id": "bodyBatteryMostRecentValue",
+      "type": "number",
+      "unit": "0–100",
+      "definition": "Provider-reported body Battery Most Recent Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.bodyBatteryMostRecentValue",
+      "nullable": true
+    },
+    {
+      "id": "dailyStepGoal",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported daily Step Goal; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.dailyStepGoal",
+      "nullable": true
+    },
+    {
+      "id": "durationInMilliseconds",
+      "type": "number",
+      "unit": "ms",
+      "definition": "Provider-reported duration In Milliseconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.durationInMilliseconds",
+      "nullable": true
+    },
+    {
+      "id": "floorsAscended",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported floors Ascended; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.floorsAscended",
+      "nullable": true
+    },
+    {
+      "id": "floorsAscendedInMeters",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported floors Ascended In Meters; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.floorsAscendedInMeters",
+      "nullable": true
+    },
+    {
+      "id": "floorsDescended",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported floors Descended; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.floorsDescended",
+      "nullable": true
+    },
+    {
+      "id": "floorsDescendedInMeters",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported floors Descended In Meters; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.floorsDescendedInMeters",
+      "nullable": true
+    },
+    {
+      "id": "highestRespirationValue",
+      "type": "number",
+      "unit": "brpm",
+      "definition": "Provider-reported highest Respiration Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.highestRespirationValue",
+      "nullable": true
+    },
+    {
+      "id": "highlyActiveSeconds",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported highly Active Seconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.highlyActiveSeconds",
+      "nullable": true
+    },
+    {
+      "id": "highStressPercentage",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported high Stress Percentage; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.highStressPercentage",
+      "nullable": true
+    },
+    {
+      "id": "includesActivityData",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported includes Activity Data; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.includesActivityData",
+      "nullable": true
+    },
+    {
+      "id": "includesCalorieConsumedData",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported includes Calorie Consumed Data; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.includesCalorieConsumedData",
+      "nullable": true
+    },
+    {
+      "id": "includesWellnessData",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported includes Wellness Data; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.includesWellnessData",
+      "nullable": true
+    },
+    {
+      "id": "intensityMinutesGoal",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported intensity Minutes Goal; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.intensityMinutesGoal",
+      "nullable": true
+    },
+    {
+      "id": "lastSevenDaysAvgRestingHeartRate",
+      "type": "number",
+      "unit": "bpm",
+      "definition": "Provider-reported last Seven Days Avg Resting Heart Rate; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.lastSevenDaysAvgRestingHeartRate",
+      "nullable": true
+    },
+    {
+      "id": "latestRespirationValue",
+      "type": "number",
+      "unit": "brpm",
+      "definition": "Provider-reported latest Respiration Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.latestRespirationValue",
+      "nullable": true
+    },
+    {
+      "id": "latestSpo2",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported latest Spo2; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.latestSpo2",
+      "nullable": true
+    },
+    {
+      "id": "lowestRespirationValue",
+      "type": "number",
+      "unit": "brpm",
+      "definition": "Provider-reported lowest Respiration Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.lowestRespirationValue",
+      "nullable": true
+    },
+    {
+      "id": "lowestSpo2",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported lowest Spo2; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.lowestSpo2",
+      "nullable": true
+    },
+    {
+      "id": "lowStressPercentage",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported low Stress Percentage; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.lowStressPercentage",
+      "nullable": true
+    },
+    {
+      "id": "maxAvgHeartRate",
+      "type": "number",
+      "unit": "bpm",
+      "definition": "Provider-reported max Avg Heart Rate; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.maxAvgHeartRate",
+      "nullable": true
+    },
+    {
+      "id": "maxStressLevel",
+      "type": "number",
+      "unit": "0–100",
+      "definition": "Provider-reported max Stress Level; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.maxStressLevel",
+      "nullable": true
+    },
+    {
+      "id": "measurableAsleepDuration",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported measurable Asleep Duration; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.measurableAsleepDuration",
+      "nullable": true
+    },
+    {
+      "id": "measurableAwakeDuration",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported measurable Awake Duration; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.measurableAwakeDuration",
+      "nullable": true
+    },
+    {
+      "id": "mediumStressPercentage",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported medium Stress Percentage; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.mediumStressPercentage",
+      "nullable": true
+    },
+    {
+      "id": "minAvgHeartRate",
+      "type": "number",
+      "unit": "bpm",
+      "definition": "Provider-reported min Avg Heart Rate; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.minAvgHeartRate",
+      "nullable": true
+    },
+    {
+      "id": "moderateIntensityMinutes",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported moderate Intensity Minutes; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.moderateIntensityMinutes",
+      "nullable": true
+    },
+    {
+      "id": "restStressPercentage",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported rest Stress Percentage; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.restStressPercentage",
+      "nullable": true
+    },
+    {
+      "id": "sedentarySeconds",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported sedentary Seconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.sedentarySeconds",
+      "nullable": true
+    },
+    {
+      "id": "sleepingSeconds",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported sleeping Seconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.sleepingSeconds",
+      "nullable": true
+    },
+    {
+      "id": "stressDuration",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported stress Duration; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.stressDuration",
+      "nullable": true
+    },
+    {
+      "id": "stressPercentage",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported stress Percentage; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.stressPercentage",
+      "nullable": true
+    },
+    {
+      "id": "totalDistanceMeters",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported total Distance Meters; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.totalDistanceMeters",
+      "nullable": true
+    },
+    {
+      "id": "totalStressDuration",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported total Stress Duration; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.totalStressDuration",
+      "nullable": true
+    },
+    {
+      "id": "uncategorizedStressPercentage",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported uncategorized Stress Percentage; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.uncategorizedStressPercentage",
+      "nullable": true
+    },
+    {
+      "id": "userFloorsAscendedGoal",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported user Floors Ascended Goal; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.userFloorsAscendedGoal",
+      "nullable": true
+    },
+    {
+      "id": "vigorousIntensityMinutes",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported vigorous Intensity Minutes; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.vigorousIntensityMinutes",
+      "nullable": true
+    },
+    {
+      "id": "wellnessDistanceMeters",
+      "type": "number",
+      "unit": "m",
+      "definition": "Provider-reported wellness Distance Meters; no unit conversion or inferred values.",
+      "source": "GarminRecord.health.data.wellnessDistanceMeters",
+      "nullable": true
+    }
+  ],
+  "hrv": [
+    {
+      "id": "hrvSummary.baseline.lowUpper",
+      "type": "number",
+      "unit": "ms",
+      "definition": "Provider-reported hrv Summary / baseline / low Upper; no unit conversion or inferred values.",
+      "source": "GarminRecord.hrv.data.hrvSummary.baseline.lowUpper",
+      "nullable": true
+    },
+    {
+      "id": "hrvSummary.baseline.markerValue",
+      "type": "number",
+      "unit": "ms",
+      "definition": "Provider-reported hrv Summary / baseline / marker Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.hrv.data.hrvSummary.baseline.markerValue",
+      "nullable": true
+    },
+    {
+      "id": "hrvSummary.lastNight5MinHigh",
+      "type": "number",
+      "unit": "ms",
+      "definition": "Provider-reported hrv Summary / last Night5Min High; no unit conversion or inferred values.",
+      "source": "GarminRecord.hrv.data.hrvSummary.lastNight5MinHigh",
+      "nullable": true
+    }
+  ],
+  "sleep": [
+    {
+      "id": "averageSpO2HRSleep",
+      "type": "number",
+      "unit": "bpm",
+      "definition": "Provider-reported average Sp O2HRSleep; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.averageSpO2HRSleep",
+      "nullable": true
+    },
+    {
+      "id": "awakeCount",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported awake Count; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.awakeCount",
+      "nullable": true
+    },
+    {
+      "id": "deviceRemCapable",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported device Rem Capable; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.deviceRemCapable",
+      "nullable": true
+    },
+    {
+      "id": "highestRespirationValue",
+      "type": "number",
+      "unit": "brpm",
+      "definition": "Provider-reported highest Respiration Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.highestRespirationValue",
+      "nullable": true
+    },
+    {
+      "id": "highestSpO2Value",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported highest Sp O2Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.highestSpO2Value",
+      "nullable": true
+    },
+    {
+      "id": "lowestRespirationValue",
+      "type": "number",
+      "unit": "brpm",
+      "definition": "Provider-reported lowest Respiration Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.lowestRespirationValue",
+      "nullable": true
+    },
+    {
+      "id": "lowestSpO2Value",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported lowest Sp O2Value; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.lowestSpO2Value",
+      "nullable": true
+    },
+    {
+      "id": "nextSleepNeed.recommendedBedtimeEndMins",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported next Sleep Need / recommended Bedtime End Mins; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.nextSleepNeed.recommendedBedtimeEndMins",
+      "nullable": true
+    },
+    {
+      "id": "nextSleepNeed.recommendedBedtimeStartMins",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported next Sleep Need / recommended Bedtime Start Mins; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.nextSleepNeed.recommendedBedtimeStartMins",
+      "nullable": true
+    },
+    {
+      "id": "retro",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported retro; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.retro",
+      "nullable": true
+    },
+    {
+      "id": "sleepAlignment.lastSleepMidpointMins",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported sleep Alignment / last Sleep Midpoint Mins; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepAlignment.lastSleepMidpointMins",
+      "nullable": true
+    },
+    {
+      "id": "sleepAlignment.optimalSleepWindowEndMins",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported sleep Alignment / optimal Sleep Window End Mins; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepAlignment.optimalSleepWindowEndMins",
+      "nullable": true
+    },
+    {
+      "id": "sleepAlignment.optimalSleepWindowMidpointMins",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported sleep Alignment / optimal Sleep Window Midpoint Mins; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepAlignment.optimalSleepWindowMidpointMins",
+      "nullable": true
+    },
+    {
+      "id": "sleepAlignment.optimalSleepWindowStartMins",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported sleep Alignment / optimal Sleep Window Start Mins; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepAlignment.optimalSleepWindowStartMins",
+      "nullable": true
+    },
+    {
+      "id": "sleepAlignment.sleepNeedBaselineMins",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported sleep Alignment / sleep Need Baseline Mins; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepAlignment.sleepNeedBaselineMins",
+      "nullable": true
+    },
+    {
+      "id": "sleepFromDevice",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported sleep From Device; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepFromDevice",
+      "nullable": true
+    },
+    {
+      "id": "sleepNeed.recommendedBedtimeEndMins",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported sleep Need / recommended Bedtime End Mins; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepNeed.recommendedBedtimeEndMins",
+      "nullable": true
+    },
+    {
+      "id": "sleepNeed.recommendedBedtimeStartMins",
+      "type": "number",
+      "unit": "min",
+      "definition": "Provider-reported sleep Need / recommended Bedtime Start Mins; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepNeed.recommendedBedtimeStartMins",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.awakeCount.optimalEnd",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported sleep Scores / awake Count / optimal End; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.awakeCount.optimalEnd",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.awakeCount.optimalStart",
+      "type": "number",
+      "unit": "count",
+      "definition": "Provider-reported sleep Scores / awake Count / optimal Start; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.awakeCount.optimalStart",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.deepPercentage.idealEndInSeconds",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported sleep Scores / deep Percentage / ideal End In Seconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.deepPercentage.idealEndInSeconds",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.deepPercentage.idealStartInSeconds",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported sleep Scores / deep Percentage / ideal Start In Seconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.deepPercentage.idealStartInSeconds",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.deepPercentage.optimalEnd",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported sleep Scores / deep Percentage / optimal End; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.deepPercentage.optimalEnd",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.deepPercentage.optimalStart",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported sleep Scores / deep Percentage / optimal Start; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.deepPercentage.optimalStart",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.deepPercentage.value",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported sleep Scores / deep Percentage / value; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.deepPercentage.value",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.lightPercentage.idealEndInSeconds",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported sleep Scores / light Percentage / ideal End In Seconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.lightPercentage.idealEndInSeconds",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.lightPercentage.idealStartInSeconds",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported sleep Scores / light Percentage / ideal Start In Seconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.lightPercentage.idealStartInSeconds",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.lightPercentage.optimalEnd",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported sleep Scores / light Percentage / optimal End; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.lightPercentage.optimalEnd",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.lightPercentage.optimalStart",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported sleep Scores / light Percentage / optimal Start; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.lightPercentage.optimalStart",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.lightPercentage.value",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported sleep Scores / light Percentage / value; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.lightPercentage.value",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.remPercentage.idealEndInSeconds",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported sleep Scores / rem Percentage / ideal End In Seconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.remPercentage.idealEndInSeconds",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.remPercentage.idealStartInSeconds",
+      "type": "number",
+      "unit": "s",
+      "definition": "Provider-reported sleep Scores / rem Percentage / ideal Start In Seconds; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.remPercentage.idealStartInSeconds",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.remPercentage.optimalEnd",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported sleep Scores / rem Percentage / optimal End; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.remPercentage.optimalEnd",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.remPercentage.optimalStart",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported sleep Scores / rem Percentage / optimal Start; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.remPercentage.optimalStart",
+      "nullable": true
+    },
+    {
+      "id": "sleepScores.remPercentage.value",
+      "type": "number",
+      "unit": "%",
+      "definition": "Provider-reported sleep Scores / rem Percentage / value; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepScores.remPercentage.value",
+      "nullable": true
+    },
+    {
+      "id": "sleepWindowConfirmed",
+      "type": "boolean",
+      "unit": null,
+      "definition": "Provider-reported sleep Window Confirmed; no unit conversion or inferred values.",
+      "source": "GarminRecord.sleep.data.sleepWindowConfirmed",
+      "nullable": true
+    }
+  ]
+};
 const activityExtra=[...[
  field("startTimeLocal","string",null,"GarminRecord.data.startTimeLocal","Provider recorded local start, no inferred offset"),
  field("startTimeGMT","timestamp","ISO-8601","GarminRecord.occurredAt","Provider recorded UTC start"),
@@ -1327,7 +2878,7 @@ const activityExtra=[...[
 const sampleExtra=[field("activity_id","string",null,"GarminRecord.sourceKey","Activity identifier when applicable"),field("ordinal","integer","count","GarminSample.ordinal","Original sample ordinal",false),field("sample_time","timestamp","ISO-8601","GarminSample.occurredAt","UTC sample timestamp")];
 export const registry:Readonly<Record<Dataset,Definition>>=Object.freeze(Object.fromEntries(datasetNames.map(dataset=>{
  const provider=dataset!=="body_composition"&&dataset!=="competitions";
- const fields=dataset==="body_composition"?manualBody:dataset==="competitions"?manualRace:[date,observed,field("record_id","string",null,"GarminRecord.sourceKey (opaque digest)","Stable opaque record or FIT revision identifier",false),...(dataset==="activities"||dataset==="activity_details"?activityExtra:dataset.startsWith("fit_")||dataset.endsWith("_samples")||dataset==="sleep_naps"||dataset==="activity_splits"?sampleExtra:[]),...(fitDefinitions[dataset]?.fields??providerFields[dataset])];
+ const fields=dataset==="body_composition"?manualBody:dataset==="competitions"?manualRace:[date,observed,field("record_id","string",null,"GarminRecord.sourceKey (opaque digest)","Stable opaque record or FIT revision identifier",false),...(dataset==="activities"||dataset==="activity_details"?activityExtra:dataset.startsWith("fit_")||dataset.endsWith("_samples")||dataset==="sleep_naps"||dataset==="activity_splits"?sampleExtra:[]),...(fitDefinitions[dataset]?.fields??providerFields[dataset]),...(auditedProviderFields[dataset]??[])];
  return [dataset,Object.freeze({dataset,scope:"v2:"+dataset+":read",provider,fields:Object.freeze(fields.map(f=>Object.freeze({...f,classification:provider||dataset==="body_composition"?"sensitive" as const:"athlete" as const})))})];
 })) as Record<Dataset,Definition>);
 export function isDataset(value:unknown):value is Dataset{return typeof value==="string"&&Object.hasOwn(registry,value);}

@@ -21,16 +21,16 @@ test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 F
  try{
   const a=await make(),b=await make(),aid=a.athleteProfile.id,bid=b.athleteProfile.id,h=randomHash(),old=randomHash();
   const record=async(athleteId,dataset,sourceKey,data,extra={})=>db.garminRecord.create({data:{athleteId,dataset,sourceKey,date:day,observedAt:day,sourceHash:h,data,...extra}});
-  await record(aid,"activity","demo-run",{averageHR:140,activityName:"hidden note",futureSecret:"private"},{duration:3600,distance:10000,groupKey:"running"});
+  await record(aid,"activity","demo-run",{averageHR:140,avgPower:180,activeLengths:0,aerobicTrainingEffect:3.2,activityName:"hidden note",futureSecret:"private",startLatitude:123},{duration:3600,distance:10000,groupKey:"running"});
   await record(bid,"activity","demo-run",{averageHR:199},{duration:1});
-  await record(aid,"detail","demo-run",{summaryDTO:{lactateThresholdHeartRate:165,averageHR:141}});
-  await record(aid,"health","demo-day",{totalSteps:0,averageStressLevel:30,avgWakingRespirationValue:14,unknown:"hidden"});
+  await record(aid,"detail","demo-run",{summaryDTO:{lactateThresholdHeartRate:165,averageHR:141,recoveryHeartRate:110},metadataDTO:{hasRunPowerWindData:false}});
+  await record(aid,"health","demo-day",{totalSteps:0,averageStressLevel:30,avgWakingRespirationValue:14,bodyBatteryAtWakeTime:81,lowestSpo2:91,unknown:"hidden"});
   await record(aid,"heart","demo-day",{restingHeartRate:55});
-  await record(aid,"sleep","demo-sleep",{sleepStartTimestampGMT:+day,sleepTimeSeconds:24000,sleepQualityTypePK:2});
-  await record(aid,"hrv","demo-day",{hrvSummary:{lastNightAvg:52}});
+  await record(aid,"sleep","demo-sleep",{sleepStartTimestampGMT:+day,sleepTimeSeconds:24000,sleepQualityTypePK:2,awakeCount:0,sleepNeed:{recommendedBedtimeStartMins:1320,deviceId:123}});
+  await record(aid,"hrv","demo-day",{hrvSummary:{lastNightAvg:52,lastNight5MinHigh:70}});
   await record(aid,"fitness","generic:2026-12-01",{vo2MaxPreciseValue:42.5,vo2MaxValue:42});
   await record(aid,"catalog","running",{parent:"fitness"});
-  for(const [dataset,series,key,value] of [["heart","heartRate","demo-day",55],["hrv","hrv","demo-day",52],["sleep","nap","demo-sleep",600],["detail","split","demo-run",300]])await db.garminSample.create({data:{athleteId:aid,dataset,sourceKey:key,series,ordinal:0,occurredAt:day,value,attributes:{secret:"hidden"}}});
+  for(const [dataset,series,key,value] of [["heart","heartRate","demo-day",55],["hrv","hrv","demo-day",52],["sleep","nap","demo-sleep",600],["detail","split","demo-run",300]])await db.garminSample.create({data:{athleteId:aid,dataset,sourceKey:key,series,ordinal:0,occurredAt:day,value,attributes:dataset==="detail"?{averagePower:200,distance:1000,secret:"hidden"}:{secret:"hidden"}}});
   for(const [hash,fetchedAt] of [[old,new Date(+day-1000)],[h,day]]){
    await db.garminFile.create({data:{hash,bytes:Buffer.from("synthetic"),length:9}});
    await db.garminFileLink.create({data:{athleteId:aid,activityId:"demo-run",hash,status:"decoded",parserVersion:"fixture",fetchedAt}});
@@ -40,12 +40,12 @@ test("disposable PostgreSQL V6 projections, owner isolation, scopes and 20,000 F
   for(let offset=0;offset<20000;offset+=1000)await db.garminSample.createMany({data:Array.from({length:1000},(_,i)=>({athleteId:aid,dataset:"fit",sourceKey:"demo-run:"+h,series:"recordMesgs",ordinal:offset+i,occurredAt:new Date(+day+(offset+i)*1000),attributes:{heartRate:130+(offset+i)%20,speed:3.1,power:0,positionLat:123,unknown:"hidden"}}))});
   for(const [series,attributes] of [["lapMesgs",{avgHeartRate:141,sport:"running"}],["setMesgs",{repetitions:10,weight:25,category:["benchPress"],categorySubtype:[4]}],["sessionMesgs",{totalTimerTime:3600,totalDistance:10000,avgHeartRate:140}],["lengthMesgs",{totalStrokes:22,totalTimerTime:30}],["eventMesgs",{event:"timer",eventType:"start"}],["timeInZoneMesgs",{timeInHrZone:[0,120],hrZoneHighBoundary:[100,140]}]])await db.garminSample.create({data:{athleteId:aid,dataset:"fit",sourceKey:"demo-run:"+h,series,ordinal:0,occurredAt:day,attributes}});
   const read=(d,extra={})=>readProvider(web,aid,query(d,extra));
-  const activity=(await read("activities"))[0];assert.equal(activity.averageHR,140);assert.equal(activity.duration,3600);assert.equal(activity.is_top_level,true);assert.equal(Object.hasOwn(activity,"futureSecret"),false);
-  assert.equal((await read("activity_details"))[0].lactateThresholdHeartRate,165);
-  assert.equal((await read("daily_health"))[0].totalSteps,0);
+  const activity=(await read("activities"))[0];assert.equal(activity.averageHR,140);assert.equal(activity.avgPower,180);assert.equal(activity.activeLengths,0);assert.equal(activity.aerobicTrainingEffect,3.2);assert.equal(Object.hasOwn(activity,"startLatitude"),false);assert.equal(activity.duration,3600);assert.equal(activity.is_top_level,true);assert.equal(Object.hasOwn(activity,"futureSecret"),false);
+  assert.equal((await read("activity_details"))[0].lactateThresholdHeartRate,165);assert.equal((await read("activity_details"))[0]["record.metadataDTO.hasRunPowerWindData"],false);assert.equal((await read("activity_details"))[0].recoveryHeartRate,110);
+  assert.equal((await read("daily_health"))[0].totalSteps,0);assert.equal((await read("daily_health"))[0].bodyBatteryAtWakeTime,81);assert.equal((await read("daily_health"))[0].lowestSpo2,91);
   assert.equal((await read("sleep"))[0].sleepStartTimestampGMT,day.toISOString());
-  assert.equal((await read("sleep"))[0].sleepQualityTypePK,"2");
-  assert.equal((await read("hrv"))[0]["hrvSummary.lastNightAvg"],52);
+  assert.equal((await read("sleep"))[0].sleepQualityTypePK,"2");assert.equal((await read("sleep"))[0].awakeCount,0);assert.equal((await read("sleep"))[0]["sleepNeed.recommendedBedtimeStartMins"],1320);assert.equal(Object.hasOwn((await read("sleep"))[0],"sleepNeed.deviceId"),false);
+  assert.equal((await read("hrv"))[0]["hrvSummary.lastNightAvg"],52);assert.equal((await read("hrv"))[0]["hrvSummary.lastNight5MinHigh"],70);assert.equal((await read("activity_splits"))[0].averagePower,200);
   assert.ok((await read("fitness")).some(r=>r.generic===42.5));assert.ok((await read("fitness")).some(r=>r.threshold===165));
   assert.equal((await read("heart_summary"))[0].restingHeartRate,55);
   for(const [d,n] of [["heart_samples",55],["hrv_samples",52],["sleep_naps",600],["activity_splits",300]])assert.equal((await read(d))[0].value,n);

@@ -26,6 +26,7 @@ const numeric=(value:Prisma.Sql)=>Prisma.sql`CASE WHEN jsonb_typeof(${value})='n
 const positive=(value:Prisma.Sql)=>Prisma.sql`CASE WHEN jsonb_typeof(${value})='number' AND ${value}>'0'::jsonb THEN ${value} END`;
 function expression(d:Dataset,f:Field):Prisma.Sql{
  const root=d==="activity_details"?Prisma.sql`r.data->'summaryDTO'`:Prisma.sql`r.data`;
+ if(d==="activity_details"&&f.id.startsWith("record."))return scalar(path(Prisma.sql`r.data`,f.id.slice(7).split(".")),f);
  if(d==="fitness"){
   if(f.id==="threshold")return Prisma.sql`CASE WHEN r.dataset='detail' THEN ${positive(path(Prisma.sql`r.data`,["summaryDTO","lactateThresholdHeartRate"]))} END`;
   return Prisma.sql`CASE WHEN r.dataset='fitness' AND r."sourceKey" LIKE ${f.id+":%"} THEN COALESCE(${positive(path(root,["vo2MaxPreciseValue"]))},${positive(path(root,["vo2MaxValue"]))}) END`;
