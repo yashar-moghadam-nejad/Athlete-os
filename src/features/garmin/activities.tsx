@@ -14,10 +14,22 @@ import { activityGroups, activityPageSize, missingActivityType, natural, readAct
 import type { AnalyticsAccess } from "./access";
 import { activitySeries } from "./fit-series";
 
+// Display translations only; never restrict or classify provider activity keys.
+const localizedActivityTypes: Record<string, string> = {
+  running: "دویدن", treadmill_running: "دویدن روی تردمیل", track_running: "دویدن در پیست",
+  trail_running: "دویدن در طبیعت", indoor_running: "دویدن در فضای بسته",
+  cycling: "دوچرخه‌سواری", road_biking: "دوچرخه‌سواری جاده", indoor_cycling: "دوچرخه‌سواری ثابت",
+  mountain_biking: "دوچرخه‌سواری کوهستان", gravel_cycling: "دوچرخه‌سواری گراول",
+  swimming: "شنا", lap_swimming: "شنا در استخر", open_water_swimming: "شنا در آب آزاد",
+  strength_training: "تمرین قدرتی", yoga: "یوگا", pilates: "پیلاتس",
+  walking: "پیاده‌روی", hiking: "پیمایش", hiit: "تمرین تناوبی شدید",
+  elliptical: "الپتیکال", indoor_rowing: "روئینگ داخل سالن", multisport: "چندورزشی",
+  triathlon: "سه‌گانه",
+};
 const activityTypeLabel = (key: string | null | undefined, names?: Record<string, string>) => {
   if (!key || key === missingActivityType) return "نوع فعالیت ثبت نشده";
-  const label = names && Object.hasOwn(names, key) ? names[key] : key.replace(/_/g, " ").replace(/\b[a-z]/g, letter => letter.toUpperCase());
-  return label;
+  if (Object.hasOwn(localizedActivityTypes,key)) return localizedActivityTypes[key];
+  return names && Object.hasOwn(names,key) ? names[key]+" ("+key+")" : key;
 };
 const activityNameOf = (row: ActivityCard) => {
   const name = at(row.data, "activityName");
@@ -42,17 +54,16 @@ export function ActivitySummary({ row, data = row.data, compact = false }: { row
   return <div className={compact ? "activity-metrics compact" : "activity-summary-grid"}>{available.map(([label,value,unit])=><span key={label}><small>{label}</small><bdi>{typeof value === "number" ? number(value) : value} {unit}</bdi></span>)}</div>;
 }
 export function ActivityLink({ row, context, typeNames }: { row: ActivityCard; context?: string; typeNames?: Record<string, string> }) {
-  const group = row.groupKey ?? "other";
+  const group = row.groupKey ?? "other", label = activityTypeLabel(row.typeKey, typeNames), name = activityNameOf(row);
   return <Link className="panel garmin-activity" href={"/activities/" + row.sourceKey + (context ? "?" + new URLSearchParams({ context }) : "")} prefetch={false}>
     <span className={"garmin-sport sport-" + group}><Icon name={group}/></span>
-    <div className="activity-content"><h3 dir="auto">{activityTypeLabel(row.typeKey, typeNames)}</h3>
-      {activityNameOf(row) && <span dir="auto">{activityNameOf(row)}</span>}
-      <span className="metric-note">{row.typeKey && <><bdi>{row.typeKey}</bdi> · </>}{row.occurredAt ? timeLabel(row.occurredAt) : row.date && <DayLabel value={iso(row.date)}/>}</span><ActivitySummary row={row} compact/></div><span className="muted" aria-hidden="true">‹</span>
+    <div className="activity-content"><h3 dir="auto">{label}</h3>
+      <span className="metric-note">{name && name !== label && <><bdi>{name}</bdi> · </>}{row.occurredAt ? timeLabel(row.occurredAt) : row.date && <DayLabel value={iso(row.date)}/>}</span><ActivitySummary row={row} compact/></div><span className="muted" aria-hidden="true">‹</span>
   </Link>;
 }
 
 export async function ActivitiesPage({ access, query }: { access: AnalyticsAccess; query: RangeQuery }) {
-  const { to, range, anchor, search, type, group, page, options, typeNames, typeTotals, aggregate, rows } = await readActivityHistory(access, query);
+  const { to, range, anchor, search, type, group, page, options, typeNames, aggregate, rows } = await readActivityHistory(access, query);
   const queryString = (selectedGroup?: string, selectedType?: string, selectedPage?: number) => new URLSearchParams(
     Object.entries({ from: anchor, to, type: selectedType, group: selectedGroup, q: search, range,
       page: selectedPage === undefined ? undefined : String(selectedPage) })
@@ -65,36 +76,24 @@ export async function ActivitiesPage({ access, query }: { access: AnalyticsAcces
       <div><small>مدت ثبت‌شده</small><strong><bdi>{duration(aggregate._sum.duration)}</bdi></strong></div>
       <div><small>مسافت ثبت‌شده</small><strong><bdi>{aggregate._sum.distance === null ? "—" : number(aggregate._sum.distance / 1000) + " km"}</bdi></strong></div>
     </div>
-    <Panel title="نوع دقیق فعالیت گارمین">
-      <nav className="garmin-tabs v3-chips" aria-label="فیلتر نوع دقیق فعالیت">
-        <Link className="button" aria-current={!type ? "page" : undefined} href={"?" + queryString(group, undefined)} prefetch={false}>همه نوع‌ها</Link>
-        {typeTotals.slice().sort((a,b)=>b._count._all-a._count._all || (a.typeKey ?? "").localeCompare(b.typeKey ?? "")).map(item=>{
-          const key=item.typeKey ?? missingActivityType;
-          return <Link className="button" aria-current={type===key?"page":undefined} key={key}
-            href={"?" + queryString(group,key)} prefetch={false}><span dir="auto">{activityTypeLabel(key,typeNames)}</span> · {number(item._count._all)}</Link>;
-        })}
-      </nav>
-      <details><summary>آمار تفکیکی نوع فعالیت در این بازه</summary>
-        <div className="garmin-table" tabIndex={0} role="region" aria-label="آمار نوع فعالیت"><table><thead><tr><th>نوع دقیق گارمین</th><th>تعداد</th><th>مدت</th><th>مسافت (km)</th></tr></thead>
-          <tbody>{typeTotals.slice().sort((a,b)=>(a.typeKey ?? "").localeCompare(b.typeKey ?? "")).map(item=>{
-            const key=item.typeKey ?? missingActivityType;
-            return <tr key={key}><td><Link href={"?" + queryString(group,key)} prefetch={false}><bdi>{activityTypeLabel(key,typeNames)}</bdi></Link>
-              {item.typeKey && <small className="metric-note"><bdi>{item.typeKey}</bdi></small>}</td><td>{number(item._count._all)}</td>
-              <td><bdi>{duration(item._sum.duration)}</bdi></td><td>{item._sum.distance===null?"—":number(item._sum.distance/1000)}</td></tr>;
-          })}</tbody></table></div>
-      </details>
-    </Panel>
-    <details open={Boolean(search || type || group) || undefined}
-      className="v3-activity-filters"><summary>جستجو و فیلترهای تمرینات</summary>
+    <form className="panel garmin-filter" aria-label="انتخاب نوع فعالیت">
+      <input type="hidden" name="from" value={anchor}/><input type="hidden" name="to" value={to}/>
+      <input type="hidden" name="range" value={range}/>
+      {search && <input type="hidden" name="q" value={search}/>}
+      <label className="field">نوع فعالیت<select name="type" defaultValue={type ?? ""}><option value="">همه فعالیت‌ها</option>
+        {options.map(key => <option key={key} value={key}>{activityTypeLabel(key,typeNames)}</option>)}</select></label>
+      <button className="button">نمایش</button>
+    </form>
+    <details open={Boolean(search || group) || undefined} className="v3-activity-filters"><summary>جستجو و فیلترهای بیشتر</summary>
       <form className="panel garmin-filter"><input type="hidden" name="from" value={anchor}/><input type="hidden" name="to" value={to}/>
         <input type="hidden" name="range" value={range}/>
+        {type && <input type="hidden" name="type" value={type}/>}
         <label className="field">جستجوی فعالیت<input name="q" maxLength={100} defaultValue={search}/></label>
         <label className="field">گروه ورزش<select name="group" defaultValue={group ?? ""}><option value="">همه گروه‌ها</option>
           {Object.entries(activityGroups).map(([key, title]) => <option key={key} value={key}>{title}</option>)}</select></label>
-        <label className="field">نوع فعالیت<select name="type" defaultValue={type ?? ""}><option value="">همه نوع‌ها</option>
-          {options.map(key => <option key={key} value={key}>{activityTypeLabel(key,typeNames)}{key!==missingActivityType?" ("+key+")":""}</option>)}</select></label>
         <button className="button">نمایش</button>
       </form>
+      {(search || group) && <Link className="button" href={"?" + new URLSearchParams({from:anchor,to,range,...(type?{type}:{})})} prefetch={false}>پاک کردن فیلترهای بیشتر</Link>}
     </details>
     {rows.length ? rows.map(row => <ActivityLink key={row.sourceKey} row={row} typeNames={typeNames} context={queryString(group, type, page).toString()}/>)
       : <p className="panel">در این بازه جلسه مستقلی ثبت نشده است.</p>}
