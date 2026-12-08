@@ -67,7 +67,10 @@ export async function readActivityDetail(access: AnalyticsAccess, id: string, qu
   const summary = records.find(row => row.dataset === "activity");
   const row = detail ?? summary;
   if (!row) return null;
-  const metrics = { ...object(summary?.data), ...object(at(detail?.data, "summaryDTO")) };
+  // A missing detail value must not erase a measurement present in the list summary.
+  const metrics = { ...object(summary?.data), ...Object.fromEntries(
+    Object.entries(object(at(detail?.data, "summaryDTO"))).filter(([, value]) => value !== null),
+  ) };
   const requestedHash = allowRaw ? param(query, "file") : undefined;
   const file = files.find(item => item.hash === requestedHash) ?? files.find(item => item.status === "decoded") ?? files[0];
   const requestedTab = param(query, "tab") ?? "overview";
