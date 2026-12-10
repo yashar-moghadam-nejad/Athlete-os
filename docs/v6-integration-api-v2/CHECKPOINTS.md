@@ -2,9 +2,9 @@
 
 | Gate | State | Depends on | Acceptance evidence or remaining work |
 |---|---|---|---|
-| CP-00 | IN_PROGRESS | — | Verified staging base, matching issue #81, versioned recovery files. Confirm remote head and draft PR. |
-| CP-01 | NOT_STARTED | CP-00 | V1 source audit, baseline and compatibility tests. |
-| CP-02 | NOT_STARTED | CP-00 | Source inventory, relationships and reconciliation. |
+| CP-00 | PASS | — | Verified staging base, matching issue #81, versioned recovery files. Verified remote head and draft PR #85. |
+| CP-01 | PASS | CP-00 | V1-AUDIT.md and isolated PostgreSQL 16 plus HTTP baseline. |
+| CP-02 | IN_PROGRESS | CP-00 | Source inventory, relationships and reconciliation. |
 | CP-03 | NOT_STARTED | CP-01, CP-02 | V2 contract and versioned architecture. |
 | CP-04 | NOT_STARTED | CP-02, CP-03 | Field decisions, counts, discovery and drift checks. |
 | CP-05 | NOT_STARTED | CP-03, CP-04 | Scoped indexed reads and controlled query plans. |
