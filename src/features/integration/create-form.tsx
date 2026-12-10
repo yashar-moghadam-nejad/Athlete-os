@@ -4,21 +4,29 @@ import {Submit} from "../../components/mvp-forms";
 import {createIntegration,type CreateState} from "./actions";
 import {datasetNames} from "./registry";
 import {labels} from "./labels";
+import {datasetLabels,datasets,v2Scope} from "./v2/scopes";
 
 const initial:CreateState={};
-export function CreateIntegrationForm(){
+export function CreateIntegrationForm({allowLiveV2}:{allowLiveV2:boolean}){
  const [mode,setMode]=useState("synthetic"),[show,setShow]=useState(false),[copy,setCopy]=useState(false);
+ const [version,setVersion]=useState("1");
+ const liveAllowed=version==="1"||allowLiveV2;
  const [state,action]=useActionState(createIntegration,initial);
  return <><form action={action}>
   <label className="field">نام اتصال<input name="name" required maxLength={80} placeholder="ChatGPT Sites"/></label>
+  <label className="field">نسخه API<select name="version" value={version} onChange={e=>{
+   setVersion(e.target.value);if(e.target.value==="2"&&!allowLiveV2)setMode("synthetic");
+  }}><option value="1">V1</option><option value="2">V2</option></select></label>
   <label className="field">نوع اتصال<select name="mode" value={mode} onChange={e=>setMode(e.target.value)}>
-   <option value="synthetic">آزمایشی (داده ساختگی)</option><option value="live">داده واقعی (نیازمند تأیید)</option>
+   <option value="synthetic">آزمایشی (داده ساختگی)</option>{liveAllowed&&<option value="live">داده واقعی (نیازمند تأیید)</option>}
   </select></label>
   <label className="field">مدت اعتبار<select name="days" defaultValue="7">
    <option value="1">۱ روز</option><option value="7">۷ روز</option><option value="30">۳۰ روز</option><option value="90">۹۰ روز</option>
   </select></label>
   <fieldset><legend>مجوز مشاهده داده‌ها</legend>
-   {datasetNames.map(key=><label className="setting-row" key={key}><span>{labels[key]}</span><input type="checkbox" name={key}/></label>)}
+   {version==="1"
+    ? datasetNames.map(key=><label className="setting-row" key={key}><span>{labels[key]}</span><input type="checkbox" name={key}/></label>)
+    : datasets.map(key=><label className="setting-row" key={v2Scope(key)}><span>{datasetLabels[key]}</span><input type="checkbox" name={v2Scope(key)}/></label>)}
   </fieldset>
   {mode==="live"&&<><p className="muted">داده‌های انتخاب‌شده به سرویس خارجی منتقل می‌شوند. مجوزهای دیگر غیرفعال می‌مانند.</p>
    <label className="setting-row"><span>انتقال داده‌های واقعی انتخاب‌شده را تأیید می‌کنم</span><input name="confirmLive" type="checkbox" required/></label>

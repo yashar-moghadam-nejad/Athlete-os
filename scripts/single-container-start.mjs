@@ -7,7 +7,7 @@ const pick = names => Object.fromEntries(names.filter(name => source[name] !== u
   .map(name => [name, source[name]]));
 const base = ["NODE_ENV", "TZ", "PATH"];
 const web = pick([...base, "AUTH_SECRET", "AUTH_URL", "AUTH_TRUST_HOST", "AUTH_TRUST_CLIENT_IP",
-  "READINESS_TOKEN", "GARMIN_SYNC_CONFIGURED", "GARMIN_SYNC_INTERVAL_MINUTES",
+  "READINESS_TOKEN", "INTEGRATION_V2_LIVE_ENABLED", "GARMIN_SYNC_CONFIGURED", "GARMIN_SYNC_INTERVAL_MINUTES",
   "PORT", "HOSTNAME", "NEXT_TELEMETRY_DISABLED"]);
 const worker = pick([...base, "GARMIN_SCHEDULER_ENABLED", "GARMIN_PERSONAL_API_KEY",
   "GARMIN_PROFILE_ID", "GARMIN_TERMS_CONFIRMED", "GARMIN_HISTORY_START",

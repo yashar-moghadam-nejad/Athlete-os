@@ -25,7 +25,7 @@ export function open(athleteId:string,purpose:string,token:string):unknown {
   } catch {throw invalid();}
 }
 export const queryIdentity = (query:{cursor?:string},operation:string) => {
-  const {cursor,...input}=query;
+  const input={...query,cursor:undefined};
   return operation+":"+createHash("sha256").update(JSON.stringify(input)).digest("hex");
 };
 export const nextCursor = (athleteId:string,identity:string,position:Position) =>

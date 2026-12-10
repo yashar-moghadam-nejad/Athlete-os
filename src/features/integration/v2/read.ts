@@ -61,7 +61,7 @@ function recordProjection(fields:readonly Field[], base:Prisma.Sql) {
     if(field.retrieval==="derived") return derivedProjection(field,base);
     if(field.retrieval==="column") {
       const column=quotedColumn(field.sourcePath);
-      return field.type==="code"?jsonValue(Prisma.sql`to_jsonb(${column})`,field):toField(field.name,column);
+      return field.type==="code"?jsonValue(Prisma.sql`COALESCE(to_jsonb(${column}), 'null'::jsonb)`,field):toField(field.name,column);
     }
     return jsonValue(jsonPath(base,field.sourcePath),field);
   }));
