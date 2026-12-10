@@ -4,8 +4,8 @@
 |---|---|---|---|
 | CP-00 | PASS | — | Verified staging base, matching issue #81, versioned recovery files. Verified remote head and draft PR #85. |
 | CP-01 | PASS | CP-00 | V1-AUDIT.md and isolated PostgreSQL 16 plus HTTP baseline. |
-| CP-02 | IN_PROGRESS | CP-00 | Source inventory, relationships and reconciliation. |
-| CP-03 | NOT_STARTED | CP-01, CP-02 | V2 contract and versioned architecture. |
+| CP-02 | PASS | CP-00 | SOURCES.md verifies producer behavior and records production evidence gaps. |
+| CP-03 | IN_PROGRESS | CP-01, CP-02 | V2 contract and versioned architecture. |
 | CP-04 | NOT_STARTED | CP-02, CP-03 | Field decisions, counts, discovery and drift checks. |
 | CP-05 | NOT_STARTED | CP-03, CP-04 | Scoped indexed reads and controlled query plans. |
 | CP-06 | NOT_STARTED | CP-02, CP-04, CP-05 | FIT linking, fields and multisport fixtures. |

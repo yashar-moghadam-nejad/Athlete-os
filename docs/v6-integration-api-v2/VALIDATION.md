@@ -10,3 +10,4 @@
 | `node --test tests/integration-query.test.mjs tests/garmin.test.mjs` | 13 passed, 0 failed or skipped on baseline. |
 | `npm run db:migrate` and `node --test tests/integration-migration.test.mjs` | 10 migrations applied on temporary loopback PostgreSQL 16.16. Migration test 1 passed. Role assertions require CI runtime roles and were conditional in this baseline. |
 | `node tests/integration-http.test.mjs` | Passed against the baseline production build, temporary loopback PostgreSQL and fictional credentials/data. |
+| CP-02 source and installed SDK | Reviewed adapter, worker, Garmin activity/wellness reads, Prisma models and migrations, race/body schemas and pinned FIT decoder/profile. Direct profile lookup verified all 16 listed numeric IDs absent. Reported field totals alone do not reconcile exact paths. |
