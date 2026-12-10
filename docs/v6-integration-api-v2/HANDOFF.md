@@ -8,3 +8,5 @@
 - CP-02 passed for source inventory and discrepancy identification. Next is CP-03 architecture. [Source reconciliation](SOURCES.md) identifies unavailable production shape evidence. Previous checkpoint verified at `a3ec950fb5e6f98762eb2ca85af78d5b04b0f8d3`.
 
 - CP-03 architecture committed. CP-04.1 next: classify pinned FIT profile, Prisma storage fields and body measurement inputs, then implement the typed Garmin projections and reviewable drift inventory. Previous verified checkpoint `5d75fabf7b34965a068e6d5fcc3ac1900010f273`.
+
+- CP-04.1 reviewed installed SDK, body and relational fields. CP-04.2 added public Swagger field path/type inventory, projections and CI coverage guard. Production manifest is still missing, so the complete coverage gate stays BLOCKED. Implement only allowlisted, reviewable reads. Next CP-05 query/cursor/resource primitives. Previous verified checkpoint `db40b7a5a09dfa93d8a138125fa2f5418ed55403`.

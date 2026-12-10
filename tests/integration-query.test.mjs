@@ -33,3 +33,8 @@ test("projection, stable order, coverage and zero preservation",()=>{
  const q=querySchema.parse({...base,aggregations:[{op:"avg",field:"distance_km"}]});
  assert.deepEqual(runQuery(q,[{date:"2026-12-01",distance_km:0},{date:"2026-12-02",distance_km:null}]).rows,[{avg_distance_km:0}]);
 });
+
+test("V2 reviewed source inventory and field decisions match the coverage baseline", async()=>{
+ const {verifyCoverage}=await import("../scripts/integration-v2-coverage.mjs");
+ verifyCoverage();
+});
