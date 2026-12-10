@@ -58,3 +58,28 @@ test("opaque values bind position to query and entity to athlete",()=>{
  assert.equal(activityKey("athlete-a",activity),"12345");
  assert.throws(()=>activityKey("athlete-b",activity),{code:"invalid_query"});
 });
+
+test("standard FIT attributes retain indexed multiple sessions; sensitive fields stay out",async()=>{
+ const {Encoder,Profile}=await import("@garmin/fitsdk");
+ const {decodeFit,sampleRows}=await import("../src/features/garmin/adapters.mjs");
+ const encoder=new Encoder();
+ const timestamp=new Date("2026-01-02T10:00:00Z");
+ encoder.onMesg(Profile.MesgNum.FILE_ID,{type:"activity",manufacturer:"development",timeCreated:timestamp});
+ encoder.onMesg(Profile.MesgNum.SESSION,{timestamp,sport:"swimming",firstLapIndex:0,numLaps:1,totalTimerTime:300});
+ encoder.onMesg(Profile.MesgNum.SESSION,{timestamp,sport:"cycling",firstLapIndex:1,numLaps:2,totalTimerTime:900});
+ encoder.onMesg(Profile.MesgNum.RECORD,{timestamp,heartRate:0,power:200,positionLat:100,positionLong:200});
+ const decoded=decodeFit(encoder.close());
+ const stored=sampleRows("fit",decoded);
+ const sessions=stored.filter(row=>row.series==="sessionMesgs");
+ assert.deepEqual(sessions.map(({ordinal,value,attributes})=>[ordinal,value,attributes.sport,attributes.firstLapIndex]),[
+  [0,null,"swimming",0],[1,null,"cycling",1],
+ ]);
+ const [{attributes}]=stored.filter(row=>row.series==="recordMesgs");
+ assert.equal(attributes.positionLat,100);
+ const selections=fitSeries.recordMesgs.filter(field=>["heartRate","power"].includes(field.name));
+ const output=page([{position:{ordinal:0},values:attributes}],selections,1);
+ assert.deepEqual(output.rows[0],{ordinal:0,values:{heartRate:0,power:200},missing:[]});
+ assert.ok(fitSeries.timeInZoneMesgs.some(field=>field.name==="timeInHrZone"&&field.unit==="s"));
+ assert.ok(!Object.hasOwn(fitSeries,"gpsMetadataMesgs"));
+ assert.ok(!Object.hasOwn(fitSeries,"534"));
+});

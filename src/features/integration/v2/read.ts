@@ -1,8 +1,8 @@
 import {Prisma} from "@prisma/client";
 import {iso} from "../../../lib/dates";
 import {group} from "../../garmin/adapters.mjs";
-import {ApiError,invalid,type RecordQuery} from "./contract";
-import {activityKey,seal,type Position} from "./cursors";
+import {invalid,type RecordQuery} from "./contract";
+import {activityKey,fileKey,seal,type Position} from "./cursors";
 import type {Field} from "./fields";
 import type {Reading} from "./pages";
 import type {Dataset} from "./scopes";
@@ -59,7 +59,10 @@ function derivedProjection(field:Field,base:Prisma.Sql) {
 function recordProjection(fields:readonly Field[], base:Prisma.Sql) {
   return mergeProjection(fields.map(field=>{
     if(field.retrieval==="derived") return derivedProjection(field,base);
-    if(field.retrieval==="column") return toField(field.name,quotedColumn(field.sourcePath));
+    if(field.retrieval==="column") {
+      const column=quotedColumn(field.sourcePath);
+      return field.type==="code"?jsonValue(Prisma.sql`to_jsonb(${column})`,field):toField(field.name,column);
+    }
     return jsonValue(jsonPath(base,field.sourcePath),field);
   }));
 }
@@ -116,14 +119,76 @@ export async function readCatalog(tx:Transaction,athleteId:string,fields:readonl
   }));
 }
 
-type Source = {sourceKey:string;status:"available"|"unavailable"};
-export async function findDaySource(tx:Transaction,athleteId:string,dataset:Dataset,date:string):Promise<Source|null> {
-  if(!["heart","sleep","hrv","sleep_context"].includes(dataset)) throw invalid();
-  // Sleep can have several records on one date. A day-level nap query uses the
-  // separate context source, which is unique by day and owns all day-level nap detail.
-  if(dataset==="sleep") throw new ApiError("use_sleep_context",400);
+export async function findDaySource(tx:Transaction,athleteId:string,dataset:Dataset,date:string) {
   const rows=await tx.$queryRaw<{key:string}[]>`
     SELECT "sourceKey" AS key FROM garmin_records WHERE "athleteId"=${athleteId}::uuid
       AND dataset=${dataset} AND "sourceKey"=${date} AND date=${date}::date`;
-  return rows.length?{sourceKey:rows[0].key,status:"available"}:null;
+  return rows[0]?.key??null;
+}
+
+export async function findActivitySource(tx:Transaction,athleteId:string,token:string,today:string) {
+  const key=activityKey(athleteId,token);
+  const rows=await tx.$queryRaw<{key:string}[]>`
+    SELECT "sourceKey" AS key FROM garmin_records WHERE "athleteId"=${athleteId}::uuid
+      AND dataset='detail' AND "sourceKey"=${key} AND date<=${today}::date`;
+  return rows[0]?.key??null;
+}
+
+export async function fitFiles(tx:Transaction,athleteId:string,token:string,today:string,position:Position,count:number) {
+  const key=activityKey(athleteId,token);
+  const after=position.key?Prisma.sql`AND link.hash>${position.key}::char(64)`:Prisma.empty;
+  const rows=await tx.$queryRaw<{hash:string;available:boolean}[]>`
+    SELECT link.hash,(link.status='decoded' AND r."sourceKey" IS NOT NULL) AS available
+    FROM garmin_file_links link
+    LEFT JOIN garmin_records r ON r."athleteId"=link."athleteId" AND r.dataset='fit'
+      AND r."sourceKey"=link."activityId" || ':' || link.hash
+    WHERE link."athleteId"=${athleteId}::uuid AND link."activityId"=${key} ${after}
+      AND EXISTS(SELECT 1 FROM garmin_records a WHERE a."athleteId"=link."athleteId"
+        AND a."sourceKey"=link."activityId" AND a.dataset IN ('activity','detail') AND a.date<=${today}::date)
+    ORDER BY link.hash LIMIT ${count}`;
+  return rows.map(({hash,available})=>({
+    position:{key:hash},
+    values:{file_ref:seal(athleteId,"fit_file",[key,hash]),available},
+  }));
+}
+
+export async function findFitSource(tx:Transaction,athleteId:string,token:string,today:string) {
+  const [activity,hash]=fileKey(athleteId,token);
+  const key=activity+":"+hash;
+  const rows=await tx.$queryRaw<{key:string}[]>`
+    SELECT r."sourceKey" AS key FROM garmin_file_links link
+    JOIN garmin_records r ON r."athleteId"=link."athleteId" AND r.dataset='fit' AND r."sourceKey"=${key}
+    WHERE link."athleteId"=${athleteId}::uuid AND link."activityId"=${activity}
+      AND link.hash=${hash}::char(64) AND link.status='decoded'
+      AND EXISTS(SELECT 1 FROM garmin_records a WHERE a."athleteId"=link."athleteId"
+        AND a."sourceKey"=link."activityId" AND a.dataset IN ('activity','detail') AND a.date<=${today}::date)`;
+  return rows[0]?.key??null;
+}
+
+export async function readSamples(tx:Transaction,athleteId:string,dataset:Dataset,source:string,
+  series:string,fields:readonly Field[],position:Position,count:number):Promise<Reading[]> {
+  if(position.ordinal!==undefined&&(!Number.isSafeInteger(position.ordinal)||position.ordinal<0)) throw invalid();
+  const anchor=fields.some(f=>f.sourcePath==="elapsed_ms") ? Prisma.sql`
+    LEFT JOIN LATERAL (
+      SELECT t."occurredAt" AS first FROM garmin_samples t
+      WHERE t."athleteId"=${athleteId}::uuid AND t.dataset=${dataset} AND t."sourceKey"=${source}
+        AND t.series=${series} AND t."occurredAt" IS NOT NULL ORDER BY t."occurredAt" LIMIT 1
+    ) origin ON true` : Prisma.empty;
+  const projection=mergeProjection(fields.map(field=>{
+    if(field.retrieval==="fit_attribute") return jsonValue(jsonPath(Prisma.sql`s.attributes`,field.sourcePath),field);
+    if(field.retrieval==="sample"&&field.sourcePath==="value") return toField(field.name,Prisma.sql`s.value`);
+    if(field.retrieval==="sample"&&field.sourcePath==="occurredAt") {
+      return toField(field.name,Prisma.sql`(EXTRACT(EPOCH FROM s."occurredAt") * 1000)::bigint`);
+    }
+    if(field.retrieval==="sample"&&field.sourcePath==="elapsed_ms") {
+      return toField(field.name,Prisma.sql`(EXTRACT(EPOCH FROM (s."occurredAt" - origin.first))*1000)::bigint`);
+    }
+    throw Error("Missing registered sample projection");
+  }));
+  const rows=await tx.$queryRaw<{ordinal:number;values:Record<string,unknown>}[]>`
+    SELECT s.ordinal,${projection} AS values FROM garmin_samples s ${anchor}
+    WHERE s."athleteId"=${athleteId}::uuid AND s.dataset=${dataset} AND s."sourceKey"=${source}
+      AND s.series=${series} AND s.ordinal>${position.ordinal??-1}
+    ORDER BY s.ordinal LIMIT ${count}`;
+  return rows.map(row=>({position:{ordinal:row.ordinal},values:row.values}));
 }

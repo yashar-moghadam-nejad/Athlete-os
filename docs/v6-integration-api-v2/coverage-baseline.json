@@ -102,8 +102,8 @@
       "unverified": 65,
       "unavailable": 0,
       "record_projections": 18,
-      "series_projections": 1,
-      "sha256": "36f34a6b3689afe2085c3f69e5635c686d576e10a4ac0f9b9511d2fe8678ced7"
+      "series_projections": 0,
+      "sha256": "056c584068426130f07a70592784d942a3ea19feb9a738b9925146e88b6155ea"
     },
     "sleep_context": {
       "total": 22,
@@ -128,8 +128,8 @@
       "unverified": 1111,
       "unavailable": 1,
       "record_projections": 0,
-      "series_projections": 332,
-      "sha256": "cb5b20aa5499c6681bb818373782575c5b2f0c64505de23c86a664b0b528685b"
+      "series_projections": 333,
+      "sha256": "1f1f38bd7a25dfb4817c7ec653d94094deb3b50d28aeb930a08f105eeb8ed5b5"
     },
     "body": {
       "total": 171,
@@ -180,7 +180,7 @@
     "src/features/garmin/metrics.ts": "a32a8e7acef6facc1a66d37ad78d1bb58c438950ce40e5bc84c4980c2cfceb55",
     "src/features/integration/v2/scopes.ts": "a72a5aeffb321cd12b3f0415629b88e4e52d15003fae6ba0e6435cd007a80c8c",
     "src/features/integration/v2/fields.ts": "5a61d27ae8306002141f22845157b55b93bb258aa5b28065b06f77609a0e93cc",
-    "src/features/integration/v2/series-fields.ts": "16852d5c19f3939df01dec44fe1102180016d4586d234d4c0834f815878ce3b1",
+    "src/features/integration/v2/series-fields.ts": "aa8c9d2133300079b33f03056259ceb4a22149edbccc8c19f1f5fdfb44b3ea83",
     "docs/v6-integration-api-v2/provider-paths.json": "e386a8b1093b05fc8c0769c6068154d32878125d31377fbf577eaf54b8c5af5d",
     "node_modules/@garmin/fitsdk/src/profile.js": "575575b1ec0d8ed9507069cf7331e8d4341cc8de5402195d33de558e7eaf13fc",
     "node_modules/@garmin/fitsdk/src/decoder.js": "758fd903340e21dab8721081e87e4365027062b6da67bedb29f6c1aaaa8c8bc6"

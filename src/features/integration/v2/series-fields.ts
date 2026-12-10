@@ -54,7 +54,8 @@ const profileTypes = Profile.types as Record<string,Record<string,string>>;
 const allowlists = new Map(Object.entries(fitFields).map(([name,value])=>[name,new Set(value.trim().split(/\s+/))]));
 
 function fitField(series:string, spec:ProfileField):Field {
-  const values = profileTypes[spec.type] ? Object.values(profileTypes[spec.type]) : undefined;
+  const values = profileTypes[spec.type] && spec.type!=="messageIndex"
+    ? Object.values(profileTypes[spec.type]) : undefined;
   const unit = Array.isArray(spec.units) ? [...new Set(spec.units)].join("|") : spec.units;
   return field(spec.name, spec.array ? "number_array" : values ? "code" : "number",
     "FIT "+title(series.replace(/Mesgs$/,""))+" — "+title(spec.name)+". Profile-scaled decoder value.",
@@ -64,8 +65,11 @@ function fitField(series:string, spec:ProfileField):Field {
 
 export const fitSeries = Object.fromEntries(messages.flatMap(message => {
   const allow = allowlists.get(message.messagesKey);
-  return allow ? [[message.messagesKey,Object.values(message.fields).filter(spec=>allow.has(spec.name))
-    .map(spec=>fitField(message.messagesKey,spec))]] : [];
+  if(!allow) return [];
+  const fields=Object.values(message.fields).filter(spec=>allow.has(spec.name)).map(spec=>fitField(message.messagesKey,spec));
+  if(message.messagesKey==="recordMesgs") fields.push(field("elapsed_ms","number",
+    "Milliseconds after the earliest recorded instant in the same record series.","ms","elapsed_ms","sample"));
+  return [[message.messagesKey,fields]];
 })) as Readonly<Record<string, readonly Field[]>>;
 
 export const quarantinedFitGroups = [22,79,113,140,141,233,288,325,326,327,394,428,499,517,534,545] as const;
@@ -108,6 +112,5 @@ export const seriesFields: Partial<Record<Dataset,Readonly<Record<string,readonl
     field("duration","number","Recorded split duration.","s","value","sample"),
     field("distance","number","Recorded split distance.","m","distance","fit_attribute"),
   ]},
-  sleep:{nap:[field("duration","number","Recorded nap duration.","s","value","sample")]},
   sleep_context:{nap:[field("duration","number","Recorded nap duration without requiring a night session.","s","value","sample")]},
 };

@@ -12,3 +12,5 @@
 - CP-04.1 reviewed installed SDK, body and relational fields. CP-04.2 added public Swagger field path/type inventory, projections and CI coverage guard. Production manifest is still missing, so the complete coverage gate stays BLOCKED. Implement only allowlisted, reviewable reads. Next CP-05 query/cursor/resource primitives. Previous verified checkpoint `db40b7a5a09dfa93d8a138125fa2f5418ed55403`.
 
 - CP-05.1 implemented validated request contracts, projection and summary budgets, opaque references, keyset record reads and additive indexes. CP-05.2 needs SQL verification against isolated PostgreSQL after connecting the V2 endpoints. Next CP-06 indexed FIT links and samples with synthetic multi-session fixture. Previous registry checkpoint verified at `e2e6349a2121eb139e2dee83b51b9092a3886eba`.
+
+- CP-06.1 adds athlete/activity/link-indexed file and series reads and verifies the SDK with two fictional sessions. CP-06.2 needs PostgreSQL/HTTP evidence. Next CP-07 separate daily sleep context, bounded repair and heart/HRV checks. Previous verified checkpoint `a2a4c1fa9a4d5c986d6e8551ee09d41920182e6b`.
