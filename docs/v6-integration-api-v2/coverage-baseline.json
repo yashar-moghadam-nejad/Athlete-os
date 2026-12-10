@@ -172,7 +172,7 @@
     }
   },
   "source_fingerprints": {
-    "prisma/schema.prisma": "d55d9ca9350d7cabf48b29dcd5cc4a199479a756bfe5f2610cba5fd62aa787ae",
+    "prisma/schema.prisma": "53f0ac4e03a7144c4a36060c95b8c3df3c7ff20896bf85e42b64ef18d6f40d24",
     "src/features/body/fields.ts": "15d8c889c167b08d56f9e3102b2bc844b544e997b75655cd6f5bf78446c9f078",
     "src/features/body/entry-validation.ts": "b8f33975637dbb966ce27a25756775ee1e53869e43b762167130bd2cce99ca55",
     "src/features/garmin/adapters.mjs": "bad7cc2709cbd346d5fe7de360edce052e2d5e4292000c8b1a18c768a6ea9727",

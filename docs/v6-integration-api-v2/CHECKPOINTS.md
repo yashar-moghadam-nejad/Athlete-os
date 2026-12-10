@@ -7,8 +7,8 @@
 | CP-02 | PASS | CP-00 | SOURCES.md verifies producer behavior and records production evidence gaps. |
 | CP-03 | PASS | CP-01, CP-02 | ARCHITECTURE.md defines the contract, query bounds and access model. |
 | CP-04 | BLOCKED | CP-02, CP-03 | COVERAGE.md, typed registry, and CI guard for known sources. Exact production path inventory remains unavailable. |
-| CP-05 | IN_PROGRESS | CP-03, CP-04 | Scoped indexed reads and controlled query plans. |
-| CP-06 | NOT_STARTED | CP-02, CP-04, CP-05 | FIT linking, fields and multisport fixtures. |
+| CP-05 | IN_PROGRESS | CP-03, CP-04 | CP-05.1 typed, bounded keyset reads implemented. CP-05.2 local SQL plans to be verified. |
+| CP-06 | IN_PROGRESS | CP-02, CP-04, CP-05 | FIT linking, fields and multisport fixtures. |
 | CP-07 | NOT_STARTED | CP-02, CP-03 | Sleep, heart, HRV and health fixes or verified limitations. |
 | CP-08 | NOT_STARTED | CP-03–CP-07 | Authenticated bounded endpoints and contract tests. |
 | CP-09 | NOT_STARTED | CP-08 | Privacy, isolation, adversarial and budget validation. |

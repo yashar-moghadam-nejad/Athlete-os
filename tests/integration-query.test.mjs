@@ -38,3 +38,5 @@ test("V2 reviewed source inventory and field decisions match the coverage baseli
  const {verifyCoverage}=await import("../scripts/integration-v2-coverage.mjs");
  verifyCoverage();
 });
+
+await import("./integration-v2.test.mjs");

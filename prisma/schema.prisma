@@ -145,6 +145,7 @@ model Race {
   updater             User @relation("RaceUpdater", fields: [updatedBy], references: [id], onDelete: Restrict)
 
   @@index([athleteId, raceDate])
+  @@index([athleteId, raceDate, id])
   @@map("races")
 }
 
@@ -173,6 +174,7 @@ model BodyAnalysis {
   creator User @relation("BodyCreator", fields: [createdBy], references: [id], onDelete: Restrict)
   updater User @relation("BodyUpdater", fields: [updatedBy], references: [id], onDelete: Restrict)
   @@index([athleteId,testDate])
+  @@index([athleteId, testDate, id])
   @@map("body_analyses")
 }
 
@@ -258,6 +260,7 @@ model GarminRecord {
   samples GarminSample[]
   @@id([athleteId, dataset, sourceKey])
   @@index([athleteId, dataset, date])
+  @@index([athleteId, dataset, date, sourceKey])
   @@index([athleteId, dataset, parentId, occurredAt])
   @@index([athleteId, dataset, typeKey, date])
   @@map("garmin_records")
