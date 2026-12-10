@@ -83,3 +83,28 @@ test("standard FIT attributes retain indexed multiple sessions; sensitive fields
  assert.ok(!Object.hasOwn(fitSeries,"gpsMetadataMesgs"));
  assert.ok(!Object.hasOwn(fitSeries,"534"));
 });
+
+test("sleep context keeps partial-day sleep recommendations and sparse nap ordinals",async()=>{
+ const {sleepContext}=await import("../src/features/garmin/sleep-context.mjs");
+ const {sampleRows,normalize}=await import("../src/features/garmin/adapters.mjs");
+ const day="2026-03-01";
+ const payload={id:null,sleepTimeSeconds:null,napTimeSeconds:1200,
+  sleepNeed:{baseline:450,actual:480,userProfilePk:123,feedback:"private"},
+  nextSleepNeed:{actual:510,calendarDate:"2026-03-02",deviceId:123},
+  sleepAlignment:{lastSleepMidpointMins:-10},
+  dailyNapDTOS:[null,{napTimeSec:1200,napSource:0,calendarDate:day,deviceId:123}],
+ };
+ assert.deepEqual(normalize("sleep","history",{day},payload),[]);
+ const result=sleepContext(day,payload);
+ assert.deepEqual(result.data.sleepNeed,{baseline:450,actual:480});
+ assert.deepEqual(result.data.nextSleepNeed,{calendarDate:"2026-03-02",actual:510});
+ assert.equal(result.data.sleepAlignment.lastSleepMidpointMins,-10);
+ assert.equal(result.data.napCount,1);
+ assert.deepEqual(sampleRows("sleep_context",result.data).map(r=>[r.ordinal,r.value,r.attributes]),[
+  [1,1200,{napTimeSec:1200,napSource:0}],
+ ]);
+ assert.equal(sleepContext(day,{calendarDate:"2026-03-03",napTimeSeconds:300}),null);
+ assert.equal(sleepContext(day,{nextSleepNeed:{calendarDate:day,actual:510}}),null);
+ assert.deepEqual(sleepContext(day,{napTimeSeconds:0}).data,{napTimeSeconds:0});
+ assert.deepEqual(sleepContext(day,{dailyNapDTOS:Array(65).fill({napTimeSec:13})}).data,{napDetailOverBudget:true});
+});

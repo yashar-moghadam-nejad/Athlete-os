@@ -112,5 +112,8 @@ export const seriesFields: Partial<Record<Dataset,Readonly<Record<string,readonl
     field("duration","number","Recorded split duration.","s","value","sample"),
     field("distance","number","Recorded split distance.","m","distance","fit_attribute"),
   ]},
-  sleep_context:{nap:[field("duration","number","Recorded nap duration without requiring a night session.","s","value","sample")]},
+  sleep_context:{nap:[
+    field("duration","number","Recorded nap duration without requiring a night session.","s","value","sample"),
+    field("source_code","integer","Nap source: 0 automatic, 1 manual device, 2 manual Garmin Connect.",null,"napSource","fit_attribute"),
+  ]},
 };

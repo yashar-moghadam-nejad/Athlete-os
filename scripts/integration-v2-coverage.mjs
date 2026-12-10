@@ -93,7 +93,7 @@ export function fieldMatrix() {
 
 const tracked = [
   "prisma/schema.prisma","src/features/body/fields.ts","src/features/body/entry-validation.ts",
-  "src/features/garmin/adapters.mjs","src/features/garmin/worker.mjs","src/features/garmin/metrics.ts",
+  "src/features/garmin/adapters.mjs","src/features/garmin/worker.mjs","src/features/garmin/sleep-context.mjs","src/features/garmin/metrics.ts",
   "src/features/integration/v2/scopes.ts","src/features/integration/v2/fields.ts",
   "src/features/integration/v2/series-fields.ts","docs/v6-integration-api-v2/provider-paths.json",
   "node_modules/@garmin/fitsdk/src/profile.js","node_modules/@garmin/fitsdk/src/decoder.js",

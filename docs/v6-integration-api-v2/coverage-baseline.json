@@ -106,17 +106,17 @@
       "sha256": "056c584068426130f07a70592784d942a3ea19feb9a738b9925146e88b6155ea"
     },
     "sleep_context": {
-      "total": 22,
-      "exposed": 19,
+      "total": 24,
+      "exposed": 21,
       "derived": 0,
       "alias": 0,
       "internal": 0,
       "private": 0,
       "unverified": 2,
       "unavailable": 1,
-      "record_projections": 20,
-      "series_projections": 1,
-      "sha256": "96744455b967d897bda7e3435a5854889e31fc530b0f2f881ba38b427b616c94"
+      "record_projections": 22,
+      "series_projections": 2,
+      "sha256": "849c7122db96cb18b11f2b188b63f17c211a8b88cadf15ada8606bf0c44cb01e"
     },
     "fit": {
       "total": 1902,
@@ -175,12 +175,13 @@
     "prisma/schema.prisma": "53f0ac4e03a7144c4a36060c95b8c3df3c7ff20896bf85e42b64ef18d6f40d24",
     "src/features/body/fields.ts": "15d8c889c167b08d56f9e3102b2bc844b544e997b75655cd6f5bf78446c9f078",
     "src/features/body/entry-validation.ts": "b8f33975637dbb966ce27a25756775ee1e53869e43b762167130bd2cce99ca55",
-    "src/features/garmin/adapters.mjs": "bad7cc2709cbd346d5fe7de360edce052e2d5e4292000c8b1a18c768a6ea9727",
-    "src/features/garmin/worker.mjs": "36926891a78edada72b0fbc993650da513ea7140bf02708faac76e0a74e4ee52",
+    "src/features/garmin/adapters.mjs": "f793cb5fdb7ebaf6f63c65f760eab15cb3adb1ab2ed31567fb0a4f5c8b5907fc",
+    "src/features/garmin/worker.mjs": "02ef616cad6403bb931c052f815933a504d202bfbcc664f3c139920f3e61079e",
+    "src/features/garmin/sleep-context.mjs": "2d9b5c421af9c84a582adbc577acd9833e0f7133f2c53e137d58908a14db3328",
     "src/features/garmin/metrics.ts": "a32a8e7acef6facc1a66d37ad78d1bb58c438950ce40e5bc84c4980c2cfceb55",
     "src/features/integration/v2/scopes.ts": "a72a5aeffb321cd12b3f0415629b88e4e52d15003fae6ba0e6435cd007a80c8c",
-    "src/features/integration/v2/fields.ts": "5a61d27ae8306002141f22845157b55b93bb258aa5b28065b06f77609a0e93cc",
-    "src/features/integration/v2/series-fields.ts": "aa8c9d2133300079b33f03056259ceb4a22149edbccc8c19f1f5fdfb44b3ea83",
+    "src/features/integration/v2/fields.ts": "a1cd3a8cb82ff67d7fc50e974e34bfb70d4548b97ffd7053b5e3e7164818de5e",
+    "src/features/integration/v2/series-fields.ts": "682cd22a5e009078422d7b1b44436502e2c9cce55b7fbcc2153bfd1151194f69",
     "docs/v6-integration-api-v2/provider-paths.json": "e386a8b1093b05fc8c0769c6068154d32878125d31377fbf577eaf54b8c5af5d",
     "node_modules/@garmin/fitsdk/src/profile.js": "575575b1ec0d8ed9507069cf7331e8d4341cc8de5402195d33de558e7eaf13fc",
     "node_modules/@garmin/fitsdk/src/decoder.js": "758fd903340e21dab8721081e87e4365027062b6da67bedb29f6c1aaaa8c8bc6"

@@ -166,6 +166,8 @@ export const recordFields: Record<Dataset, readonly Field[]> = {
       field(name+"_available","boolean","Whether a provider "+name+" object was recorded for the source day.",null,name+"_available")),
     number("nap_seconds","Recorded aggregate nap duration, independently of nightly sleep.","s","napTimeSeconds"),
     number("nap_count","Number of reported nap detail entries.","count","napCount"),
+    field("nap_details_over_budget","boolean","Whether the provider nap list exceeded the normalizer limit.",null,"napDetailOverBudget"),
+    code("alignment_status","Documented provider sleep alignment status.","sleepAlignment.status",["ALIGNED","AHEAD","BEHIND","ON_TRACK","UNKNOWN","UNAVAILABLE"]),
     ...["sleepNeed","nextSleepNeed"].flatMap(group => [
       number(group+"_baseline_min","Baseline sleep need estimate.","min",group+".baseline"),
       number(group+"_actual_min","Provider adjusted sleep need recommendation.","min",group+".actual"),

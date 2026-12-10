@@ -9,8 +9,8 @@
 | CP-04 | BLOCKED | CP-02, CP-03 | COVERAGE.md, typed registry, and CI guard for known sources. Exact production path inventory remains unavailable. |
 | CP-05 | IN_PROGRESS | CP-03, CP-04 | CP-05.1 typed, bounded keyset reads implemented. CP-05.2 local SQL plans to be verified. |
 | CP-06 | IN_PROGRESS | CP-02, CP-04, CP-05 | CP-06.1 scoped FIT links, session attributes and encoded multisport fixture. SQL and HTTP verification pending. |
-| CP-07 | IN_PROGRESS | CP-02, CP-03 | Sleep, heart, HRV and health fixes or verified limitations. |
-| CP-08 | NOT_STARTED | CP-03–CP-07 | Authenticated bounded endpoints and contract tests. |
+| CP-07 | IN_PROGRESS | CP-02, CP-03 | CP-07.1 sleep normalizer and operator backfill implemented. CP-07.2 worker, backfill and future-date SQL/HTTP checks pending. |
+| CP-08 | IN_PROGRESS | CP-03–CP-07 | Authenticated bounded endpoints and contract tests. |
 | CP-09 | NOT_STARTED | CP-08 | Privacy, isolation, adversarial and budget validation. |
 | CP-10 | NOT_STARTED | CP-08, CP-09 | Regression suites and constrained performance evidence. |
 | CP-11 | NOT_STARTED | CP-00–CP-10 | Requirement traceability, operations/MCP handoff and PR state. |

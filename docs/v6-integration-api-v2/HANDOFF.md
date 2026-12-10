@@ -14,3 +14,5 @@
 - CP-05.1 implemented validated request contracts, projection and summary budgets, opaque references, keyset record reads and additive indexes. CP-05.2 needs SQL verification against isolated PostgreSQL after connecting the V2 endpoints. Next CP-06 indexed FIT links and samples with synthetic multi-session fixture. Previous registry checkpoint verified at `e2e6349a2121eb139e2dee83b51b9092a3886eba`.
 
 - CP-06.1 adds athlete/activity/link-indexed file and series reads and verifies the SDK with two fictional sessions. CP-06.2 needs PostgreSQL/HTTP evidence. Next CP-07 separate daily sleep context, bounded repair and heart/HRV checks. Previous verified checkpoint `a2a4c1fa9a4d5c986d6e8551ee09d41920182e6b`.
+
+- CP-07.1 adds fenced sleep context, source-date validation, nap normalization and seven-day operator recovery. No historical repair run. Next CP-08 versioned credential authorization and all V2 route contracts. Previous verified checkpoint `bdd2c8cd7abd0eaadf07f328e9c0b6a4e341faf8`.
