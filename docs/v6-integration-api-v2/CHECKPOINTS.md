@@ -6,7 +6,7 @@
 | CP-01 | PASS | CP-00 | V1-AUDIT.md and isolated PostgreSQL 16 plus HTTP baseline. |
 | CP-02 | PASS | CP-00 | SOURCES.md verifies producer behavior and records production evidence gaps. |
 | CP-03 | PASS | CP-01, CP-02 | ARCHITECTURE.md defines the contract, query bounds and access model. |
-| CP-04 | BLOCKED | CP-02, CP-03 | COVERAGE.md, typed registry, and CI guard for known sources. Exact production path inventory remains unavailable. |
+| CP-04 | BLOCKED | CP-02, CP-03 | [Production inventory](PRODUCTION-INVENTORY.md) and 539 historical withheld decisions verified against disposable PostgreSQL 16. Current sanitized production manifest and its reviewed reconciliation remain due. |
 | CP-05 | PASS | CP-03, CP-04 | CP-05.1 typed, bounded keyset reads implemented. PostgreSQL 16 HTTP verification and 818,351-row synthetic indexed plans. |
 | CP-06 | PASS | CP-02, CP-04, CP-05 | CP-06.1 scoped FIT links, session attributes and encoded multisport fixture. Live-mode fixture verified both sessions, lap links, file isolation and ordinal paging. |
 | CP-07 | PASS | CP-02, CP-03 | CP-07.1 sleep normalizer and operator backfill implemented. Worker, backfill repeatability and future-date HTTP checks pass on synthetic data. |

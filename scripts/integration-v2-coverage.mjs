@@ -9,6 +9,7 @@ const root = new URL("../",import.meta.url);
 const read = path => readFileSync(new URL(path,root),"utf8");
 const manifestPath = "src/features/integration/v2/coverage-baseline.json";
 const provider = JSON.parse(read("docs/v6-integration-api-v2/provider-paths.json"));
+const historical = JSON.parse(read("docs/v6-integration-api-v2/historical-paths.json"));
 const privacy = /latitude|longitude|location|positionLat|positionLong|polyline|geographic|gps|timestampLocal|timeZone|serial|uuid|profileId|profilePK|userId|owner|deviceId|kid|comment|description|image|url|name|notes?|manufacturer|identif|jetLagTrip|deviceDisplay/i;
 
 const operational = {
@@ -85,13 +86,23 @@ function recordInventory(dataset) {
 
 export function fieldMatrix() {
   const relational=relationalInventory();
-  return {
+  const matrix = {
     ...Object.fromEntries(Object.keys(recordFields).map(dataset=>[dataset,recordInventory(dataset)])),
     body:[...allFields.map(spec=>bodyDecision(spec.key))],
     fit:[...fitInventory(),...recordInventory("fit")],
     races:relational.filter(row=>row.path.startsWith("Race.")),
     relational:relational.filter(row=>!row.path.startsWith("Race.")),
   };
+  for (const [dataset, fields] of Object.entries(historical.datasets)) {
+    if (!Object.hasOwn(recordFields, dataset)) throw Error("Unknown historical dataset");
+    const present = new Set(matrix[dataset].map(row => row.path));
+    for (const [path, observedTypes, classification] of fields) {
+      if (!["private", "unverified"].includes(classification)) throw Error("Historical evidence cannot authorize publication");
+      if (!present.has(path)) matrix[dataset].push({path, classification, observedTypes,
+        reason: "Historical stored shape. Current coverage and publication require separate review."});
+    }
+  }
+  return matrix;
 }
 
 const tracked = [
@@ -99,6 +110,7 @@ const tracked = [
   "src/features/garmin/adapters.mjs","src/features/garmin/worker.mjs","src/features/garmin/sleep-context.mjs","src/features/garmin/metrics.ts",
   "src/features/integration/v2/scopes.ts","src/features/integration/v2/fields.ts",
   "src/features/integration/v2/series-fields.ts","src/features/integration/v2/reviewed-record-fields.json","docs/v6-integration-api-v2/provider-paths.json",
+  "docs/v6-integration-api-v2/historical-paths.json",
   "node_modules/@garmin/fitsdk/src/profile.js","node_modules/@garmin/fitsdk/src/decoder.js",
 ];
 export function snapshot() {

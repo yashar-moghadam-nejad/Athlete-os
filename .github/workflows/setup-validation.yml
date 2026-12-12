@@ -45,6 +45,11 @@ jobs:
         env:
           TEST_WORKER_DATABASE_URL: postgres://athlete_test_worker@localhost:5432/athlete_os_test
       - run: node --test tests/calendar.test.mjs tests/body-entry.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs tests/security-migration.test.mjs tests/integration-query.test.mjs tests/integration-migration.test.mjs
+      - name: Verify the read-only inventory against disposable pre-V2 PostgreSQL
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE athlete_os_inventory_test'
+          AOS_INVENTORY_TEST_DATABASE_URL=postgres://postgres@localhost:5432/athlete_os_inventory_test \
+            node --test tests/integration-v2-inventory.test.mjs
       - name: Build deployment image
         run: |
           time docker build -t athlete-os:check .

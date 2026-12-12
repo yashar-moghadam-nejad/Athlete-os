@@ -1,6 +1,6 @@
 # Source reconciliation
 
-Scope is the staging source and installed provider SDK. The supplied investigation contains counts without a complete path/type manifest. Those counts cannot identify new or unknown paths, and they are never denominators for measured registry coverage.
+Scope includes the staging source, installed provider SDK and the exact historical path/type evidence retained by PR #82. The December 10 counts and the older field ledger apply to their observed snapshots. [Historical crosswalk and current inventory procedure](PRODUCTION-INVENTORY.md)
 
 | Source | Producer and access path | Semantics and scope |
 |---|---|---|

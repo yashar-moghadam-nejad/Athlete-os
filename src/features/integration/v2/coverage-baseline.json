@@ -15,17 +15,17 @@
       "sha256": "35e961cfc39d9264fcee4f743ad2c536b0a7703d848209c5d1a955dd021bdfb1"
     },
     "detail": {
-      "total": 609,
+      "total": 612,
       "exposed": 98,
       "derived": 0,
       "alias": 1,
       "internal": 31,
-      "private": 45,
-      "unverified": 434,
+      "private": 46,
+      "unverified": 436,
       "unavailable": 0,
       "record_projections": 103,
       "series_projections": 2,
-      "sha256": "fa2433ea86220905d9002bc37123729338cad2d0e1d0a4367c12014f933717c1"
+      "sha256": "da7b3b767852c51bbe7f213163cb1073436a750b4eeccf5dac0dc45d275da5fc"
     },
     "catalog": {
       "total": 4,
@@ -41,17 +41,17 @@
       "sha256": "97ba33d3aad262acf1c2d7cbe76f3f1b4476363097529bfc4bcfd485f193d386"
     },
     "health": {
-      "total": 114,
+      "total": 119,
       "exposed": 34,
       "derived": 0,
       "alias": 0,
       "internal": 5,
-      "private": 6,
-      "unverified": 67,
+      "private": 9,
+      "unverified": 69,
       "unavailable": 2,
       "record_projections": 35,
       "series_projections": 0,
-      "sha256": "5167b54a939db305a1452106199abafe6296641a7c073f0ec774b667436dda14"
+      "sha256": "d8d5503b79f2227b4fbd045d08ab73bce4a83fba3f4da6f29b78fbb87ee3379b"
     },
     "heart": {
       "total": 34,
@@ -80,30 +80,30 @@
       "sha256": "38cfd556081fe458dcbd891c230c2bc05b3df4f2fd673144184826c44e315ebc"
     },
     "fitness": {
-      "total": 3,
+      "total": 5,
       "exposed": 2,
       "derived": 0,
       "alias": 1,
       "internal": 0,
       "private": 0,
-      "unverified": 0,
+      "unverified": 2,
       "unavailable": 0,
       "record_projections": 5,
       "series_projections": 0,
-      "sha256": "11bb179eea75fbad0edb42513d05ec00d4818daac5b48430d8505c307a40fa53"
+      "sha256": "490826e343b023c987272e16dccbf3fb917b2cb42eb57722694b8a58ffc3e9ab"
     },
     "sleep": {
-      "total": 101,
+      "total": 140,
       "exposed": 17,
       "derived": 0,
       "alias": 0,
       "internal": 6,
       "private": 13,
-      "unverified": 65,
+      "unverified": 104,
       "unavailable": 0,
       "record_projections": 18,
       "series_projections": 0,
-      "sha256": "056c584068426130f07a70592784d942a3ea19feb9a738b9925146e88b6155ea"
+      "sha256": "89ac302548cfe1cf334e536530b7a1cb5c8875175d97b10bbcfbc3828a481aa7"
     },
     "sleep_context": {
       "total": 24,
@@ -119,17 +119,17 @@
       "sha256": "849c7122db96cb18b11f2b188b63f17c211a8b88cadf15ada8606bf0c44cb01e"
     },
     "fit": {
-      "total": 1902,
+      "total": 2392,
       "exposed": 332,
       "derived": 0,
       "alias": 0,
       "internal": 14,
       "private": 444,
-      "unverified": 1111,
+      "unverified": 1601,
       "unavailable": 1,
       "record_projections": 0,
       "series_projections": 333,
-      "sha256": "1f1f38bd7a25dfb4817c7ec653d94094deb3b50d28aeb930a08f105eeb8ed5b5"
+      "sha256": "c156a45a7ff23e012d16f237087364597790cae2c3bf754980e4e451d6ec5ef7"
     },
     "body": {
       "total": 171,
@@ -184,6 +184,7 @@
     "src/features/integration/v2/series-fields.ts": "682cd22a5e009078422d7b1b44436502e2c9cce55b7fbcc2153bfd1151194f69",
     "src/features/integration/v2/reviewed-record-fields.json": "597e8e259e8ad9710a2239afafb4b8c04ba76c05ff3688d7e4a84f0737ef7a47",
     "docs/v6-integration-api-v2/provider-paths.json": "e386a8b1093b05fc8c0769c6068154d32878125d31377fbf577eaf54b8c5af5d",
+    "docs/v6-integration-api-v2/historical-paths.json": "39e1f1e133764afc54121657675dbee6b7977f4e7e7c98210ad4350a239be565",
     "node_modules/@garmin/fitsdk/src/profile.js": "575575b1ec0d8ed9507069cf7331e8d4341cc8de5402195d33de558e7eaf13fc",
     "node_modules/@garmin/fitsdk/src/decoder.js": "758fd903340e21dab8721081e87e4365027062b6da67bedb29f6c1aaaa8c8bc6"
   }
