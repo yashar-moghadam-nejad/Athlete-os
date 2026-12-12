@@ -20,3 +20,5 @@
 - CP-06 through CP-08 have isolated V2 HTTP and worker evidence. CP-09 next: append concurrency, timeout and migration upgrade fixtures, tighten default-deny field activation, and verify response/privacy budgets. CP-05 still needs measured query plans. Previous verified checkpoint `f1fcbb6293abca63c790a556d7b108f561731a16`.
 
 - CP-09 passed in a disposable database. CP-10.1 next: run controlled FIT throughput and index-plan checks with 818,351 synthetic rows and evaluate a capped CI job. CP-04 remains blocked on production path/type evidence. Previous verified checkpoint `6d8a48da7bad4a0364dcdf3bcc85025265a80151`.
+
+- CP-05 passed on isolated PostgreSQL plans and HTTP checks. CP-10.1 local benchmark passed. CP-10.2 next: verify the exact-limit hosted CI run and document any blocked validation. Prepare MCP contract and final requirement traceability. Previous verified checkpoint `3589ee0fbf0ef6b65c330ec6c352b64efa19ee91`.
