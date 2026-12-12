@@ -12,7 +12,7 @@
 | CP-07 | PASS | CP-02, CP-03 | CP-07.1 sleep normalizer and operator backfill implemented. Worker, backfill repeatability and future-date HTTP checks pass on synthetic data. |
 | CP-08 | PASS | CP-03–CP-07 | Seven routes and V1/V2 compatibility passed with disposable DB and runtime grants. |
 | CP-09 | PASS | CP-08 | Explicit publication allowlist, privacy controls, rate limits, concurrency and cancellation verified locally. |
-| CP-10 | IN_PROGRESS | CP-08, CP-09 | CP-10.1 local benchmark and regressions recorded. CP-10.2 exact container limits configured and awaiting CI. |
-| CP-11 | IN_PROGRESS | CP-00–CP-10 | Requirement traceability and MCP handoff documented. Final hosted CI and PR state audit pending. |
+| CP-10 | PASS | CP-08, CP-09 | Local benchmark, indexed plans and exact-cap application container benchmark passed in hosted CI. |
+| CP-11 | PASS | CP-00–CP-10 | Requirement traceability, verified CI evidence and operations/MCP handoff published. PR stays draft while CP-04 is blocked. |
 
 A partial slice does not pass its full gate. Independent work may continue with documented limitations.
