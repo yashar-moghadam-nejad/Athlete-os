@@ -84,3 +84,18 @@ Pages contain at most 128 races or file links, four body/canonical/archive rows,
 1. Record the reviewed bundle SHA-256, registry revision, snapshot source and sanitized report digest. Verify `section` is `all`, `complete` is true, the schema has no unresolved discrepancies, every surface returned, and no document was skipped. Compare snapshot counts with the December 10 baseline and explain changes or differing path conventions. Compare archive, canonical and series denominators independently.
 2. Reconcile each observed path and type against the current matrix and the dated historical evidence. Resolve new fingerprints locally. Publish a safe schema name only after privacy review, or retain an explicit fingerprint-based private or unverified decision. Verify storage types for every allowed projection. Quarantine type conflicts and opaque FIT extensions unless authoritative evidence supports a change.
 3. Attach sanitized counts and counts by decision to the ledger. Update the machine-readable matrix and run the permanent coverage check and disposable inventory validation. Mark CP-04 PASS only once all observed fields have explicit reviewed dispositions and the evidence is reproducible. Rollout, live activation and historical recovery remain separate release gates.
+
+## Verified December 12 snapshot and resume point
+
+The owner-provided Base64/gzip report independently decoded to 477,314 bytes, SHA-256 `d7e7a5ab4d0d8026efa7576875d14cffb4a37a0e9dbd76215fa3b662b9f9bf8b`; registry `ad8a6eeaf7ed9458fed5694f7cdff54cd0996eaa`. All seven surfaces and the schema were collected in one repeatable-read snapshot. Group/surface row counts reconcile, with zero skipped documents or schema discrepancies. See [production reconciliation](production-reconciliation.json) for exact redacted dispositions and counts. All 905 FIT indexed path/type histograms match the decoded FIT inventory; this is aggregate shape evidence, not value-level parity.
+
+| Denominator | Dec 10 | Dec 12 | Delta |
+|---|---:|---:|---:|
+| Garmin canonical rows (all datasets) | 989 | 1008 | +19 |
+| Retained archives | 2020 | 2088 | +68 |
+| FIT records | 90 | 93 | +3 |
+| FIT indexed samples | 818351 | 826970 | +8619 |
+| FIT series | 40 | 40 | 0 |
+| Heart indexed samples (historical reported count) | 49253 | 50852 | +1599 |
+
+Current FIT links: 93; distinct linked files and corresponding file rows: 91. Do not equate link counts with unique files or infer per-source completeness from aggregates. Current all-dataset sample count is 883477 = FIT 826970 + Heart 50852 + HRV 5503 + detail 152. Archive SQL-null payload count is 375, distinct from skipped documents. The row changes are consistent with subsequent sync, but precise row-level causal attribution is not available in sanitized aggregate evidence. No repeat scan is required for path resolution. Use the original local map/key and existing report only, disclose approved schema candidates or retain fingerprint-only withholding. The actual matrix and final CI gate remain open.
