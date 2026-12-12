@@ -16,7 +16,7 @@ The worker now records a separate `sleep_context` row for each valid source day,
 From a trusted checkout of the reviewed commit with the pinned Node dependencies and generated Prisma client, provide the existing authorized operator connection for the invocation. Run:
 
 ```sh
-node scripts/integration-v2-sleep-backfill.mjs ATHLETE_UUID FROM_YYYY_MM_DD TO_YYYY_MM_DD
+node scripts/integration-v2-sleep-backfill.mjs ATHLETE_UUID FROM_YYYY-MM-DD TO_YYYY-MM-DD
 ```
 
 This reports only counts and defaults to dry run. The same command with `--apply` persists independently reviewed changes. At most seven days per invocation, serialized one date per transaction, 1.5 s statement and 0.5 s lock timeout. The 512 KiB per-archive payload cap fails closed into an oversized count. The writer locks the same athlete connection as the worker and skips equal/older revisions. Re-running a partially completed batch is safe. Confirm day counts and reconcile oversized/no-context counts before claiming historical coverage. Run outside a sync load spike. Keep runtime roles and secrets out of the trusted checkout and logs.
