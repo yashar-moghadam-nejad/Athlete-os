@@ -1,6 +1,6 @@
 # Release assessment
 
-**Draft. Production release is blocked.** The V2 API and its synthetic verification are available for code review. The current sanitized production inventory has been received and its digest, size, structure and aggregate counts verified. All 15 unique fingerprints are resolved with stable non-public decisions; baseline regeneration and final revision validation remain required before claiming comprehensive analytical coverage. Production migrations, historical recovery, and live activation require separate approval.
+**Draft. Production release is blocked.** The V2 API and its synthetic verification are available for code review. The current sanitized production inventory has been received and its digest, size, structure and aggregate counts verified. All 15 unique fingerprints are resolved with stable non-public decisions; baseline regeneration completed; final revision validation remains required before claiming comprehensive analytical coverage. Production migrations, historical recovery, and live activation require separate approval.
 
 | Specification | Evidence and remaining work |
 |---|---|
@@ -23,7 +23,7 @@
 
 ## Open release gates
 
-- Regenerate and verify the baseline for all 15 newly classified paths (30 observations), preserve non-public decisions, and validate the final revision. The event code type quarantine passed live-mode synthetic regression at `19c0680`. The verified report is recorded in [production reconciliation](production-reconciliation.json). Do not rerun production inventory merely to transfer evidence. Opaque numeric FIT groups require authoritative semantics and privacy review before publication.
+- Baseline regenerated for all 15 newly classified paths (30 observations); preserve non-public decisions and validate the final revision. The event code type quarantine passed live-mode synthetic regression at `19c0680`. The verified report is recorded in [production reconciliation](production-reconciliation.json). Do not rerun production inventory merely to transfer evidence. Opaque numeric FIT groups require authoritative semantics and privacy review before publication.
 - Confirm the historical Heart count with a bounded reviewed method if production parity is required. The fixture establishes parser behavior. It does not establish a production count.
 - Approve the additive index and credential-scope migrations, historical sleep recovery and live activation individually. Verify post-rollout inventory and web/worker behavior in the authorized environment.
 - Review the [consumer contract](MCP-CONTRACT.md) before the subsequent MCP integration phase.

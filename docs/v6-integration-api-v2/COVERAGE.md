@@ -11,13 +11,13 @@ Source denominators include structural paths. Record and series projections are 
 | heart | 34 | 4 | 0 | 0 | 11 | 7 | 12 | 0 | 5 | 2 |
 | hrv | 27 | 7 | 0 | 0 | 4 | 5 | 11 | 0 | 8 | 2 |
 | fitness | 5 | 2 | 0 | 1 | 0 | 0 | 2 | 0 | 5 | 0 |
-| sleep | 140 | 17 | 0 | 0 | 6 | 13 | 104 | 0 | 18 | 0 |
+| sleep | 141 | 17 | 0 | 0 | 7 | 13 | 104 | 0 | 18 | 0 |
 | sleep_context | 24 | 21 | 0 | 0 | 0 | 0 | 2 | 1 | 22 | 2 |
-| fit | 2392 | 332 | 0 | 0 | 14 | 444 | 1601 | 1 | 0 | 333 |
+| fit | 2406 | 332 | 0 | 0 | 18 | 447 | 1608 | 1 | 0 | 333 |
 | body | 171 | 159 | 0 | 0 | 0 | 12 | 0 | 0 | 161 | 0 |
 | races | 23 | 0 | 8 | 0 | 6 | 9 | 0 | 0 | 8 | 0 |
 | relational | 61 | 0 | 12 | 0 | 28 | 21 | 0 | 0 | 0 | 0 |
-| **Total** | **3987** | **770** | **20** | **7** | **121** | **641** | **2424** | **4** | **471** | **341** |
+undefined
 
 The Garmin Connect Personal API OpenAPI 1.0.0 path/type snapshot comes from the official [Swagger page](https://developer.garmin.com/gc-developer-program/personal/swagger-docs/). The snapshot covers eight response DTO roots used by the current worker. Known parser paths, source fields and FIT SDK 21.223.0 are tracked separately. Source hashes in `src/features/integration/v2/coverage-baseline.json` enforce an explicit CI review when schema or producers change.
 
@@ -27,4 +27,4 @@ The matrix incorporates 539 additional observed historical paths as withheld dec
 
 ## Current production evidence — 2026-12-12
 
-[Machine-readable production reconciliation](production-reconciliation.json) supplements the executable registry at `ad8a6ee`. The verified report has 3,177 path observations in 62 groups (1,749 distinct named dataset/path pairs, including surface-specific wrappers), not 3,177 new registry paths. Thirty redacted observations represent 15 unique fingerprints: 14 FIT paths duplicated between decoded records and indexed samples, and one sleep object present in canonical and archive surfaces. All 15 now have operator-local HMAC-verified stable names and explicit non-public decisions in `production-paths.json`: 5 internal, 3 private, 7 unverified. The executable matrix adds 15 paths, with no change to publication projections. The table above is the prior baseline, pending exact hosted regeneration. All 905 indexed FIT path/type histograms match the decoded inventory. The two projection conflicts are the same `eventMesgs.[].event` field on two surfaces (416 string and 14 number occurrences each); numeric values remain withheld by existing typed projection and enum validation, with explicit live-mode synthetic regression passed at `19c0680`; final revision validation pending. Known opaque numeric groups remain quarantined even though the report has zero unknown group identifiers.
+[Machine-readable production reconciliation](production-reconciliation.json) supplements the executable registry at `ad8a6ee`. The verified report has 3,177 path observations in 62 groups (1,749 distinct named dataset/path pairs, including surface-specific wrappers), not 3,177 new registry paths. Thirty redacted observations represent 15 unique fingerprints: 14 FIT paths duplicated between decoded records and indexed samples, and one sleep object present in canonical and archive surfaces. All 15 now have operator-local HMAC-verified stable names and explicit non-public decisions in `production-paths.json`: 5 internal, 3 private, 7 unverified. The executable matrix adds 15 paths, with no change to publication projections. The table above reflects the exact regenerated baseline (hosted Node 24, pinned dependencies, run 48945233985 job 150539362463). All other dataset hashes and existing source hashes are unchanged; final revision validation remains pending. All 905 indexed FIT path/type histograms match the decoded inventory. The two projection conflicts are the same `eventMesgs.[].event` field on two surfaces (416 string and 14 number occurrences each); numeric values remain withheld by existing typed projection and enum validation, with explicit live-mode synthetic regression passed at `19c0680`; final revision validation pending. Known opaque numeric groups remain quarantined even though the report has zero unknown group identifiers.
