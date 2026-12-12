@@ -175,7 +175,8 @@ test("Garmin recovers legacy cursors and isolates individual failed days without
       ["heart:history", ["2026-01-01", json({ calendarDate: "2026-01-01", userProfilePK: 123,
         heartRateValues: [], heartRateValueDescriptors: [] })]],
       ["sleep:", ["2026-02-28", json({ id: null, calendarDate: null, sleepTimeSeconds: null,
-        sleepNeed: { fixture: "current" }, nextSleepNeed: { fixture: "next" }, sleepAlignment: { fixture: "aligned" } })]],
+        sleepNeed: { fixture: "current", baseline: 450 }, nextSleepNeed: { fixture: "next", calendarDate: "2026-03-01", actual: 490 },
+        sleepAlignment: { lastSleepMidpointMins: -10 }, napTimeSeconds: 1200, dailyNapDTOS: [null, {napTimeSec: 1200}] })]],
       ["sleep:history", ["2026-01-01", json({ id: null, calendarDate: null, sleepTimeSeconds: null })]],
       ["hrv:history", ["2026-01-01", Buffer.alloc(0)]],
     ]);
@@ -242,6 +243,14 @@ test("Garmin recovers legacy cursors and isolates individual failed days without
     assert.equal(sleepArchive.payload.nextSleepNeed.fixture, "next");
     assert.deepEqual(Buffer.from(sleepArchive.bytes), fixtures.get("sleep:")[1]);
     assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "sleep" } }), 0);
+    const context = await db.garminRecord.findUniqueOrThrow({ where: { athleteId_dataset_sourceKey:
+      { athleteId, dataset: "sleep_context", sourceKey: "2026-02-28" } } });
+    assert.equal(context.data.sleepNeed.baseline,450);
+    assert.deepEqual(context.data.nextSleepNeed,{calendarDate:"2026-03-01",actual:490});
+    const nap = await db.garminSample.findFirstOrThrow({ where: { athleteId, dataset:"sleep_context", series:"nap" } });
+    assert.equal(nap.ordinal,1);
+    assert.equal(nap.value,1200);
+
     assert.equal(await db.garminRecord.count({ where: { athleteId, dataset: "heart" } }), 1);
     assert.equal(await db.garminSample.count({ where: { athleteId, dataset: "heart" } }), 1);
 

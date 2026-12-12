@@ -45,6 +45,15 @@ jobs:
         env:
           TEST_WORKER_DATABASE_URL: postgres://athlete_test_worker@localhost:5432/athlete_os_test
       - run: node --test tests/calendar.test.mjs tests/body-entry.test.mjs tests/redesign.test.mjs tests/sharing-migration.test.mjs tests/viewer-migration.test.mjs tests/security-migration.test.mjs tests/integration-query.test.mjs tests/integration-migration.test.mjs
+      - name: Verify V2 coverage and production-review regressions
+        run: |
+          node scripts/integration-v2-coverage.mjs
+          node --test tests/integration-v2.test.mjs tests/integration-v2-production-review.test.mjs
+      - name: Verify the read-only inventory against disposable pre-V2 PostgreSQL
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE athlete_os_inventory_test'
+          AOS_INVENTORY_TEST_DATABASE_URL=postgres://postgres@localhost:5432/athlete_os_inventory_test \
+            node --test tests/integration-v2-inventory.test.mjs
       - name: Build deployment image
         run: |
           time docker build -t athlete-os:check .
@@ -102,6 +111,7 @@ jobs:
           if ! node tests/garmin-http.test.mjs; then docker logs athlete-check; exit 1; fi
           if ! node tests/viewer-http.test.mjs; then docker logs athlete-check; exit 1; fi
           node tests/integration-http.test.mjs
+          timeout 75 node tests/integration-v2-http.test.mjs
           docker stats --no-stream --format 'Container memory: {{.MemUsage}}; CPU: {{.CPUPerc}}' athlete-check
           docker logs athlete-check 2>&1 | grep '"event":"scheduler_worker_launched"'
           docker restart -t 45 athlete-check
@@ -113,6 +123,26 @@ jobs:
           docker logs athlete-check 2>&1 | tail -25
           test "$(docker inspect --format '{{.State.ExitCode}}' athlete-check)" = 0
           docker logs athlete-check 2>&1 | grep '"event":"shutdown_finished","exitCode":0'
+
+      - name: Check V2 at production application limits
+        run: |
+          export AUTH_SECRET="synthetic-auth-secret-$(openssl rand -hex 32)"
+          docker run -d --name athlete-v2-capped --network host --cpus=0.5 --memory=999997440 --memory-swap=999997440 \
+            --security-opt no-new-privileges --cap-drop ALL --cap-add SETUID --cap-add SETGID --cap-add KILL \
+            -e DATABASE_URL=postgres://athlete_test_web@localhost:5432/athlete_os_test \
+            -e WORKER_DATABASE_URL=postgres://athlete_test_worker@localhost:5432/athlete_os_test \
+            -e AUTH_SECRET -e AUTH_URL=http://localhost:3000 -e INTEGRATION_V2_LIVE_ENABLED=true athlete-os:check
+          trap 'docker rm -f athlete-v2-capped' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000/api/health; then break; fi
+            sleep 2
+          done
+          curl --fail --silent http://localhost:3000/api/health
+          TEST_INTEGRATION_V2_LIVE=true timeout 75 node tests/integration-v2-http.test.mjs
+          timeout 100 node tests/integration-v2-performance.mjs
+          docker stats --no-stream --format 'Container memory: {{.MemUsage}}; CPU: {{.CPUPerc}}' athlete-v2-capped
+          docker exec athlete-v2-capped sh -c 'cat /sys/fs/cgroup/memory.peak 2>/dev/null || cat /sys/fs/cgroup/memory/memory.max_usage_in_bytes'
+          test "$(docker inspect athlete-v2-capped --format '{{.State.OOMKilled}}')" = false
 
       - name: Check runtime secret binding guards and degraded readiness
         run: |

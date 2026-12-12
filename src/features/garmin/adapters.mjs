@@ -161,7 +161,8 @@ export function normalize(dataset, subject, cursor, input) {
           "sleepStartTimestampLocal", "sleepEndTimestampLocal", "deepSleepSeconds", "lightSleepSeconds",
           "remSleepSeconds", "awakeSleepSeconds"]
           .some(field => value[field] != null);
-        if ((emptySession || hasMetadata) && !hasSession &&
+        const hasNaps = numeric(value.napTimeSeconds) !== null || Array.isArray(value.dailyNapDTOS);
+        if ((emptySession || hasMetadata || hasNaps) && !hasSession &&
             (value.calendarDate == null || date(value.calendarDate))) return [];
         throw new GarminError("invalid_shape");
       }
@@ -280,6 +281,7 @@ export function sampleRows(dataset, data) {
   }
   if (dataset === "hrv") return values("hrv", data.hrvReadings, sample => sample.readingTimeGMT, sample => sample.hrvValue);
   if (dataset === "sleep") return values("nap", data.dailyNapDTOS, sample => sample.napStartTimestampGMT, sample => sample.napTimeSec);
+  if (dataset === "sleep_context") return values("nap", data.napDetails, () => undefined, sample => sample.napTimeSec);
   if (dataset === "fit") return Object.entries(data).flatMap(([series, entries]) =>
     values(series, entries, sample => sample.timestamp ?? sample.startTime));
   if (dataset === "detail") return values("split", data.splitSummaries, sample => sample.startTimeGMT, sample => sample.duration);

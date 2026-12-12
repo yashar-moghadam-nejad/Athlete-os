@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { GarminError } from "./client.mjs";
+import { sleepContext } from "./sleep-context.mjs";
 import { asObject, canonicalJson, dailyDatasets, date, decodeFit, decodeJson, extractFit,
   id, normalize, providerIds, requestFor, sampleRows, sha, shift, tehranDay } from "./adapters.mjs";
 
@@ -126,7 +127,7 @@ function merge(old, incoming, complete = false) {
 }
 
 async function persistSamples(tx, key, dataset, data) {
-  if (!["heart", "sleep", "hrv", "fit", "detail"].includes(dataset)) return;
+  if (!["heart", "sleep", "sleep_context", "hrv", "fit", "detail"].includes(dataset)) return;
   await tx.garminSample.deleteMany({ where: key });
   const samples = sampleRows(dataset, data);
   if (samples.length > 300_000) throw new GarminError("sample_budget");
@@ -155,12 +156,24 @@ async function persist(tx, job, row, hash, observedAt) {
   if (job.dataset === "detail" && version && Object.hasOwn(row.data, "parentId")) updates.parentId = row.parentId;
   if (job.dataset === "activity" && Object.hasOwn(row.data, "parentId")) updates.parentId = row.parentId;
   const data = merge(existing.data, row.data, Boolean(version && version > existing.providerVersion));
+  if(job.dataset === "sleep_context" && Object.hasOwn(row.data, "napCount")) {
+    if(!row.data.napDetails) delete data.napDetails;
+    delete data.napDetailOverBudget;
+  }
+  if(job.dataset === "sleep_context" && row.data.napDetailOverBudget) {
+    delete data.napDetails;
+    delete data.napCount;
+  }
   const changed = canonicalJson(Buffer.from(JSON.stringify(existing.data))) !== canonicalJson(Buffer.from(JSON.stringify(data)))
     || Object.entries(updates).some(([key, value]) =>
       value instanceof Date ? +value !== +existing[key] : value !== existing[key]);
   await tx.garminRecord.update({ where, data: { ...updates, data, sourceHash: hash, observedAt } });
   if (changed) await persistSamples(tx, key, job.dataset, data);
   return changed ? "updated" : "unchanged";
+}
+
+export function persistSleepContext(tx, athleteId, row, hash, observedAt) {
+  return persist(tx, { athleteId, dataset: "sleep_context" }, row, hash, observedAt);
 }
 
 async function queueDetails(tx, athleteId, activityId, observedAt) {
@@ -249,6 +262,7 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
     }
     let records = [];
     let files = [];
+    let context = null;
     let fitError;
     if (bytes && binary) {
       try {
@@ -263,6 +277,7 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
     } else if (bytes) {
       if (jsonError) throw new GarminError(jsonError);
       records = normalize(job.dataset, job.subject, cursor, payload);
+      if(job.dataset === "sleep") context = sleepContext(cursor.day, payload);
       const recordLimit = job.dataset === "catalog" ? 1024 : job.dataset === "activity" ? 99 : 64;
       if (records.length > recordLimit) throw new GarminError("batch_budget");
       if (job.dataset === "detail" && records.some(row =>
@@ -283,6 +298,7 @@ export async function processJob(db, job, client, config, onStart = () => {}) {
           }
         }
       }
+      if(context) await persistSleepContext(tx, job.athleteId, context, hash, observedAt);
       const error = binary && bytes ? fitError ?? await saveFiles(tx, job, files, hash, observedAt) : null;
       await tx.garminRun.create({ data: { athleteId: job.athleteId, dataset: job.dataset, ...counts, error } });
       await tx.garminJob.update({ where: { athleteId_dataset_subject: taskKey(job) }, data: {

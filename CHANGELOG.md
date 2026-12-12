@@ -4,6 +4,8 @@
 
 ### Added
 
+- Read-only Integration V2 operator inventory for athlete-scoped PostgreSQL field and type coverage.
+
 - V5 read-only analytical integration API, five explicitly registered datasets, synthetic mode, owner-only expiring and revocable hashed credentials, and Persian integration settings.
 
 - Authorized Garmin read services, bounded dashboard body and race queries, and request-local identity reuse.
