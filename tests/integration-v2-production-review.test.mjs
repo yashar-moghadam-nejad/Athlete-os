@@ -51,3 +51,19 @@ test('CP-04 evidence manifest accounts for all observations without private sche
   const {fit,heart,hrv,detail}=m.sample_counts;
   assert.equal(m.surface_counts.samples,fit+heart+hrv+detail);
 });
+
+
+test('all CP-04 fingerprints map to stable non-public registry entries', async () => {
+  const {fieldMatrix}=await import('../scripts/integration-v2-coverage.mjs');
+  const matrix=fieldMatrix();
+  const m=JSON.parse(readFileSync(new URL('../docs/v6-integration-api-v2/production-reconciliation.json',import.meta.url),'utf8'));
+  const source=JSON.parse(readFileSync(new URL('../docs/v6-integration-api-v2/production-paths.json',import.meta.url),'utf8'));
+  assert.equal(m.resolved_counts.unresolved_path_identities,0);
+  assert.equal(Object.values(source.datasets).flat().length,15);
+  for(const d of m.fingerprint_decisions) {
+    assert.equal(d.resolution,'operator_hmac_verified');
+    assert.ok(['internal','private','unverified'].includes(d.classification));
+    const matches=matrix[d.dataset].filter(row=>row.path===d.safe_path);
+    assert.deepEqual(matches,[{path:d.safe_path,classification:d.classification,reason:d.reason}]);
+  }
+});

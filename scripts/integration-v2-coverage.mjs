@@ -10,6 +10,7 @@ const read = path => readFileSync(new URL(path,root),"utf8");
 const manifestPath = "src/features/integration/v2/coverage-baseline.json";
 const provider = JSON.parse(read("docs/v6-integration-api-v2/provider-paths.json"));
 const historical = JSON.parse(read("docs/v6-integration-api-v2/historical-paths.json"));
+const production = JSON.parse(read("docs/v6-integration-api-v2/production-paths.json"));
 const privacy = /latitude|longitude|location|positionLat|positionLong|polyline|geographic|gps|timestampLocal|timeZone|serial|uuid|profileId|profilePK|userId|owner|deviceId|kid|comment|description|image|url|name|notes?|manufacturer|identif|jetLagTrip|deviceDisplay/i;
 
 const operational = {
@@ -102,6 +103,16 @@ export function fieldMatrix() {
         reason: "Historical stored shape. Current coverage and publication require separate review."});
     }
   }
+  for (const [dataset, decisions] of Object.entries(production.datasets)) {
+    if (!Object.hasOwn(matrix, dataset)) throw Error("Unknown production dataset");
+    const present = new Set(matrix[dataset].map(row => row.path));
+    for (const row of decisions) {
+      if (!["internal","private","unverified"].includes(row.classification) || present.has(row.path))
+        throw Error("Production path requires explicit review: "+dataset+"."+row.path);
+      present.add(row.path);
+      matrix[dataset].push(row);
+    }
+  }
   return matrix;
 }
 
@@ -110,7 +121,7 @@ const tracked = [
   "src/features/garmin/adapters.mjs","src/features/garmin/worker.mjs","src/features/garmin/sleep-context.mjs","src/features/garmin/metrics.ts",
   "src/features/integration/v2/scopes.ts","src/features/integration/v2/fields.ts",
   "src/features/integration/v2/series-fields.ts","src/features/integration/v2/reviewed-record-fields.json","docs/v6-integration-api-v2/provider-paths.json",
-  "docs/v6-integration-api-v2/historical-paths.json",
+  "docs/v6-integration-api-v2/historical-paths.json","docs/v6-integration-api-v2/production-paths.json",
   "node_modules/@garmin/fitsdk/src/profile.js","node_modules/@garmin/fitsdk/src/decoder.js",
 ];
 export function snapshot() {
@@ -145,6 +156,7 @@ export function verifyCoverage() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if(process.argv[2]==="--matrix") process.stdout.write(JSON.stringify(fieldMatrix(),null,2)+"\n");
+  else if(process.argv[2]==="--snapshot") process.stdout.write(JSON.stringify(snapshot(),null,2)+"\n");
   else if(process.argv[2]==="--accept-reviewed") writeFileSync(new URL(manifestPath,root),JSON.stringify(snapshot(),null,2)+"\n");
   else { verifyCoverage(); console.log("V2 field registry and source coverage verified"); }
 }

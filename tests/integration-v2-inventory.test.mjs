@@ -41,7 +41,7 @@ test("operator inventory covers the pre-V2 schema, pages scoped rows and emits o
       INSERT INTO garmin_records("athleteId",dataset,"sourceKey","observedAt","sourceHash",data)
       VALUES($1,$2,$3,now(),$4,$5)`, [id, dataset, key, hash, payload]);
     await addRecord(owner, "heart", marker, {calendarDate: {localDate: "2026-12-01"}, heartRateValues: [[1, 0], [2, null], [3, "missing"]], [marker]: 1234});
-    await addRecord(owner, "fit", marker, {recordMesgs: [{heartRate: 60}], 233: [{[marker]: [false]}]});
+    await addRecord(owner, "fit", marker, {recordMesgs: [{heartRate: 60, 100: 42, 101: 43}], timeInZoneMesgs: [{timeInHrZone: [10, 20], hrZoneHighBoundary: [100, null]}], deviceSettingsMesgs: [{timeOffset: [0]}], 233: [{[marker]: [false]}]});
     await addRecord(owner, "constructor", marker, {spoofed: "tag"});
     await addRecord(other, "heart", "other", {other_athlete_field: 10});
     await db.query(`INSERT INTO garmin_samples("athleteId",dataset,"sourceKey",series,ordinal,attributes,value)
@@ -107,6 +107,12 @@ test("operator inventory covers the pre-V2 schema, pages scoped rows and emits o
     for (const secret of [marker, owner, other, hash, secondHash, "constructor", "other_athlete_field", "deadbeef"]) {
       assert.ok(!output.stdout.includes(secret), "unexpected raw content");
     }
+    const fit=findGroup("fit_records","fit");
+    assert.equal(findPath(fit,"recordMesgs.[].100").classification,"unverified");
+    assert.equal(findPath(fit,"recordMesgs.[].101").classification,"unverified");
+    assert.equal(findPath(fit,"timeInZoneMesgs.[].timeInHrZone.[]").classification,"internal");
+    assert.equal(findPath(fit,"timeInZoneMesgs.[].hrZoneHighBoundary.[]").types.null,1);
+    assert.equal(findPath(fit,"deviceSettingsMesgs.[].timeOffset.[]").classification,"private");
     assert.equal(report.projection_type_conflicts, 0);
     assert.ok(readFileSync(reviewFile, "utf8").includes(marker));
     assert.ok(!readFileSync(reviewFile, "utf8").includes("other_athlete_field"));

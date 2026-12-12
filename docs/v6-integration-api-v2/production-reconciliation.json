@@ -64,9 +64,9 @@
     {
       "path_id": "81899a8d7b4a39b749ed3ef7c2d4fe98a8542ebc77ea1edfb5ebfb8730ecc28f",
       "dataset": "sleep",
-      "classification": "unverified",
+      "classification": "internal",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "records",
@@ -80,14 +80,17 @@
             "object": 71
           }
         }
-      ]
+      ],
+      "safe_path": "sleepScores.overall",
+      "kind": "known_schema_structure",
+      "reason": "Structural object; approved score is projected from its registered leaf."
     },
     {
       "path_id": "8adbd678c1581f90cf7ec0c8ab1519662eb00f36bfc47173f475cfcad40084d7",
       "dataset": "fit",
-      "classification": "unverified",
+      "classification": "internal",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -102,14 +105,17 @@
             "number": 18032
           }
         }
-      ]
+      ],
+      "safe_path": "timeInZoneMesgs.[].timeInHrZone.[]",
+      "kind": "known_schema_structure",
+      "reason": "Element of existing typed numeric-array parent; not a separate public field."
     },
     {
       "path_id": "e880aefd8c8c2136241b22b039a8e22da4002e3482b2b3562ee38e02c690e871",
       "dataset": "fit",
-      "classification": "unverified",
+      "classification": "internal",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -124,14 +130,17 @@
             "number": 2952
           }
         }
-      ]
+      ],
+      "safe_path": "timeInZoneMesgs.[].timeInPowerZone.[]",
+      "kind": "known_schema_structure",
+      "reason": "Element of existing typed numeric-array parent; not a separate public field."
     },
     {
       "path_id": "ab94817bbb9385d48ff084bf8d87d81efdb877505ff3cc7ddfa78bbee0f3a2c5",
       "dataset": "fit",
-      "classification": "unverified",
+      "classification": "internal",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -148,14 +157,17 @@
             "number": 4164
           }
         }
-      ]
+      ],
+      "safe_path": "timeInZoneMesgs.[].hrZoneHighBoundary.[]",
+      "kind": "known_schema_structure",
+      "reason": "Element of existing typed numeric-array parent; not a separate public field."
     },
     {
       "path_id": "8acb13d01930091f9f3f8472f4b93abe6d3e1fa295c15c32bb8496140d53fa4b",
       "dataset": "fit",
-      "classification": "unverified",
+      "classification": "internal",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -172,14 +184,17 @@
             "number": 1578
           }
         }
-      ]
+      ],
+      "safe_path": "timeInZoneMesgs.[].powerZoneHighBoundary.[]",
+      "kind": "known_schema_structure",
+      "reason": "Element of existing typed numeric-array parent; not a separate public field."
     },
     {
       "path_id": "6bf779d9b1677ed5c149d14bf3fa82ffa817ade3eee330d33e432c042f7efd6c",
       "dataset": "fit",
-      "classification": "unverified",
+      "classification": "private",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -194,14 +209,17 @@
             "string": 92
           }
         }
-      ]
+      ],
+      "safe_path": "deviceSettingsMesgs.[].timeMode.[]",
+      "kind": "known_schema_structure",
+      "reason": "Device settings; parent message remains private."
     },
     {
       "path_id": "77ad6f94946432adaf3587caa3fa11377d9c053bf6b4314c5c52b71e53078c19",
       "dataset": "fit",
-      "classification": "unverified",
+      "classification": "private",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -216,14 +234,17 @@
             "number": 92
           }
         }
-      ]
+      ],
+      "safe_path": "deviceSettingsMesgs.[].timeOffset.[]",
+      "kind": "known_schema_structure",
+      "reason": "Device time metadata; parent message remains private."
     },
     {
       "path_id": "f4d5a4a12b1ad1323a9bdaae354a427cde3470db8103854a539d608e033d332f",
       "dataset": "fit",
-      "classification": "unverified",
+      "classification": "private",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -238,14 +259,17 @@
             "number": 92
           }
         }
-      ]
+      ],
+      "safe_path": "deviceSettingsMesgs.[].timeZoneOffset.[]",
+      "kind": "known_schema_structure",
+      "reason": "Device time-zone metadata; parent message remains private."
     },
     {
       "path_id": "aba51db1e37df35d3efb5c46fd7c0e3f6645a210b42aae09d0ddda9a8980d915",
       "dataset": "fit",
       "classification": "unverified",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -260,14 +284,17 @@
             "string": 102
           }
         }
-      ]
+      ],
+      "safe_path": "setMesgs.[].category.[]",
+      "kind": "known_schema_structure",
+      "reason": "Exercise category array encoding requires semantic and typed projection review."
     },
     {
       "path_id": "3d5f230a9d484465b234001d5e97f88b3cdae3c5bcb5e0e33edce0aa974f1042",
       "dataset": "fit",
       "classification": "unverified",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -284,14 +311,17 @@
             "number": 19
           }
         }
-      ]
+      ],
+      "safe_path": "setMesgs.[].categorySubtype.[]",
+      "kind": "known_schema_structure",
+      "reason": "Exercise category subtype array encoding requires semantic and typed projection review."
     },
     {
       "path_id": "1323f4f821bbcc78aa1e80d82cb85708fbe2fcd833959d23adff005f152e25c1",
       "dataset": "fit",
       "classification": "unverified",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -306,14 +336,17 @@
             "number": 3
           }
         }
-      ]
+      ],
+      "safe_path": "workoutStepMesgs.[].18",
+      "kind": "numeric_fit_field",
+      "reason": "Unresolved numeric FIT field; no authoritative encoding or privacy evidence."
     },
     {
       "path_id": "6a384505b14b75d4ed2ea06cbb504a9e046f2029a080036763683e4864b10e55",
       "dataset": "fit",
       "classification": "unverified",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -328,14 +361,17 @@
             "number": 1
           }
         }
-      ]
+      ],
+      "safe_path": "79.[].49",
+      "kind": "numeric_fit_field",
+      "reason": "Numeric field within quarantined FIT message group 79."
     },
     {
       "path_id": "82322e620b91d4e70cf6943666d6d382e0e9e9c2b89442891a0dcdd45407ee6f",
       "dataset": "fit",
       "classification": "unverified",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -350,14 +386,17 @@
             "number": 903
           }
         }
-      ]
+      ],
+      "safe_path": "recordMesgs.[].100",
+      "kind": "numeric_fit_field",
+      "reason": "Unresolved numeric FIT field; no authoritative encoding or privacy evidence."
     },
     {
       "path_id": "51793fd0fcf0170ad05d70d657bcdb9ef0d7e62db7feea27731b323a6e8c79f0",
       "dataset": "fit",
       "classification": "unverified",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -372,14 +411,17 @@
             "number": 903
           }
         }
-      ]
+      ],
+      "safe_path": "recordMesgs.[].101",
+      "kind": "numeric_fit_field",
+      "reason": "Unresolved numeric FIT field; no authoritative encoding or privacy evidence."
     },
     {
       "path_id": "91578cd97b71eca8d801adf51d5811f07580995370c94b70e7934ecfef6c32ee",
       "dataset": "fit",
       "classification": "unverified",
       "publication": "withheld",
-      "resolution": "pending_local_identity_review",
+      "resolution": "operator_hmac_verified",
       "observations": [
         {
           "surface": "fit_records",
@@ -394,7 +436,10 @@
             "number": 1
           }
         }
-      ]
+      ],
+      "safe_path": "activityMesgs.[].11",
+      "kind": "numeric_fit_field",
+      "reason": "Unresolved numeric FIT field; no authoritative encoding or privacy evidence."
     }
   ],
   "type_conflicts": [
@@ -413,8 +458,16 @@
       "sample_series": "eventMesgs",
       "numeric_disposition": "withheld; existing typed SQL and code normalization reject numbers",
       "string_disposition": "existing reviewed enum only",
-      "status": "regression_validation_pending"
+      "status": "reviewed_withheld_regression_passed_at_19c0680_final_revision_pending"
     }
   ],
-  "registry_update": "Stable named path decisions pending local matching; no changes to publication allowlists."
+  "registry_update": "15 stable named paths reviewed; no changes to publication allowlists. Baseline regeneration and final validation pending.",
+  "resolved_counts": {
+    "unique_paths": 15,
+    "observations": 30,
+    "unresolved_path_identities": 0,
+    "internal": 5,
+    "private": 3,
+    "unverified": 7
+  }
 }

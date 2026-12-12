@@ -8,6 +8,20 @@ on:
 permissions:
   contents: read
 jobs:
+  coverage-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: Print deterministic reviewed coverage candidate
+        run: |
+          echo CP04_BASELINE_BEGIN
+          node scripts/integration-v2-coverage.mjs --snapshot
+          echo CP04_BASELINE_END
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 25

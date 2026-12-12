@@ -6,7 +6,7 @@
 | CP-01 | PASS | CP-00 | V1-AUDIT.md and isolated PostgreSQL 16 plus HTTP baseline. |
 | CP-02 | PASS | CP-00 | SOURCES.md verifies producer behavior and records production evidence gaps. |
 | CP-03 | PASS | CP-01, CP-02 | ARCHITECTURE.md defines the contract, query bounds and access model. |
-| CP-04 | BLOCKED | CP-02, CP-03 | [Production reconciliation](production-reconciliation.json): full 2026-12-12 report digest/size verified; 62 groups, 3,177 path observations, 15 unique unknown fingerprints across 30 observations; all withheld. One mixed FIT event field across two surfaces. Stable path review, registry reconciliation and post-change CI still required. |
+| CP-04 | BLOCKED | CP-02, CP-03 | [Production reconciliation](production-reconciliation.json): full 2026-12-12 report digest/size verified; 62 groups, 3,177 path observations, 15 unique fingerprints across 30 observations, all resolved and classified. Stable registry inputs committed; baseline regeneration and final revision CI pending. One mixed FIT event field is fail-closed. |
 | CP-05 | PASS | CP-03, CP-04 | CP-05.1 typed, bounded keyset reads implemented. PostgreSQL 16 HTTP verification and 818,351-row synthetic indexed plans. |
 | CP-06 | PASS | CP-02, CP-04, CP-05 | CP-06.1 scoped FIT links, session attributes and encoded multisport fixture. Live-mode fixture verified both sessions, lap links, file isolation and ordinal paging. |
 | CP-07 | PASS | CP-02, CP-03 | CP-07.1 sleep normalizer and operator backfill implemented. Worker, backfill repeatability and future-date HTTP checks pass on synthetic data. |
@@ -21,6 +21,6 @@ A partial slice does not pass its full gate. Independent work may continue with 
 
 - CP-04.1 report integrity and structural completeness: PASS (owner-supplied sanitized report, independently decoded; exact 477,314 bytes and digest).
 - CP-04.2 historical/current count and fingerprint crosswalk: PASS for aggregate scope; 905 matching FIT indexed path/type histograms, no aggregate differences. Not current value/ordinal parity.
-- CP-04.3 all 30 observations have provisional withheld decisions in `production-reconciliation.json`; stable local path matching and privacy review remain BLOCKED. No new public projection.
-- CP-04.4 mixed event field: existing SQL rejects non-string JSON and enum normalization rejects unreviewed strings; numeric variant withheld; live HTTP regression fixture added, execution pending.
+- CP-04.3 PASS: operator-local HMAC resolution identifies all 15 paths covering all 30 observations; stable decisions committed to `production-paths.json` and mapped in the reconciliation manifest. Five internal, three private, seven unverified. No new public projection.
+- CP-04.4 mixed event field: existing SQL rejects non-string JSON and enum normalization rejects unreviewed strings; numeric variant withheld; live HTTP regression passed at `19c0680`; final revision validation remains pending.
 - CP-04.5 regenerate and verify the actual registry baseline after reviewed stable path decisions; run coverage, inventory, V1/V2, security and performance regressions; CP-04 remains BLOCKED until all acceptance evidence is recorded. Do not repeat production collection or run migrations solely to resume.

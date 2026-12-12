@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "datasets": {
+    "sleep": [
+      {
+        "path": "sleepScores.overall",
+        "classification": "internal",
+        "reason": "Structural object; approved score is projected from its registered leaf."
+      }
+    ],
+    "fit": [
+      {
+        "path": "timeInZoneMesgs.[].timeInHrZone.[]",
+        "classification": "internal",
+        "reason": "Element of existing typed numeric-array parent; not a separate public field."
+      },
+      {
+        "path": "timeInZoneMesgs.[].timeInPowerZone.[]",
+        "classification": "internal",
+        "reason": "Element of existing typed numeric-array parent; not a separate public field."
+      },
+      {
+        "path": "timeInZoneMesgs.[].hrZoneHighBoundary.[]",
+        "classification": "internal",
+        "reason": "Element of existing typed numeric-array parent; not a separate public field."
+      },
+      {
+        "path": "timeInZoneMesgs.[].powerZoneHighBoundary.[]",
+        "classification": "internal",
+        "reason": "Element of existing typed numeric-array parent; not a separate public field."
+      },
+      {
+        "path": "deviceSettingsMesgs.[].timeMode.[]",
+        "classification": "private",
+        "reason": "Device settings; parent message remains private."
+      },
+      {
+        "path": "deviceSettingsMesgs.[].timeOffset.[]",
+        "classification": "private",
+        "reason": "Device time metadata; parent message remains private."
+      },
+      {
+        "path": "deviceSettingsMesgs.[].timeZoneOffset.[]",
+        "classification": "private",
+        "reason": "Device time-zone metadata; parent message remains private."
+      },
+      {
+        "path": "setMesgs.[].category.[]",
+        "classification": "unverified",
+        "reason": "Exercise category array encoding requires semantic and typed projection review."
+      },
+      {
+        "path": "setMesgs.[].categorySubtype.[]",
+        "classification": "unverified",
+        "reason": "Exercise category subtype array encoding requires semantic and typed projection review."
+      },
+      {
+        "path": "workoutStepMesgs.[].18",
+        "classification": "unverified",
+        "reason": "Unresolved numeric FIT field; no authoritative encoding or privacy evidence."
+      },
+      {
+        "path": "79.[].49",
+        "classification": "unverified",
+        "reason": "Numeric field within quarantined FIT message group 79."
+      },
+      {
+        "path": "recordMesgs.[].100",
+        "classification": "unverified",
+        "reason": "Unresolved numeric FIT field; no authoritative encoding or privacy evidence."
+      },
+      {
+        "path": "recordMesgs.[].101",
+        "classification": "unverified",
+        "reason": "Unresolved numeric FIT field; no authoritative encoding or privacy evidence."
+      },
+      {
+        "path": "activityMesgs.[].11",
+        "classification": "unverified",
+        "reason": "Unresolved numeric FIT field; no authoritative encoding or privacy evidence."
+      }
+    ]
+  }
+}
