@@ -120,6 +120,14 @@ try {
    {athleteId:a,dataset:"hrv",sourceKey:day,series:"hrv",ordinal:1,occurredAt:date,value:47,attributes:{freeText:marker}},
   ]});
   await fitFixture(a,parent);
+  // CP-04: legacy/unknown numeric FIT event codes must stay withheld.
+  // Synthetic indexed attributes reproduce the observed mixed storage kinds.
+  await db.garminSample.createMany({data:[
+   {athleteId:a,dataset:"fit",sourceKey:parent+":"+hashes[0],series:"eventMesgs",ordinal:0,occurredAt:date,attributes:{event:"timer"}},
+   {athleteId:a,dataset:"fit",sourceKey:parent+":"+hashes[0],series:"eventMesgs",ordinal:1,occurredAt:date,attributes:{event:255}},
+   {athleteId:a,dataset:"fit",sourceKey:parent+":"+hashes[0],series:"eventMesgs",ordinal:2,occurredAt:date,attributes:{event:"255"}},
+   {athleteId:a,dataset:"fit",sourceKey:parent+":"+hashes[0],series:"eventMesgs",ordinal:3,occurredAt:date,attributes:{event:null}},
+  ]});
   const fields=["activity_type","activity_family","activity_ref","distance","averageHR"];
   const first=await call("/query",aLive.token,200,{...base,fields,limit:1});
   assert.equal(first.rows[0].values.activity_type,"triathlon");assert.equal(first.rows[0].values.averageHR,null);
@@ -148,6 +156,10 @@ try {
   assert.equal(JSON.stringify(files).includes(hashes[0]),false);
   const sessions=await call("/series",aLive.token,200,{dataset:"fit",series:"sessionMesgs",file_ref,fields:["sport","firstLapIndex"]});
   assert.deepEqual(sessions.rows.map(r=>[r.ordinal,r.values.sport,r.values.firstLapIndex]),[[0,"swimming",0],[1,"cycling",1]]);
+  const events=await call("/series",aLive.token,200,{dataset:"fit",series:"eventMesgs",file_ref,fields:["event"]});
+  assert.deepEqual(events.rows.map(row=>[row.ordinal,row.values,row.missing]),[
+   [0,{event:"timer"},[]],[1,{},["event"]],[2,{},["event"]],[3,{event:null},[]],
+  ]);
   const sampleQuery={dataset:"fit",series:"recordMesgs",file_ref,fields:["heartRate","elapsed_ms","power"],limit:1};
   const page=await call("/series",aLive.token,200,sampleQuery);
   assert.deepEqual(page.rows[0],{ordinal:0,values:{heartRate:0,elapsed_ms:0,power:200},missing:[]});
