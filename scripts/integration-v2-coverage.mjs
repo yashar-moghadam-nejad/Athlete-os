@@ -7,7 +7,7 @@ import {fitInventory,seriesFields} from "../src/features/integration/v2/series-f
 
 const root = new URL("../",import.meta.url);
 const read = path => readFileSync(new URL(path,root),"utf8");
-const manifestPath = "docs/v6-integration-api-v2/coverage-baseline.json";
+const manifestPath = "src/features/integration/v2/coverage-baseline.json";
 const provider = JSON.parse(read("docs/v6-integration-api-v2/provider-paths.json"));
 const privacy = /latitude|longitude|location|positionLat|positionLong|polyline|geographic|gps|timestampLocal|timeZone|serial|uuid|profileId|profilePK|userId|owner|deviceId|kid|comment|description|image|url|name|notes?|manufacturer|identif|jetLagTrip|deviceDisplay/i;
 
@@ -49,7 +49,7 @@ const producerPaths = {
   activity: ["activityType.typeKey","startTimeGMT","startTimeLocal"],
   detail: ["activityTypeDTO.typeKey","metadataDTO.childIds.[]","metadataDTO.lastUpdateDate","summaryDTO.startTimeGMT","summaryDTO.startTimeLocal"],
   catalog: ["displayName","name"],
-  health: ["averageHeartRate","calendarDate"],
+  health: ["averageHeartRate","calendarDate","lastSyncTimestampGMT"],
   heart: ["calendarDate.localDate","heartRateValues.[].[0]","heartRateValues.[].[1]","heartRateValueDescriptors.[].key","heartRateValueDescriptors.[].index"],
   hrv: ["hrvSummary.calendarDate","hrvReadings.[].readingTimeGMT","hrvReadings.[].hrvValue"],
   sleep: ["sleepScores.overall.value","dailyNapDTOS.[].napTimeSec","dailyNapDTOS.[].napStartTimestampGMT"],
@@ -74,6 +74,7 @@ function recordInventory(dataset) {
       if (projected.has(path)) return [{path,classification:"exposed",reason:"Reviewed typed projection in fields.ts."}];
       if (dataset==="body") return [];
       if (alias.has(dataset+"."+path)) return [{path,classification:"alias",reason:"Alternate provider representation."}];
+      if (dataset==="health"&&path==="lastSyncTimestampGMT") return [{path,classification:"internal",reason:"Provider synchronization timestamp."}];
       if (privacy.test(path)) return [{path,classification:"private",reason:"Possible identity, location, route, device or free text."}];
       if (["array","object"].includes(documented.get(path))) return [{path,classification:"internal",reason:"Provider structural container; children are individually classified."}];
       return [{path,classification:"unverified",reason:"Provider field or alias requires a semantic, coverage and privacy review."}];
@@ -83,11 +84,13 @@ function recordInventory(dataset) {
 }
 
 export function fieldMatrix() {
+  const relational=relationalInventory();
   return {
     ...Object.fromEntries(Object.keys(recordFields).map(dataset=>[dataset,recordInventory(dataset)])),
     body:[...allFields.map(spec=>bodyDecision(spec.key))],
     fit:[...fitInventory(),...recordInventory("fit")],
-    relational:relationalInventory(),
+    races:relational.filter(row=>row.path.startsWith("Race.")),
+    relational:relational.filter(row=>!row.path.startsWith("Race.")),
   };
 }
 

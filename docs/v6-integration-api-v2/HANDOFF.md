@@ -22,3 +22,5 @@
 - CP-09 passed in a disposable database. CP-10.1 next: run controlled FIT throughput and index-plan checks with 818,351 synthetic rows and evaluate a capped CI job. CP-04 remains blocked on production path/type evidence. Previous verified checkpoint `6d8a48da7bad4a0364dcdf3bcc85025265a80151`.
 
 - CP-05 passed on isolated PostgreSQL plans and HTTP checks. CP-10.1 local benchmark passed. CP-10.2 next: verify the exact-limit hosted CI run and document any blocked validation. Prepare MCP contract and final requirement traceability. Previous verified checkpoint `3589ee0fbf0ef6b65c330ec6c352b64efa19ee91`.
+
+- CP-10.2 first hosted run identified a missing Docker build input. The reviewed coverage snapshot now lives next to the V2 runtime. Next verify the new hosted run through the capped benchmark. Previous verified checkpoint `3e50eacede751f9baf9bc1839461a29879334a3f`.

@@ -1,7 +1,7 @@
 import {Prisma} from "@prisma/client";
 import {today} from "../../../lib/dates";
 import {countSecurityDenial} from "../../../lib/security-events";
-import coverageSnapshot from "../../../../docs/v6-integration-api-v2/coverage-baseline.json";
+import coverageSnapshot from "./coverage-baseline.json";
 import {authorized,charge,hasScope,tokenHash,type Authorized} from "./auth";
 import {acquire,deadline,jsonBody} from "./budget";
 import {ApiError,asInput,invalid,limits,opaque,recordInput,seriesInput,requiresClosedDate,
