@@ -1,6 +1,7 @@
 import {allFields, specs} from "../../body/fields.ts";
 import {activity, health, hrv, sleep, type Metric} from "../../garmin/metrics.ts";
-import type {Dataset} from "./scopes.ts";
+import {datasets,type Dataset} from "./scopes.ts";
+import reviewed from "./reviewed-record-fields.json" with {type:"json"};
 
 export const classifications = [
   "exposed", "derived", "alias", "internal", "private", "unverified", "unavailable",
@@ -95,7 +96,9 @@ export function bodyDecision(key:string): Decision {
   if (!spec) throw new Error("Missing documented body field");
   return bodyPrivate.has(key) || spec.kind==="text"
     ? {path:key,classification:"private",reason:"Free text, identity or clinic context."}
-    : {path:key,classification:"exposed",reason:"Structured body-device report field."};
+    : Object.hasOwn(reviewed.body,key)
+      ? {path:key,classification:"exposed",reason:"Reviewed structured body-device report field."}
+      : {path:key,classification:"unverified",reason:"Structured input pending external publication review."};
 }
 const body = allFields.filter(spec => bodyDecision(spec.key).classification==="exposed").map(spec => {
   const baseKey=spec.key.replace(/(?:Min|Max|Status)$/,"");
@@ -110,7 +113,7 @@ const raceColumn = (name:string,type:ValueType,definition:string,unit:string|nul
 const hrvStatus = ["BALANCED","UNBALANCED","LOW","POOR","NONE","INVALID","NOT_ENOUGH_DATA"] as const;
 const breathing = ["NONE","LOW","MEDIUM","HIGH","UNMEASURABLE"] as const;
 
-export const recordFields: Record<Dataset, readonly Field[]> = {
+const recordCandidates: Record<Dataset, readonly Field[]> = {
   activity: [
     day(), reference("activity_ref","Opaque reference for the athlete's stored activity."),
     reference("parent_ref","Opaque parent activity reference for a linked child."),
@@ -190,6 +193,21 @@ export const recordFields: Record<Dataset, readonly Field[]> = {
     raceColumn("actual_finish_seconds","integer","Recorded finish duration.","s","actual_finish_seconds"),
     raceColumn("is_primary","boolean","Whether this race is the athlete's primary event.",null,"is_primary")],
 };
+
+export const recordFields:Record<Dataset,readonly Field[]> = {...recordCandidates};
+for(const dataset of datasets) {
+  const approved:Record<string,string>=reviewed[dataset];
+  recordFields[dataset]=recordCandidates[dataset].filter(f=>Object.hasOwn(approved,f.name)&&approved[f.name]===f.sourcePath);
+}
+
+export function verifyReviewedRecordFields() {
+  for(const dataset of datasets) {
+    const candidates=recordCandidates[dataset];
+    const approved:Record<string,string>=reviewed[dataset];
+    if(Object.keys(approved).length!==recordFields[dataset].length||candidates.length!==recordFields[dataset].length)
+      throw Error("V2 field candidate and publication decisions require review: "+dataset);
+  }
+}
 
 export const definitions: Record<Dataset,string> = {
   activity:"Garmin activity list observation, including explicitly linked children.",

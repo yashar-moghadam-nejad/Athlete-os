@@ -26,6 +26,17 @@ test("additive migration preserves existing records and denies live Garmin witho
   await assert.rejects(db.query("UPDATE integration_credentials SET scopes=ARRAY['activities'] WHERE id=$1",[c]),{code:"23514"});
   await assert.rejects(db.query("UPDATE integration_credentials SET scopes=ARRAY['users'] WHERE id=$1",[c]),{code:"23514"});
   await db.query("UPDATE integration_credentials SET scopes=ARRAY['activities'],garmin_confirmed_at=now() WHERE id=$1",[c]);
+  await db.query(await readFile(new URL("202612100001_integration_v2_indexes/migration.sql",migrations),"utf8"));
+  await db.query(await readFile(new URL("202612100002_integration_v2_scopes/migration.sql",migrations),"utf8"));
+  const retained=(await db.query("SELECT version,scopes FROM integration_credentials WHERE id=$1",[c])).rows[0];
+  assert.deepEqual(retained,{version:1,scopes:["activities"]});
+  await assert.rejects(db.query("UPDATE integration_credentials SET version=2 WHERE id=$1",[c]),{code:"23514"});
+  await assert.rejects(db.query("UPDATE integration_credentials SET scopes=ARRAY['v2:activity'] WHERE id=$1",[c]),{code:"23514"});
+  await assert.rejects(db.query(`UPDATE integration_credentials SET version=2,scopes=ARRAY['v2:fit'],
+    garmin_confirmed_at=NULL WHERE id=$1`,[c]),{code:"23514"});
+  await db.query(`UPDATE integration_credentials SET version=2,scopes=ARRAY['v2:body','v2:races'],
+    garmin_confirmed_at=NULL WHERE id=$1`,[c]);
+  await assert.rejects(db.query("UPDATE integration_credentials SET scopes=ARRAY['v2:fit','activities'] WHERE id=$1",[c]),{code:"23514"});
   await db.query("SET search_path TO public");
   const roles=await db.query("SELECT rolname FROM pg_roles WHERE rolname IN ('athlete_test_web','athlete_test_worker')");
   if(roles.rows.length===2){

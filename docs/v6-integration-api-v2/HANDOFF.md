@@ -18,3 +18,5 @@
 - CP-07.1 adds fenced sleep context, source-date validation, nap normalization and seven-day operator recovery. No historical repair run. Next CP-08 versioned credential authorization and all V2 route contracts. Previous verified checkpoint `bdd2c8cd7abd0eaadf07f328e9c0b6a4e341faf8`.
 
 - CP-06 through CP-08 have isolated V2 HTTP and worker evidence. CP-09 next: append concurrency, timeout and migration upgrade fixtures, tighten default-deny field activation, and verify response/privacy budgets. CP-05 still needs measured query plans. Previous verified checkpoint `f1fcbb6293abca63c790a556d7b108f561731a16`.
+
+- CP-09 passed in a disposable database. CP-10.1 next: run controlled FIT throughput and index-plan checks with 818,351 synthetic rows and evaluate a capped CI job. CP-04 remains blocked on production path/type evidence. Previous verified checkpoint `6d8a48da7bad4a0364dcdf3bcc85025265a80151`.

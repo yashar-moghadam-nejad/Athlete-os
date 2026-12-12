@@ -2,7 +2,7 @@ import {createHash} from "node:crypto";
 import {readFileSync,writeFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 import {allFields} from "../src/features/body/fields.ts";
-import {classifications,bodyDecision,recordFields} from "../src/features/integration/v2/fields.ts";
+import {classifications,bodyDecision,recordFields,verifyReviewedRecordFields} from "../src/features/integration/v2/fields.ts";
 import {fitInventory,seriesFields} from "../src/features/integration/v2/series-fields.ts";
 
 const root = new URL("../",import.meta.url);
@@ -95,11 +95,12 @@ const tracked = [
   "prisma/schema.prisma","src/features/body/fields.ts","src/features/body/entry-validation.ts",
   "src/features/garmin/adapters.mjs","src/features/garmin/worker.mjs","src/features/garmin/sleep-context.mjs","src/features/garmin/metrics.ts",
   "src/features/integration/v2/scopes.ts","src/features/integration/v2/fields.ts",
-  "src/features/integration/v2/series-fields.ts","docs/v6-integration-api-v2/provider-paths.json",
+  "src/features/integration/v2/series-fields.ts","src/features/integration/v2/reviewed-record-fields.json","docs/v6-integration-api-v2/provider-paths.json",
   "node_modules/@garmin/fitsdk/src/profile.js","node_modules/@garmin/fitsdk/src/decoder.js",
 ];
 export function snapshot() {
   const sha = value=>createHash("sha256").update(value).digest("hex");
+  verifyReviewedRecordFields();
   const matrix = fieldMatrix();
   const data = Object.fromEntries(Object.entries(matrix).map(([dataset,rows])=>{
     const paths = new Set(rows.map(row=>row.path));

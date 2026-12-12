@@ -11,8 +11,8 @@
 | CP-06 | PASS | CP-02, CP-04, CP-05 | CP-06.1 scoped FIT links, session attributes and encoded multisport fixture. Live-mode fixture verified both sessions, lap links, file isolation and ordinal paging. |
 | CP-07 | PASS | CP-02, CP-03 | CP-07.1 sleep normalizer and operator backfill implemented. Worker, backfill repeatability and future-date HTTP checks pass on synthetic data. |
 | CP-08 | PASS | CP-03–CP-07 | Seven routes and V1/V2 compatibility passed with disposable DB and runtime grants. |
-| CP-09 | IN_PROGRESS | CP-08 | Privacy, isolation, adversarial and budget validation. |
-| CP-10 | NOT_STARTED | CP-08, CP-09 | Regression suites and constrained performance evidence. |
+| CP-09 | PASS | CP-08 | Explicit publication allowlist, privacy controls, rate limits, concurrency and cancellation verified locally. |
+| CP-10 | IN_PROGRESS | CP-08, CP-09 | Regression suites and constrained performance evidence. |
 | CP-11 | NOT_STARTED | CP-00–CP-10 | Requirement traceability, operations/MCP handoff and PR state. |
 
 A partial slice does not pass its full gate. Independent work may continue with documented limitations.

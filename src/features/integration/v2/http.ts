@@ -1,4 +1,4 @@
-import type {Prisma} from "@prisma/client";
+import {Prisma} from "@prisma/client";
 import {today} from "../../../lib/dates";
 import {countSecurityDenial} from "../../../lib/security-events";
 import coverageSnapshot from "../../../../docs/v6-integration-api-v2/coverage-baseline.json";
@@ -213,6 +213,8 @@ export async function handle(request:Request,operation:Operation,dataset?:string
       return response({error:{code:error.code}},error.status);
     }
     countSecurityDenial("integration_failure");
-    return response({error:{code:budget.signal.aborted?"deadline_exceeded":"temporarily_unavailable"}},503);
+    const dbTimedOut=error instanceof Prisma.PrismaClientKnownRequestError&&
+      (["P2024","P2028"].includes(error.code)||error.meta?.code==="57014"||error.meta?.code==="55P03");
+    return response({error:{code:budget.signal.aborted?"deadline_exceeded":dbTimedOut?"query_timeout":"temporarily_unavailable"}},503);
   } finally {release?.();}
 }

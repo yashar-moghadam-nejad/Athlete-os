@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {createHash,randomBytes,randomUUID} from "node:crypto";
+import {setTimeout as delay} from "node:timers/promises";
 import {PrismaClient} from "@prisma/client";
 import {Encoder,Profile} from "@garmin/fitsdk";
 import {saveFiles} from "../src/features/garmin/worker.mjs";
@@ -172,6 +173,48 @@ try {
   assert.deepEqual(naps.rows[0],{ordinal:1,values:{duration:1200,source_code:0},missing:[]});
   console.log("V2 live-mode contracts passed against disposable fictional PostgreSQL data");
  }
+ const slow=await credential(a);
+ const blocked=await credential(a);
+ const reader=new ReadableStream({start(controller){controller.enqueue(new TextEncoder().encode("{"));}});
+ const firstSlow=fetch(origin+"v2/query",{method:"POST",duplex:"half",body:reader,
+  headers:{authorization:"Bearer "+slow.token,"content-type":"application/json"}});
+ let charged=false;
+ for(let i=0;i<30;i++) {
+  if((await db.integrationCredential.findUniqueOrThrow({where:{id:slow.id},select:{requests:true}})).requests>0) {
+   charged=true;break;
+  }
+  await delay(20);
+ }
+ assert.equal(charged,true);
+ await call("/query",blocked.token,429,{...base,fields:["date"]});
+ await call("/status",blocked.token,200);
+ const timed=await firstSlow;
+ assert.equal(timed.status,503);
+ assert.deepEqual(await timed.json(),{error:{code:"deadline_exceeded"}});
+ await call("/query",blocked.token,200,{...base,fields:["date"]});
+
+ // A disconnected request must not keep the heavy admission slot indefinitely.
+ const cancelled=new AbortController();
+ const hanging=new ReadableStream({start(controller){controller.enqueue(new TextEncoder().encode("{"));}});
+ const aborted=fetch(origin+"v2/query",{method:"POST",duplex:"half",body:hanging,signal:cancelled.signal,
+  headers:{authorization:"Bearer "+slow.token,"content-type":"application/json"}}).catch(error=>error);
+ for(let i=0;i<30;i++) {
+  if((await db.integrationCredential.findUniqueOrThrow({where:{id:slow.id},select:{requests:true}})).requests>=2) break;
+  await delay(20);
+ }
+ cancelled.abort();
+ assert.equal((await aborted).name,"AbortError");
+ let available=false;
+ for(let i=0;i<20;i++) {
+  const recovered=await fetch(origin+"v2/query",{method:"POST",body:JSON.stringify({...base,fields:["date"]}),
+   headers:{authorization:"Bearer "+blocked.token,"content-type":"application/json"}});
+  await recovered.arrayBuffer();
+  if(recovered.status===200) {available=true;break;}
+  assert.equal(recovered.status,429);
+  await delay(120);
+ }
+ assert.equal(available,true);
+ console.log("V2 heavy admission, light-request independence, body timeout and cancellation recovery passed");
  assert.ok(await db.integrationAccessEvent.count({where:{credentialId:aDemo.id,operation:"v2.status"}}));
 } finally {
  await db.integrationAccessEvent.deleteMany({where:{credentialId:{in:credentials}}});
