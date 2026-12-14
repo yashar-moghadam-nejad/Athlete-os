@@ -1,0 +1,783 @@
+{
+  "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+  "date": "2026-12-14",
+  "scenarios": [
+    {
+      "id": "A01",
+      "task": "Understand recovery on first open",
+      "target": "Open-screen visibility and comprehension in 10 seconds",
+      "status": "PARTIAL",
+      "chromium": {
+        "390": {
+          "status": "PARTIAL",
+          "detail": "4/4 complete metric tiles in the first screen; 10-second comprehension is untested with participants."
+        },
+        "1366": {
+          "status": "PARTIAL",
+          "detail": "4/4 complete metric tiles in the first screen; 10-second comprehension is untested with participants."
+        }
+      },
+      "webkitMobile": {
+        "status": "PARTIAL",
+        "detail": "4/4 complete metric tiles in the first screen; 10-second comprehension is untested with participants."
+      }
+    },
+    {
+      "id": "A02",
+      "task": "Review last night’s sleep quality and duration",
+      "target": "At most one interaction from Today",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Recorded score and duration available on Today or via one direct sleep link."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Recorded score and duration available on Today or via one direct sleep link."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Recorded score and duration available on Today or via one direct sleep link."
+      }
+    },
+    {
+      "id": "A03",
+      "task": "Review HRV and personal baseline",
+      "target": "At most two interactions",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "The recorded baseline bounds and HRV summary are reachable in one dashboard activation."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "The recorded baseline bounds and HRV summary are reachable in one dashboard activation."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "The recorded baseline bounds and HRV summary are reachable in one dashboard activation."
+      }
+    },
+    {
+      "id": "A04",
+      "task": "Review resting HR, stress and energy",
+      "target": "At most one interaction",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Resting HR and stress on Today; total energy shown in one step on Health overview. Energy detail is two steps."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Resting HR and stress on Today; total energy shown in one step on Health overview. Energy detail is two steps."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Resting HR and stress on Today; total energy shown in one step on Health overview. Energy detail is two steps."
+      }
+    },
+    {
+      "id": "A05",
+      "task": "Review seven-day trends",
+      "target": "At most three interactions",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Metric-specific weekly chart available in two activations. Consolidated trends are a separate design option."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Metric-specific weekly chart available in two activations. Consolidated trends are a separate design option."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Metric-specific weekly chart available in two activations. Consolidated trends are a separate design option."
+      }
+    },
+    {
+      "id": "A06",
+      "task": "Detect stale data",
+      "target": "Visible date and clear stale or sync cue",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Three-day-old observations show their Jalali day and a stale label, separately from the owner sync warning."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Three-day-old observations show their Jalali day and a stale label, separately from the owner sync warning."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Three-day-old observations show their Jalali day and a stale label, separately from the owner sync warning."
+      }
+    },
+    {
+      "id": "B01",
+      "task": "Open latest workout",
+      "target": "At most one activation once the entry is located",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Latest recorded workout opens in one activation; dashboard placement is evaluated separately."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Latest recorded workout opens in one activation; dashboard placement is evaluated separately."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Latest recorded workout opens in one activation; dashboard placement is evaluated separately."
+      }
+    },
+    {
+      "id": "B02",
+      "task": "Review outdoor run",
+      "target": "Prioritize key running metrics",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Distance, duration, pace and HR are immediate summary tiles; recorded cadence is one disclosure away."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Distance, duration, pace and HR are immediate summary tiles; recorded cadence is one disclosure away."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Distance, duration, pace and HR are immediate summary tiles; recorded cadence is one disclosure away."
+      }
+    },
+    {
+      "id": "B03",
+      "task": "Review treadmill workout",
+      "target": "Exact type and source-aware distance/pace",
+      "status": "PARTIAL",
+      "chromium": {
+        "390": {
+          "status": "PARTIAL",
+          "detail": "Exact treadmill identity and running units are visible; the summary gives no distance/speed provenance or calibration context."
+        },
+        "1366": {
+          "status": "PARTIAL",
+          "detail": "Exact treadmill identity and running units are visible; the summary gives no distance/speed provenance or calibration context."
+        }
+      },
+      "webkitMobile": {
+        "status": "PARTIAL",
+        "detail": "Exact treadmill identity and running units are visible; the summary gives no distance/speed provenance or calibration context."
+      }
+    },
+    {
+      "id": "B04",
+      "task": "Review swim and recorded rest",
+      "target": "Swim metrics and idle labeling when sourced",
+      "status": "FAIL",
+      "chromium": {
+        "390": {
+          "status": "FAIL",
+          "detail": "A 45-second FIT idle pool length appears as a regular row without a rest label; SWOLF and lap lengths are reachable."
+        },
+        "1366": {
+          "status": "FAIL",
+          "detail": "A 45-second FIT idle pool length appears as a regular row without a rest label; SWOLF and lap lengths are reachable."
+        }
+      },
+      "webkitMobile": {
+        "status": "FAIL",
+        "detail": "A 45-second FIT idle pool length appears as a regular row without a rest label; SWOLF and lap lengths are reachable."
+      }
+    },
+    {
+      "id": "B05",
+      "task": "Review cycling",
+      "target": "Prioritize key cycling measurements",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Ride speed and average power are immediate; cadence and normalized power are one disclosure away when recorded."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Ride speed and average power are immediate; cadence and normalized power are one disclosure away when recorded."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Ride speed and average power are immediate; cadence and normalized power are one disclosure away when recorded."
+      }
+    },
+    {
+      "id": "B06",
+      "task": "Review strength",
+      "target": "Reach recorded sets and reps directly",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Totals on the opening summary and the recorded repetitions table one tab away."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Totals on the opening summary and the recorded repetitions table one tab away."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Totals on the opening summary and the recorded repetitions table one tab away."
+      }
+    },
+    {
+      "id": "B07",
+      "task": "Review Brick or multisport",
+      "target": "Understand leg and transition relationship",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Parent lists bike, transition and run in recorded order. Child links return to parent."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Parent lists bike, transition and run in recorded order. Child links return to parent."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Parent lists bike, transition and run in recorded order. Child links return to parent."
+      }
+    },
+    {
+      "id": "B08",
+      "task": "Review HR chart and zones",
+      "target": "At most two activation steps",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Chart and recorded HR zone values via adjacent tabs; two activations to inspect both. Chart point control works with keyboard."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Chart and recorded HR zone values via adjacent tabs; two activations to inspect both. Chart point control works with keyboard."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Chart and recorded HR zone values via adjacent tabs; two activations to inspect both. Chart point control works with keyboard."
+      }
+    },
+    {
+      "id": "B09",
+      "task": "Find history on a known date",
+      "target": "15-second unaided human target",
+      "status": "PARTIAL",
+      "chromium": {
+        "390": {
+          "status": "PARTIAL",
+          "detail": "Exact Jalali date filter found the fixture. The 15-second unaided human target needs participants."
+        },
+        "1366": {
+          "status": "PARTIAL",
+          "detail": "Exact Jalali date filter found the fixture. The 15-second unaided human target needs participants."
+        }
+      },
+      "webkitMobile": {
+        "status": "PARTIAL",
+        "detail": "Exact Jalali date filter found the fixture. The 15-second unaided human target needs participants."
+      }
+    },
+    {
+      "id": "B10",
+      "task": "Access specialist and original source",
+      "target": "Keep source depth without burdening summary",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Owner raw tab in one activation; detailed original fields in two and FIT download available. Raw JSON is out of the default summary."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Owner raw tab in one activation; detailed original fields in two and FIT download available. Raw JSON is out of the default summary."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Owner raw tab in one activation; detailed original fields in two and FIT download available. Raw JSON is out of the default summary."
+      }
+    },
+    {
+      "id": "B11",
+      "task": "Return to filtered history",
+      "target": "Preserve filters, page and applicable position",
+      "status": "PARTIAL",
+      "chromium": {
+        "390": {
+          "status": "PARTIAL",
+          "detail": "Group, type and page preserved; explicit return changed scroll from 1685 to 0 CSS px."
+        },
+        "1366": {
+          "status": "PARTIAL",
+          "detail": "Group, type and page preserved; explicit return changed scroll from 1722 to 0 CSS px."
+        }
+      },
+      "webkitMobile": {
+        "status": "PARTIAL",
+        "detail": "Group, type and page preserved; explicit return changed scroll from 1666 to 0 CSS px."
+      }
+    },
+    {
+      "id": "C01",
+      "task": "Register new InBody report",
+      "target": "Clear entry without unnecessary repetition",
+      "status": "PARTIAL",
+      "chromium": {
+        "390": {
+          "status": "PARTIAL",
+          "detail": "Synthetic record saved after field validation and recovery; three visible optional stages follow entry of the required fields, with a direct numbered step shortcut."
+        },
+        "1366": {
+          "status": "PARTIAL",
+          "detail": "Synthetic record saved after field validation and recovery; three visible optional stages follow entry of the required fields, with a direct numbered step shortcut."
+        }
+      },
+      "webkitMobile": {
+        "status": "PARTIAL",
+        "detail": "Synthetic record saved after field validation and recovery; three visible optional stages follow entry of the required fields, with a direct numbered step shortcut."
+      }
+    },
+    {
+      "id": "C02",
+      "task": "Compare latest and prior month",
+      "target": "At most two actions from Body",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "One click opens a comparison defaulted to the latest two reports. Both are same-device and a month apart in the fixture."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "One click opens a comparison defaulted to the latest two reports. Both are same-device and a month apart in the fixture."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "One click opens a comparison defaulted to the latest two reports. Both are same-device and a month apart in the fixture."
+      }
+    },
+    {
+      "id": "C03",
+      "task": "Review weight, muscle and fat trends",
+      "target": "Readable and comparable historical chart",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Weight, skeletal muscle and fat trend charts are available one tab away, filtered by selected device."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Weight, skeletal muscle and fat trend charts are available one tab away, filtered by selected device."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Weight, skeletal muscle and fat trend charts are available one tab away, filtered by selected device."
+      }
+    },
+    {
+      "id": "C04",
+      "task": "Review segmental analysis",
+      "target": "At most two actions",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Segmental map and list one disclosure away; switch to fat in the second activation."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Segmental map and list one disclosure away; switch to fat in the second activation."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Segmental map and list one disclosure away; switch to fat in the second activation."
+      }
+    },
+    {
+      "id": "C05",
+      "task": "Correct a report safely",
+      "target": "Save an edit and preserve unaffected values",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "History edit changes weight and keeps SMM; a destructive confirmation appears and Escape leaves the record intact."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "History edit changes weight and keeps SMM; a destructive confirmation appears and Escape leaves the record intact."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "History edit changes weight and keeps SMM; a destructive confirmation appears and Escape leaves the record intact."
+      }
+    },
+    {
+      "id": "C06",
+      "task": "Compare different devices carefully",
+      "target": "Show sources and comparability limits",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Different devices are named, comparable raw entries are shown and change calculations are suppressed with a written explanation."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Different devices are named, comparable raw entries are shown and change calculations are suppressed with a written explanation."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Different devices are named, comparable raw entries are shown and change calculations are suppressed with a written explanation."
+      }
+    },
+    {
+      "id": "D01",
+      "task": "Navigate between primary destinations",
+      "target": "At most one interaction",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Each of the five destinations opens from the persistent navigation in one activation."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Each of the five destinations opens from the persistent navigation in one activation."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Each of the five destinations opens from the persistent navigation in one activation."
+      }
+    },
+    {
+      "id": "D02",
+      "task": "Read ordinary dates",
+      "target": "Consistent Jalali presentation",
+      "status": "FAIL",
+      "chromium": {
+        "390": {
+          "status": "FAIL",
+          "detail": "Jalali detail header and Gregorian local-source timestamp both appear in the ordinary summary; the latter includes a source label but is outside the raw tab."
+        },
+        "1366": {
+          "status": "FAIL",
+          "detail": "Jalali detail header and Gregorian local-source timestamp both appear in the ordinary summary; the latter includes a source label but is outside the raw tab."
+        }
+      },
+      "webkitMobile": {
+        "status": "FAIL",
+        "detail": "Jalali detail header and Gregorian local-source timestamp both appear in the ordinary summary; the latter includes a source label but is outside the raw tab."
+      }
+    },
+    {
+      "id": "D03",
+      "task": "Use important actions one-handed",
+      "target": "Usable primary mobile controls",
+      "status": "PARTIAL",
+      "chromium": {
+        "390": {
+          "status": "PARTIAL",
+          "detail": "Bottom navigation targets are at least 44 CSS px high. The latest workout top is y=970; reach and grip need physical-device testing."
+        },
+        "1366": {
+          "status": "NOT APPLICABLE",
+          "detail": "Mobile one-handed task."
+        }
+      },
+      "webkitMobile": {
+        "status": "PARTIAL",
+        "detail": "Bottom navigation targets are at least 44 CSS px high. The latest workout top is y=961; reach and grip need physical-device testing."
+      }
+    },
+    {
+      "id": "D04",
+      "task": "Distinguish information via hierarchy and color",
+      "target": "Meaningful differentiation with other cues",
+      "status": "PARTIAL",
+      "chromium": {
+        "390": {
+          "status": "PARTIAL",
+          "detail": "Activity history renders 5 computed icon colors in the first page. Dashboard health icon colors share one style; human recognition and hierarchy ratings remain expert judgment."
+        },
+        "1366": {
+          "status": "PARTIAL",
+          "detail": "Activity history renders 5 computed icon colors in the first page. Dashboard health icon colors share one style; human recognition and hierarchy ratings remain expert judgment."
+        }
+      },
+      "webkitMobile": {
+        "status": "PARTIAL",
+        "detail": "Activity history renders 5 computed icon colors in the first page. Dashboard health icon colors share one style; human recognition and hierarchy ratings remain expert judgment."
+      }
+    },
+    {
+      "id": "D05",
+      "task": "Review charts on small screens",
+      "target": "No chart clipping or document overflow",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "FIT chart is visible and the document has no unintended horizontal overflow at this viewport."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "FIT chart is visible and the document has no unintended horizontal overflow at this viewport."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "FIT chart is visible and the document has no unintended horizontal overflow at this viewport."
+      }
+    },
+    {
+      "id": "D06",
+      "task": "Use slow or interrupted connectivity",
+      "target": "Pending, error and recovery states",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Delayed navigation shows pending feedback; offline protected navigation shows the public retry state and recovers online."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Delayed navigation shows pending feedback; offline protected navigation shows the public retry state and recovers online."
+        }
+      },
+      "webkitMobile": {
+        "status": "PARTIAL",
+        "detail": "Delayed navigation showed pending feedback. Headless WebKit returned an internal load error during simulated offline navigation; physical Safari remains untested."
+      }
+    },
+    {
+      "id": "D07",
+      "task": "Interpret incomplete and zero Garmin data",
+      "target": "Missing does not become zero",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "A recorded zero is displayed as 0 kcal; missing FIT has an explicit unavailable state."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "A recorded zero is displayed as 0 kcal; missing FIT has an explicit unavailable state."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "A recorded zero is displayed as 0 kcal; missing FIT has an explicit unavailable state."
+      }
+    },
+    {
+      "id": "D08",
+      "task": "Use desktop layout",
+      "target": "Make reasonable use of available space",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "NOT APPLICABLE",
+          "detail": "Desktop screen-space scenario."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Desktop sidebar and side-by-side weekly/latest sections use the available width; recovery tiles fit above the fold."
+        }
+      },
+      "webkitMobile": {
+        "status": "NOT APPLICABLE",
+        "detail": "Desktop screen-space scenario."
+      }
+    },
+    {
+      "id": "E01",
+      "task": "Coach opens latest activity specialist view",
+      "target": "Efficient access within scope",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Assigned Coach can reach authorized chart in two activations from Today, with owner source tab absent."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Assigned Coach can reach authorized chart in two activations from Today, with owner source tab absent."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Assigned Coach can reach authorized chart in two activations from Today, with owner source tab absent."
+      }
+    },
+    {
+      "id": "E02",
+      "task": "Coach reviews history",
+      "target": "Efficient relevant historical access",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Coach with Activities grant opens running fitness history in two steps."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Coach with Activities grant opens running fitness history in two steps."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Coach with Activities grant opens running fitness history in two steps."
+      }
+    },
+    {
+      "id": "E03",
+      "task": "Viewer understands shared status",
+      "target": "Readable, authorized summary",
+      "status": "PARTIAL",
+      "chromium": {
+        "390": {
+          "status": "PARTIAL",
+          "detail": "Read-only briefing and authorized progress visible; comprehension by a family viewer needs validation."
+        },
+        "1366": {
+          "status": "PARTIAL",
+          "detail": "Read-only briefing and authorized progress visible; comprehension by a family viewer needs validation."
+        }
+      },
+      "webkitMobile": {
+        "status": "PARTIAL",
+        "detail": "Read-only briefing and authorized progress visible; comprehension by a family viewer needs validation."
+      }
+    },
+    {
+      "id": "E04",
+      "task": "Viewer tries editing or administration",
+      "target": "UI absent and server rejects unauthorized operations",
+      "status": "PASS",
+      "chromium": {
+        "390": {
+          "status": "PASS",
+          "detail": "Body entry form and Garmin administration absent; ungranted race and owner FIT requests are rejected. Direct mutation coverage comes from repository Viewer HTTP suite."
+        },
+        "1366": {
+          "status": "PASS",
+          "detail": "Body entry form and Garmin administration absent; ungranted race and owner FIT requests are rejected. Direct mutation coverage comes from repository Viewer HTTP suite."
+        }
+      },
+      "webkitMobile": {
+        "status": "PASS",
+        "detail": "Body entry form and Garmin administration absent; ungranted race and owner FIT requests are rejected. Direct mutation coverage comes from repository Viewer HTTP suite."
+      }
+    }
+  ],
+  "measurements": {
+    "primaryCoverage": "35/35 automated or scoped partial primary journeys, excluding human and physical targets",
+    "layoutChecks": {
+      "chromium": 135,
+      "webkit": 81
+    },
+    "axeScans": {
+      "chromium": 20,
+      "webkit": 10
+    },
+    "sportFixturesPerEngine": 36,
+    "dashboardSupplement": {
+      "id": "DA01",
+      "task": "Recognize and reach the latest workout in Today’s first screen",
+      "target": "Latest entry visible immediately below health, before weekly priority",
+      "area": "dashboard",
+      "devices": {
+        "mobile": {
+          "status": "FAIL",
+          "detail": "Latest above fold in 0/3 mobile widths (both engines).",
+          "ratings": {
+            "success": 1,
+            "efficiency": 1,
+            "interactionCount": null,
+            "cognitiveLoad": 1,
+            "visualHierarchy": 1,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 31.25,
+          "coveredCriterionWeightPct": 80,
+          "rationale": "Card below usable fold at all mobile widths on both engines. Desktop has both side by side above fold.",
+          "evidence": "evidence/browser-results.json, scenario DA01-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Latest above fold in both desktop widths, side by side with weekly.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": null,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 80,
+          "rationale": "Card below usable fold at all mobile widths on both engines. Desktop has both side by side above fold.",
+          "evidence": "evidence/browser-results.json, scenario DA01-1366"
+        }
+      }
+    },
+    "manualLimitations": [
+      "Unaided task timing and comprehension",
+      "Physical device/one-handed and true Safari browser chrome",
+      "Screen reader and full WCAG compliance",
+      "Production and live Garmin type catalog"
+    ]
+  },
+  "existingTests": {
+    "dateBodyAndRedesignUnits": {
+      "passed": 17,
+      "failed": 0
+    },
+    "v3Browser": {
+      "layoutChecks": 96,
+      "axeScans": 12,
+      "status": "PASS"
+    },
+    "viewerHttp": "PASS",
+    "applicationErrorRetry": "PASS",
+    "lint": "PASS",
+    "productionBuild": "PASS"
+  }
+}

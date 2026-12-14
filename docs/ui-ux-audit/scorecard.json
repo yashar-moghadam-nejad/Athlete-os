@@ -1,0 +1,1708 @@
+{
+  "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+  "provisional": true,
+  "scoringMethod": "Evidence-weighted expert ratings only; null means unevaluated. Mobile Chromium at 390 with WebKit cross-check and three mobile layout widths; desktop Chromium at 1366 with 1920 layout checks. DA01 is a supplemental Dashboard measure.",
+  "criteriaWeights": {
+    "success": 25,
+    "efficiency": 15,
+    "interactionCount": 10,
+    "cognitiveLoad": 20,
+    "visualHierarchy": 10,
+    "completeness": 10,
+    "errorPrevention": 5,
+    "accessibility": 5
+  },
+  "primaryScenarioCoverage": {
+    "evidenced": 35,
+    "scoped": 35,
+    "statuses": {
+      "PARTIAL": 8,
+      "PASS": 25,
+      "FAIL": 2
+    }
+  },
+  "overall": {
+    "score": 71.15,
+    "criterionCoveragePct": 87.45
+  },
+  "deviceScores": {
+    "mobile": {
+      "weight": 0.8,
+      "score": 70.8,
+      "criterionCoveragePct": 87.11
+    },
+    "desktop": {
+      "weight": 0.2,
+      "score": 72.56,
+      "criterionCoveragePct": 88.82
+    }
+  },
+  "productAreas": {
+    "health": {
+      "weight": 0.3,
+      "score": 78.91,
+      "criterionCoveragePct": 90.83,
+      "mobile": {
+        "score": 78.91,
+        "criterionCoveragePct": 90.83,
+        "scenariosScored": 6,
+        "applicableScenarios": 6
+      },
+      "desktop": {
+        "score": 78.91,
+        "criterionCoveragePct": 90.83,
+        "scenariosScored": 6,
+        "applicableScenarios": 6
+      }
+    },
+    "activities": {
+      "weight": 0.3,
+      "score": 66.82,
+      "criterionCoveragePct": 90.45,
+      "mobile": {
+        "score": 66.66,
+        "criterionCoveragePct": 90.45,
+        "scenariosScored": 11,
+        "applicableScenarios": 11
+      },
+      "desktop": {
+        "score": 67.45,
+        "criterionCoveragePct": 90.45,
+        "scenariosScored": 11,
+        "applicableScenarios": 11
+      }
+    },
+    "body": {
+      "weight": 0.15,
+      "score": 74.64,
+      "criterionCoveragePct": 99.17,
+      "mobile": {
+        "score": 74.64,
+        "criterionCoveragePct": 99.17,
+        "scenariosScored": 6,
+        "applicableScenarios": 6
+      },
+      "desktop": {
+        "score": 74.64,
+        "criterionCoveragePct": 99.17,
+        "scenariosScored": 6,
+        "applicableScenarios": 6
+      }
+    },
+    "dashboard": {
+      "weight": 0.1,
+      "score": 57.84,
+      "criterionCoveragePct": 51.66,
+      "mobile": {
+        "score": 55.42,
+        "criterionCoveragePct": 48.33,
+        "scenariosScored": 3,
+        "applicableScenarios": 3
+      },
+      "desktop": {
+        "score": 67.5,
+        "criterionCoveragePct": 65.0,
+        "scenariosScored": 2,
+        "applicableScenarios": 2
+      }
+    },
+    "general": {
+      "weight": 0.1,
+      "score": 66.71,
+      "criterionCoveragePct": 92.1,
+      "mobile": {
+        "score": 66.08,
+        "criterionCoveragePct": 92.0,
+        "scenariosScored": 5,
+        "applicableScenarios": 5
+      },
+      "desktop": {
+        "score": 69.23,
+        "criterionCoveragePct": 92.5,
+        "scenariosScored": 6,
+        "applicableScenarios": 6
+      }
+    },
+    "roles": {
+      "weight": 0.05,
+      "score": 75.62,
+      "criterionCoveragePct": 76.25,
+      "mobile": {
+        "score": 75.62,
+        "criterionCoveragePct": 76.25,
+        "scenariosScored": 4,
+        "applicableScenarios": 4
+      },
+      "desktop": {
+        "score": 75.62,
+        "criterionCoveragePct": 76.25,
+        "scenariosScored": 4,
+        "applicableScenarios": 4
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "A01",
+      "task": "Understand recovery on first open",
+      "target": "Open-screen visibility and comprehension in 10 seconds",
+      "area": "health",
+      "devices": {
+        "mobile": {
+          "status": "PARTIAL",
+          "detail": "4/4 complete metric tiles in the first screen; 10-second comprehension is untested with participants.",
+          "ratings": {
+            "success": 3,
+            "efficiency": null,
+            "interactionCount": 4,
+            "cognitiveLoad": null,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 79.17,
+          "coveredCriterionWeightPct": 60,
+          "rationale": "Four dated tiles visible without navigation. Human timing and comprehension are unscored.",
+          "evidence": "evidence/browser-results.json, scenario A01-390"
+        },
+        "desktop": {
+          "status": "PARTIAL",
+          "detail": "4/4 complete metric tiles in the first screen; 10-second comprehension is untested with participants.",
+          "ratings": {
+            "success": 3,
+            "efficiency": null,
+            "interactionCount": 4,
+            "cognitiveLoad": null,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 79.17,
+          "coveredCriterionWeightPct": 60,
+          "rationale": "Four dated tiles visible without navigation. Human timing and comprehension are unscored.",
+          "evidence": "evidence/browser-results.json, scenario A01-1366"
+        }
+      }
+    },
+    {
+      "id": "A02",
+      "task": "Review last night’s sleep quality and duration",
+      "target": "At most one interaction from Today",
+      "area": "health",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Recorded score and duration available on Today or via one direct sleep link.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 4,
+            "interactionCount": 4,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 81.58,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Score plus duration on the card or detail in one interaction. Labels and dated values are explicit.",
+          "evidence": "evidence/browser-results.json, scenario A02-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Recorded score and duration available on Today or via one direct sleep link.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 4,
+            "interactionCount": 4,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 81.58,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Score plus duration on the card or detail in one interaction. Labels and dated values are explicit.",
+          "evidence": "evidence/browser-results.json, scenario A02-1366"
+        }
+      }
+    },
+    {
+      "id": "A03",
+      "task": "Review HRV and personal baseline",
+      "target": "At most two interactions",
+      "area": "health",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "The recorded baseline bounds and HRV summary are reachable in one dashboard activation.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 4,
+            "interactionCount": 4,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 81.25,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "One interaction. Recorded baseline, chart control and explainer available.",
+          "evidence": "evidence/browser-results.json, scenario A03-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "The recorded baseline bounds and HRV summary are reachable in one dashboard activation.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 4,
+            "interactionCount": 4,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 81.25,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "One interaction. Recorded baseline, chart control and explainer available.",
+          "evidence": "evidence/browser-results.json, scenario A03-1366"
+        }
+      }
+    },
+    {
+      "id": "A04",
+      "task": "Review resting HR, stress and energy",
+      "target": "At most one interaction",
+      "area": "health",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Resting HR and stress on Today; total energy shown in one step on Health overview. Energy detail is two steps.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Two immediate metrics and one Health link to total energy. Detail energy is a second step.",
+          "evidence": "evidence/browser-results.json, scenario A04-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Resting HR and stress on Today; total energy shown in one step on Health overview. Energy detail is two steps.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Two immediate metrics and one Health link to total energy. Detail energy is a second step.",
+          "evidence": "evidence/browser-results.json, scenario A04-1366"
+        }
+      }
+    },
+    {
+      "id": "A05",
+      "task": "Review seven-day trends",
+      "target": "At most three interactions",
+      "area": "health",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Metric-specific weekly chart available in two activations. Consolidated trends are a separate design option.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 4,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 77.5,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Two actions on HRV with a visible range and an accessible trend chart.",
+          "evidence": "evidence/browser-results.json, scenario A05-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Metric-specific weekly chart available in two activations. Consolidated trends are a separate design option.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 4,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 77.5,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Two actions on HRV with a visible range and an accessible trend chart.",
+          "evidence": "evidence/browser-results.json, scenario A05-1366"
+        }
+      }
+    },
+    {
+      "id": "A06",
+      "task": "Detect stale data",
+      "target": "Visible date and clear stale or sync cue",
+      "area": "health",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Three-day-old observations show their Jalali day and a stale label, separately from the owner sync warning.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 4,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 4,
+            "accessibility": null
+          },
+          "score": 78.95,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Both stale metric and owner sync warning are explicit; dated fresh/absent cases are supported separately.",
+          "evidence": "evidence/browser-results.json, scenario A06-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Three-day-old observations show their Jalali day and a stale label, separately from the owner sync warning.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 4,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 4,
+            "accessibility": null
+          },
+          "score": 78.95,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Both stale metric and owner sync warning are explicit; dated fresh/absent cases are supported separately.",
+          "evidence": "evidence/browser-results.json, scenario A06-1366"
+        }
+      }
+    },
+    {
+      "id": "B01",
+      "task": "Open latest workout",
+      "target": "At most one activation once the entry is located",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Latest recorded workout opens in one activation; dashboard placement is evaluated separately.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": null,
+            "visualHierarchy": null,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 60,
+          "rationale": "One click measured. Position and visibility are scored in DA01 only.",
+          "evidence": "evidence/browser-results.json, scenario B01-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Latest recorded workout opens in one activation; dashboard placement is evaluated separately.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": null,
+            "visualHierarchy": null,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 60,
+          "rationale": "One click measured. Position and visibility are scored in DA01 only.",
+          "evidence": "evidence/browser-results.json, scenario B01-1366"
+        }
+      }
+    },
+    {
+      "id": "B02",
+      "task": "Review outdoor run",
+      "target": "Prioritize key running metrics",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Distance, duration, pace and HR are immediate summary tiles; recorded cadence is one disclosure away.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 90,
+          "rationale": "Duration, distance, pace and HR immediate, dynamics one disclosure away.",
+          "evidence": "evidence/browser-results.json, scenario B02-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Distance, duration, pace and HR are immediate summary tiles; recorded cadence is one disclosure away.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 90,
+          "rationale": "Duration, distance, pace and HR immediate, dynamics one disclosure away.",
+          "evidence": "evidence/browser-results.json, scenario B02-1366"
+        }
+      }
+    },
+    {
+      "id": "B03",
+      "task": "Review treadmill workout",
+      "target": "Exact type and source-aware distance/pace",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "PARTIAL",
+          "detail": "Exact treadmill identity and running units are visible; the summary gives no distance/speed provenance or calibration context.",
+          "ratings": {
+            "success": 2,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 2,
+            "errorPrevention": 1,
+            "accessibility": null
+          },
+          "score": 55.26,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Key metrics present. No source-specific caveat or metric provenance in default view.",
+          "evidence": "evidence/browser-results.json, scenario B03-390"
+        },
+        "desktop": {
+          "status": "PARTIAL",
+          "detail": "Exact treadmill identity and running units are visible; the summary gives no distance/speed provenance or calibration context.",
+          "ratings": {
+            "success": 2,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 2,
+            "errorPrevention": 1,
+            "accessibility": null
+          },
+          "score": 55.26,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Key metrics present. No source-specific caveat or metric provenance in default view.",
+          "evidence": "evidence/browser-results.json, scenario B03-1366"
+        }
+      }
+    },
+    {
+      "id": "B04",
+      "task": "Review swim and recorded rest",
+      "target": "Swim metrics and idle labeling when sourced",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "FAIL",
+          "detail": "A 45-second FIT idle pool length appears as a regular row without a rest label; SWOLF and lap lengths are reachable.",
+          "ratings": {
+            "success": 2,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 1,
+            "visualHierarchy": 1,
+            "completeness": 1,
+            "errorPrevention": 1,
+            "accessibility": 2
+          },
+          "score": 45.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Direct swim metrics and length table, but no idle type and narrow table wraps. Basic named table present.",
+          "evidence": "evidence/browser-results.json, scenario B04-390"
+        },
+        "desktop": {
+          "status": "FAIL",
+          "detail": "A 45-second FIT idle pool length appears as a regular row without a rest label; SWOLF and lap lengths are reachable.",
+          "ratings": {
+            "success": 2,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 1,
+            "errorPrevention": 1,
+            "accessibility": 3
+          },
+          "score": 53.75,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Direct swim metrics and length table, but no idle type and narrow table wraps. Basic named table present.",
+          "evidence": "evidence/browser-results.json, scenario B04-1366"
+        }
+      }
+    },
+    {
+      "id": "B05",
+      "task": "Review cycling",
+      "target": "Prioritize key cycling measurements",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Ride speed and average power are immediate; cadence and normalized power are one disclosure away when recorded.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 90,
+          "rationale": "Speed/power in primary tiles. Cadence and normalized power one disclosure away.",
+          "evidence": "evidence/browser-results.json, scenario B05-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Ride speed and average power are immediate; cadence and normalized power are one disclosure away when recorded.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 90,
+          "rationale": "Speed/power in primary tiles. Cadence and normalized power one disclosure away.",
+          "evidence": "evidence/browser-results.json, scenario B05-1366"
+        }
+      }
+    },
+    {
+      "id": "B06",
+      "task": "Review strength",
+      "target": "Reach recorded sets and reps directly",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Totals on the opening summary and the recorded repetitions table one tab away.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Totals in overview and a visible labeled set table in one activation.",
+          "evidence": "evidence/browser-results.json, scenario B06-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Totals on the opening summary and the recorded repetitions table one tab away.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Totals in overview and a visible labeled set table in one activation.",
+          "evidence": "evidence/browser-results.json, scenario B06-1366"
+        }
+      }
+    },
+    {
+      "id": "B07",
+      "task": "Review Brick or multisport",
+      "target": "Understand leg and transition relationship",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Parent lists bike, transition and run in recorded order. Child links return to parent.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 66.67,
+          "coveredCriterionWeightPct": 90,
+          "rationale": "Recorded order and parent jump work; follow link after scrolling past prior groups.",
+          "evidence": "evidence/browser-results.json, scenario B07-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Parent lists bike, transition and run in recorded order. Child links return to parent.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 66.67,
+          "coveredCriterionWeightPct": 90,
+          "rationale": "Recorded order and parent jump work; follow link after scrolling past prior groups.",
+          "evidence": "evidence/browser-results.json, scenario B07-1366"
+        }
+      }
+    },
+    {
+      "id": "B08",
+      "task": "Review HR chart and zones",
+      "target": "At most two activation steps",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Chart and recorded HR zone values via adjacent tabs; two activations to inspect both. Chart point control works with keyboard.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Two tabs, usable point range by keyboard/touch, recorded zone units and boundaries when present.",
+          "evidence": "evidence/browser-results.json, scenario B08-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Chart and recorded HR zone values via adjacent tabs; two activations to inspect both. Chart point control works with keyboard.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Two tabs, usable point range by keyboard/touch, recorded zone units and boundaries when present.",
+          "evidence": "evidence/browser-results.json, scenario B08-1366"
+        }
+      }
+    },
+    {
+      "id": "B09",
+      "task": "Find history on a known date",
+      "target": "15-second unaided human target",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "PARTIAL",
+          "detail": "Exact Jalali date filter found the fixture. The 15-second unaided human target needs participants.",
+          "ratings": {
+            "success": 3,
+            "efficiency": null,
+            "interactionCount": 2,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 62.5,
+          "coveredCriterionWeightPct": 80,
+          "rationale": "Custom range and matched result verified; two date fields plus disclosure and submit. No time score.",
+          "evidence": "evidence/browser-results.json, scenario B09-390"
+        },
+        "desktop": {
+          "status": "PARTIAL",
+          "detail": "Exact Jalali date filter found the fixture. The 15-second unaided human target needs participants.",
+          "ratings": {
+            "success": 3,
+            "efficiency": null,
+            "interactionCount": 2,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 62.5,
+          "coveredCriterionWeightPct": 80,
+          "rationale": "Custom range and matched result verified; two date fields plus disclosure and submit. No time score.",
+          "evidence": "evidence/browser-results.json, scenario B09-1366"
+        }
+      }
+    },
+    {
+      "id": "B10",
+      "task": "Access specialist and original source",
+      "target": "Keep source depth without burdening summary",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Owner raw tab in one activation; detailed original fields in two and FIT download available. Raw JSON is out of the default summary.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 4,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 77.5,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Expandable specialist data, owner raw search and original FIT download verified.",
+          "evidence": "evidence/browser-results.json, scenario B10-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Owner raw tab in one activation; detailed original fields in two and FIT download available. Raw JSON is out of the default summary.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 4,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 77.5,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Expandable specialist data, owner raw search and original FIT download verified.",
+          "evidence": "evidence/browser-results.json, scenario B10-1366"
+        }
+      }
+    },
+    {
+      "id": "B11",
+      "task": "Return to filtered history",
+      "target": "Preserve filters, page and applicable position",
+      "area": "activities",
+      "devices": {
+        "mobile": {
+          "status": "PARTIAL",
+          "detail": "Group, type and page preserved; explicit return changed scroll from 1685 to 0 CSS px.",
+          "ratings": {
+            "success": 2,
+            "efficiency": 1,
+            "interactionCount": 3,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 3,
+            "errorPrevention": 2,
+            "accessibility": null
+          },
+          "score": 51.32,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Filter/page restored, selected card scroll reset on both engines.",
+          "evidence": "evidence/browser-results.json, scenario B11-390"
+        },
+        "desktop": {
+          "status": "PARTIAL",
+          "detail": "Group, type and page preserved; explicit return changed scroll from 1722 to 0 CSS px.",
+          "ratings": {
+            "success": 2,
+            "efficiency": 1,
+            "interactionCount": 3,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 3,
+            "errorPrevention": 2,
+            "accessibility": null
+          },
+          "score": 51.32,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Filter/page restored, selected card scroll reset on both engines.",
+          "evidence": "evidence/browser-results.json, scenario B11-1366"
+        }
+      }
+    },
+    {
+      "id": "C01",
+      "task": "Register new InBody report",
+      "target": "Clear entry without unnecessary repetition",
+      "area": "body",
+      "devices": {
+        "mobile": {
+          "status": "PARTIAL",
+          "detail": "Synthetic record saved after field validation and recovery; three visible optional stages follow entry of the required fields, with a direct numbered step shortcut.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 2,
+            "interactionCount": 2,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 63.75,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Create and missing weight recovery work; save remains in final optional step with direct jump.",
+          "evidence": "evidence/browser-results.json, scenario C01-390"
+        },
+        "desktop": {
+          "status": "PARTIAL",
+          "detail": "Synthetic record saved after field validation and recovery; three visible optional stages follow entry of the required fields, with a direct numbered step shortcut.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 2,
+            "interactionCount": 2,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 63.75,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Create and missing weight recovery work; save remains in final optional step with direct jump.",
+          "evidence": "evidence/browser-results.json, scenario C01-1366"
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "task": "Compare latest and prior month",
+      "target": "At most two actions from Body",
+      "area": "body",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "One click opens a comparison defaulted to the latest two reports. Both are same-device and a month apart in the fixture.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 4,
+            "interactionCount": 4,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": 3
+          },
+          "score": 81.58,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "One step, preselected two correctly dated reports, labeled comparison.",
+          "evidence": "evidence/browser-results.json, scenario C02-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "One click opens a comparison defaulted to the latest two reports. Both are same-device and a month apart in the fixture.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 4,
+            "interactionCount": 4,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": 3
+          },
+          "score": 81.58,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "One step, preselected two correctly dated reports, labeled comparison.",
+          "evidence": "evidence/browser-results.json, scenario C02-1366"
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "task": "Review weight, muscle and fat trends",
+      "target": "Readable and comparable historical chart",
+      "area": "body",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Weight, skeletal muscle and fat trend charts are available one tab away, filtered by selected device.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Three named trends; per-device filtering, data tables and caution text.",
+          "evidence": "evidence/browser-results.json, scenario C03-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Weight, skeletal muscle and fat trend charts are available one tab away, filtered by selected device.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Three named trends; per-device filtering, data tables and caution text.",
+          "evidence": "evidence/browser-results.json, scenario C03-1366"
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "task": "Review segmental analysis",
+      "target": "At most two actions",
+      "area": "body",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Segmental map and list one disclosure away; switch to fat in the second activation.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "One disclosure, second action switches to fat; readable figure label and list.",
+          "evidence": "evidence/browser-results.json, scenario C04-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Segmental map and list one disclosure away; switch to fat in the second activation.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "One disclosure, second action switches to fat; readable figure label and list.",
+          "evidence": "evidence/browser-results.json, scenario C04-1366"
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "task": "Correct a report safely",
+      "target": "Save an edit and preserve unaffected values",
+      "area": "body",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "History edit changes weight and keeps SMM; a destructive confirmation appears and Escape leaves the record intact.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 4,
+            "accessibility": 3
+          },
+          "score": 76.25,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Weight changed, SMM preserved, version advanced, deletion modal cancel kept record.",
+          "evidence": "evidence/browser-results.json, scenario C05-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "History edit changes weight and keeps SMM; a destructive confirmation appears and Escape leaves the record intact.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 4,
+            "accessibility": 3
+          },
+          "score": 76.25,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Weight changed, SMM preserved, version advanced, deletion modal cancel kept record.",
+          "evidence": "evidence/browser-results.json, scenario C05-1366"
+        }
+      }
+    },
+    {
+      "id": "C06",
+      "task": "Compare different devices carefully",
+      "target": "Show sources and comparability limits",
+      "area": "body",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Different devices are named, comparable raw entries are shown and change calculations are suppressed with a written explanation.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 4,
+            "accessibility": 3
+          },
+          "score": 76.25,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Both named sources and warning, with unsupported deltas withheld.",
+          "evidence": "evidence/browser-results.json, scenario C06-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Different devices are named, comparable raw entries are shown and change calculations are suppressed with a written explanation.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 4,
+            "accessibility": 3
+          },
+          "score": 76.25,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Both named sources and warning, with unsupported deltas withheld.",
+          "evidence": "evidence/browser-results.json, scenario C06-1366"
+        }
+      }
+    },
+    {
+      "id": "D01",
+      "task": "Navigate between primary destinations",
+      "target": "At most one interaction",
+      "area": "general",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Each of the five destinations opens from the persistent navigation in one activation.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Five persistent links, one action each and a unique active state.",
+          "evidence": "evidence/browser-results.json, scenario D01-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Each of the five destinations opens from the persistent navigation in one activation.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Five persistent links, one action each and a unique active state.",
+          "evidence": "evidence/browser-results.json, scenario D01-1366"
+        }
+      }
+    },
+    {
+      "id": "D02",
+      "task": "Read ordinary dates",
+      "target": "Consistent Jalali presentation",
+      "area": "general",
+      "devices": {
+        "mobile": {
+          "status": "FAIL",
+          "detail": "Jalali detail header and Gregorian local-source timestamp both appear in the ordinary summary; the latter includes a source label but is outside the raw tab.",
+          "ratings": {
+            "success": 1,
+            "efficiency": null,
+            "interactionCount": null,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 2,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 40.38,
+          "coveredCriterionWeightPct": 65,
+          "rationale": "Observed Gregorian duplicate in ordinary activity summary, with an explicit source label. Other surfaces generally localized.",
+          "evidence": "evidence/browser-results.json, scenario D02-390"
+        },
+        "desktop": {
+          "status": "FAIL",
+          "detail": "Jalali detail header and Gregorian local-source timestamp both appear in the ordinary summary; the latter includes a source label but is outside the raw tab.",
+          "ratings": {
+            "success": 1,
+            "efficiency": null,
+            "interactionCount": null,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 2,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 40.38,
+          "coveredCriterionWeightPct": 65,
+          "rationale": "Observed Gregorian duplicate in ordinary activity summary, with an explicit source label. Other surfaces generally localized.",
+          "evidence": "evidence/browser-results.json, scenario D02-1366"
+        }
+      }
+    },
+    {
+      "id": "D03",
+      "task": "Use important actions one-handed",
+      "target": "Usable primary mobile controls",
+      "area": "dashboard",
+      "devices": {
+        "mobile": {
+          "status": "PARTIAL",
+          "detail": "Bottom navigation targets are at least 44 CSS px high. The latest workout top is y=970; reach and grip need physical-device testing.",
+          "ratings": {
+            "success": null,
+            "efficiency": null,
+            "interactionCount": null,
+            "cognitiveLoad": null,
+            "visualHierarchy": 3,
+            "completeness": null,
+            "errorPrevention": null,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 15,
+          "rationale": "Targets above 44 CSS px in persistent bottom navigation. Physical reach unscored.",
+          "evidence": "evidence/browser-results.json, scenario D03-390"
+        },
+        "desktop": {
+          "status": "NOT APPLICABLE",
+          "detail": "Mobile one-handed task.",
+          "ratings": null,
+          "score": null,
+          "coveredCriterionWeightPct": null
+        }
+      }
+    },
+    {
+      "id": "D04",
+      "task": "Distinguish information via hierarchy and color",
+      "target": "Meaningful differentiation with other cues",
+      "area": "dashboard",
+      "devices": {
+        "mobile": {
+          "status": "PARTIAL",
+          "detail": "Activity history renders 5 computed icon colors in the first page. Dashboard health icon colors share one style; human recognition and hierarchy ratings remain expert judgment.",
+          "ratings": {
+            "success": null,
+            "efficiency": null,
+            "interactionCount": null,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 60.0,
+          "coveredCriterionWeightPct": 50,
+          "rationale": "Sport tints and labels exist; health category icons share a muted tint. Written stale cues and sampled contrast documented.",
+          "evidence": "evidence/browser-results.json, scenario D04-390"
+        },
+        "desktop": {
+          "status": "PARTIAL",
+          "detail": "Activity history renders 5 computed icon colors in the first page. Dashboard health icon colors share one style; human recognition and hierarchy ratings remain expert judgment.",
+          "ratings": {
+            "success": null,
+            "efficiency": null,
+            "interactionCount": null,
+            "cognitiveLoad": 2,
+            "visualHierarchy": 2,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 60.0,
+          "coveredCriterionWeightPct": 50,
+          "rationale": "Sport tints and labels exist; health category icons share a muted tint. Written stale cues and sampled contrast documented.",
+          "evidence": "evidence/browser-results.json, scenario D04-1366"
+        }
+      }
+    },
+    {
+      "id": "D05",
+      "task": "Review charts on small screens",
+      "target": "No chart clipping or document overflow",
+      "area": "general",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "FIT chart is visible and the document has no unintended horizontal overflow at this viewport.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 2,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 72.5,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "No overflow on the fixture, accessible point control and table. Compact labels and dense table have some friction.",
+          "evidence": "evidence/browser-results.json, scenario D05-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "FIT chart is visible and the document has no unintended horizontal overflow at this viewport.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "No overflow on the fixture, accessible point control and table. Compact labels and dense table have some friction.",
+          "evidence": "evidence/browser-results.json, scenario D05-1366"
+        }
+      }
+    },
+    {
+      "id": "D06",
+      "task": "Use slow or interrupted connectivity",
+      "target": "Pending, error and recovery states",
+      "area": "general",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Delayed navigation shows pending feedback; offline protected navigation shows the public retry state and recovers online.",
+          "ratings": {
+            "success": 2,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 2,
+            "accessibility": 3
+          },
+          "score": 67.5,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Chromium shows pending, offline state and retries. WebKit offline gap handled separately.",
+          "evidence": "evidence/browser-results.json, scenario D06-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Delayed navigation shows pending feedback; offline protected navigation shows the public retry state and recovers online.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Chromium shows pending, offline state and retries. WebKit offline gap handled separately.",
+          "evidence": "evidence/browser-results.json, scenario D06-1366"
+        }
+      }
+    },
+    {
+      "id": "D07",
+      "task": "Interpret incomplete and zero Garmin data",
+      "target": "Missing does not become zero",
+      "area": "general",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "A recorded zero is displayed as 0 kcal; missing FIT has an explicit unavailable state.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Explicit missing FIT and measured zero kcal observed. An intensity empty state has a separate issue.",
+          "evidence": "evidence/browser-results.json, scenario D07-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "A recorded zero is displayed as 0 kcal; missing FIT has an explicit unavailable state.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Explicit missing FIT and measured zero kcal observed. An intensity empty state has a separate issue.",
+          "evidence": "evidence/browser-results.json, scenario D07-1366"
+        }
+      }
+    },
+    {
+      "id": "D08",
+      "task": "Use desktop layout",
+      "target": "Make reasonable use of available space",
+      "area": "general",
+      "devices": {
+        "mobile": {
+          "status": "NOT APPLICABLE",
+          "detail": "Desktop screen-space scenario.",
+          "ratings": null,
+          "score": null,
+          "coveredCriterionWeightPct": null
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Desktop sidebar and side-by-side weekly/latest sections use the available width; recovery tiles fit above the fold.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Both dashboard sections fit side-by-side at 1366 and 1920, and active navigation remains visible.",
+          "evidence": "evidence/browser-results.json, scenario D08-1366"
+        }
+      }
+    },
+    {
+      "id": "E01",
+      "task": "Coach opens latest activity specialist view",
+      "target": "Efficient access within scope",
+      "area": "roles",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Assigned Coach can reach authorized chart in two activations from Today, with owner source tab absent.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Two actions to authorized chart and source tab absent.",
+          "evidence": "evidence/browser-results.json, scenario E01-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Assigned Coach can reach authorized chart in two activations from Today, with owner source tab absent.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 100,
+          "rationale": "Two actions to authorized chart and source tab absent.",
+          "evidence": "evidence/browser-results.json, scenario E01-1366"
+        }
+      }
+    },
+    {
+      "id": "E02",
+      "task": "Coach reviews history",
+      "target": "Efficient relevant historical access",
+      "area": "roles",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Coach with Activities grant opens running fitness history in two steps.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Two actions to named trend, governed by activity grant.",
+          "evidence": "evidence/browser-results.json, scenario E02-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Coach with Activities grant opens running fitness history in two steps.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": 3,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": 3
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 95,
+          "rationale": "Two actions to named trend, governed by activity grant.",
+          "evidence": "evidence/browser-results.json, scenario E02-1366"
+        }
+      }
+    },
+    {
+      "id": "E03",
+      "task": "Viewer understands shared status",
+      "target": "Readable, authorized summary",
+      "area": "roles",
+      "devices": {
+        "mobile": {
+          "status": "PARTIAL",
+          "detail": "Read-only briefing and authorized progress visible; comprehension by a family viewer needs validation.",
+          "ratings": {
+            "success": 3,
+            "efficiency": null,
+            "interactionCount": 3,
+            "cognitiveLoad": null,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 60,
+          "rationale": "Read-only banner and shared data verified. Family comprehension and timing unscored.",
+          "evidence": "evidence/browser-results.json, scenario E03-390"
+        },
+        "desktop": {
+          "status": "PARTIAL",
+          "detail": "Read-only briefing and authorized progress visible; comprehension by a family viewer needs validation.",
+          "ratings": {
+            "success": 3,
+            "efficiency": null,
+            "interactionCount": 3,
+            "cognitiveLoad": null,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 3,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 60,
+          "rationale": "Read-only banner and shared data verified. Family comprehension and timing unscored.",
+          "evidence": "evidence/browser-results.json, scenario E03-1366"
+        }
+      }
+    },
+    {
+      "id": "E04",
+      "task": "Viewer tries editing or administration",
+      "target": "UI absent and server rejects unauthorized operations",
+      "area": "roles",
+      "devices": {
+        "mobile": {
+          "status": "PASS",
+          "detail": "Body entry form and Garmin administration absent; ungranted race and owner FIT requests are rejected. Direct mutation coverage comes from repository Viewer HTTP suite.",
+          "ratings": {
+            "success": 3,
+            "efficiency": null,
+            "interactionCount": null,
+            "cognitiveLoad": null,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 4,
+            "accessibility": null
+          },
+          "score": 77.5,
+          "coveredCriterionWeightPct": 50,
+          "rationale": "Denials and no edits verified in browser and direct isolated HTTP suite. UI does not expose owner controls.",
+          "evidence": "evidence/browser-results.json, scenario E04-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Body entry form and Garmin administration absent; ungranted race and owner FIT requests are rejected. Direct mutation coverage comes from repository Viewer HTTP suite.",
+          "ratings": {
+            "success": 3,
+            "efficiency": null,
+            "interactionCount": null,
+            "cognitiveLoad": null,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": 4,
+            "accessibility": null
+          },
+          "score": 77.5,
+          "coveredCriterionWeightPct": 50,
+          "rationale": "Denials and no edits verified in browser and direct isolated HTTP suite. UI does not expose owner controls.",
+          "evidence": "evidence/browser-results.json, scenario E04-1366"
+        }
+      }
+    },
+    {
+      "id": "DA01",
+      "task": "Recognize and reach the latest workout in Today’s first screen",
+      "target": "Latest entry visible immediately below health, before weekly priority",
+      "area": "dashboard",
+      "devices": {
+        "mobile": {
+          "status": "FAIL",
+          "detail": "Latest above fold in 0/3 mobile widths (both engines).",
+          "ratings": {
+            "success": 1,
+            "efficiency": 1,
+            "interactionCount": null,
+            "cognitiveLoad": 1,
+            "visualHierarchy": 1,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 31.25,
+          "coveredCriterionWeightPct": 80,
+          "rationale": "Card below usable fold at all mobile widths on both engines. Desktop has both side by side above fold.",
+          "evidence": "evidence/browser-results.json, scenario DA01-390"
+        },
+        "desktop": {
+          "status": "PASS",
+          "detail": "Latest above fold in both desktop widths, side by side with weekly.",
+          "ratings": {
+            "success": 3,
+            "efficiency": 3,
+            "interactionCount": null,
+            "cognitiveLoad": 3,
+            "visualHierarchy": 3,
+            "completeness": 3,
+            "errorPrevention": null,
+            "accessibility": null
+          },
+          "score": 75.0,
+          "coveredCriterionWeightPct": 80,
+          "rationale": "Card below usable fold at all mobile widths on both engines. Desktop has both side by side above fold.",
+          "evidence": "evidence/browser-results.json, scenario DA01-1366"
+        }
+      }
+    }
+  ]
+}

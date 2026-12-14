@@ -1,0 +1,951 @@
+[
+  {
+    "file": "chromium-today-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A01",
+      "A06",
+      "B01",
+      "D03",
+      "D04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": true
+  },
+  {
+    "file": "chromium-health-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/health",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A04",
+      "A05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-sleep-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/health/sleep",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A02",
+      "A05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-hrv-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/health/hrv",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A03",
+      "A05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-heart-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/health/heart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-stress-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/health/stress",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-energy-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/health/energy",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A04",
+      "D07"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-respiration-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/health/respiration",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-movement-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/health/movement",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-activities-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B09",
+      "B11",
+      "D02"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-running-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/700",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B02"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-treadmill-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/701",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B03",
+      "D02"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": true
+  },
+  {
+    "file": "chromium-swimming-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/702",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-cycling-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/703",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-strength-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/704",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": true
+  },
+  {
+    "file": "chromium-multisport-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/705",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B07"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": true
+  },
+  {
+    "file": "chromium-heart-chart-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/700?tab=charts",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B08",
+      "D05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-body-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/body",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "C02",
+      "C04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-body-new-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/body?tab=new",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "C01",
+      "C05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-body-compare-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/body?tab=compare",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "C02",
+      "C06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-body-trends-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/body?tab=trends",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "C03",
+      "D05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-progress-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/performance",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D01",
+      "D08"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-performance-trend-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/performance/generic",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D05",
+      "D08"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-more-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/more",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D01",
+      "D03"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-settings-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/settings",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A06",
+      "D02",
+      "E04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-races-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/races",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D02"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-install-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/install",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-swim-rest-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/702?tab=laps",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-body-cross-device-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/body?tab=compare",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "C06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-loading-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit, held local navigation",
+    "scenarios": [
+      "D06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-offline-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-coach-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/700",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "coach",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "E01"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-viewer-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "viewer",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "E03"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-today-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/dashboard",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A01",
+      "A06",
+      "B01",
+      "D03",
+      "D04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": true
+  },
+  {
+    "file": "chromium-health-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/health",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A04",
+      "A05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-activities-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B09",
+      "B11",
+      "D02"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-running-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/700",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B02"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-heart-chart-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/700?tab=charts",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B08",
+      "D05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-body-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/body",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "C02",
+      "C04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-body-new-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/body?tab=new",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "C01",
+      "C05"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-body-compare-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/body?tab=compare",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "C02",
+      "C06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-progress-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/performance",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D01",
+      "D08"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-settings-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/settings",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "A06",
+      "D02",
+      "E04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-coach-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/700",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "coach",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "E01"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-viewer-1366.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/dashboard",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "role": "viewer",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "E03"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-empty-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic empty athlete",
+    "scenarios": [
+      "A06",
+      "D07"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-login-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/login",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "anonymous",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D01"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-missing-route-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/no-audit-page",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "anonymous",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "webkit-swim-rest-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/702?tab=laps",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "B04"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "webkit-body-cross-device-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/body?tab=compare",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "C06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "webkit-loading-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic UX audit, held local navigation",
+    "scenarios": [
+      "D06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "webkit-coach-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/activities/700",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "coach",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "E01"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "webkit-viewer-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "viewer",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "E03"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "webkit-empty-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "synthetic empty athlete",
+    "scenarios": [
+      "A06",
+      "D07"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "webkit-login-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/login",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "anonymous",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D01"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "webkit-missing-route-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/no-audit-page",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "anonymous",
+    "fixture": "synthetic UX audit",
+    "scenarios": [
+      "D06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  },
+  {
+    "file": "chromium-error-retry-390.png",
+    "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+    "route": "/health",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "role": "athlete",
+    "fixture": "isolated synthetic database read failure",
+    "scenarios": [
+      "D06"
+    ],
+    "capturedOn": "2026-12-14",
+    "fullPage": false
+  }
+]
