@@ -14,4 +14,5 @@ Baseline 2026-12-14 (Tehran) is staging `730289bef27f616d6944d7804eca7a2a9e266f4
 | CP-07 Visual and localization | PASS | CSS/token review and contrast calculation, RTL and dated display walkthrough, executed `node --test tests/calendar.test.mjs tests/body-entry.test.mjs tests/redesign.test.mjs` (17/17), optional Body previous date inspected. See 07 and 08. | Some date-only and human bidi cases are hypotheses. |
 | CP-08 Accessibility | PARTIAL | 30 audit axe scans, zero violations, keyboard/Touch and root font stress measurements, documented manual gaps. See 09. | Native assistive tech, physical safe area, comprehensive WCAG review outstanding. |
 | CP-09 Competitive benchmark | PASS | Reviewed public sources for all six comparators and verified WCAG reference. See 10. | No signed-in competitor session was required or represented. |
-| CP-10–CP-11 | PENDING | See audit plan. | Score evidence and assemble final audit. |
+| CP-10 Scoring and issues | PASS | Normalized 0–4 scorecard and machine-readable results independently reconciled against 35 primary tasks, 216 layout observations, 30 audit axe scans, 57 screenshot metadata records and 13 distinct issues. | The score is provisional and based on measured criteria; see 12 and scorecard.json. |
+| CP-11 | PENDING | See audit plan. | Validate documentation, scope and links, then open the draft PR. |

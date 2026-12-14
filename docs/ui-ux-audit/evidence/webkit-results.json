@@ -1,0 +1,2713 @@
+{
+  "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+  "engine": "webkit",
+  "viewportChecks": [
+    {
+      "name": "today",
+      "path": "/dashboard",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "health",
+      "path": "/health",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "sleep",
+      "path": "/health/sleep",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306,
+        276
+      ]
+    },
+    {
+      "name": "hrv",
+      "path": "/health/hrv",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306
+      ]
+    },
+    {
+      "name": "heart",
+      "path": "/health/heart",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306
+      ]
+    },
+    {
+      "name": "stress",
+      "path": "/health/stress",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306
+      ]
+    },
+    {
+      "name": "energy",
+      "path": "/health/energy",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306
+      ]
+    },
+    {
+      "name": "respiration",
+      "path": "/health/respiration",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306
+      ]
+    },
+    {
+      "name": "movement",
+      "path": "/health/movement",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306
+      ]
+    },
+    {
+      "name": "activities",
+      "path": "/activities",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "running",
+      "path": "/activities/700",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "treadmill",
+      "path": "/activities/701",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "swimming",
+      "path": "/activities/702",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "cycling",
+      "path": "/activities/703",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "strength",
+      "path": "/activities/704",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "multisport",
+      "path": "/activities/705",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "heart-chart",
+      "path": "/activities/700?tab=charts",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306,
+        306,
+        306
+      ]
+    },
+    {
+      "name": "body",
+      "path": "/body",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306
+      ]
+    },
+    {
+      "name": "body-new",
+      "path": "/body?tab=new",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "body-compare",
+      "path": "/body?tab=compare",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "body-trends",
+      "path": "/body?tab=trends",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306,
+        306,
+        306,
+        306,
+        306,
+        306,
+        306,
+        306,
+        306
+      ]
+    },
+    {
+      "name": "progress",
+      "path": "/performance",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "performance-trend",
+      "path": "/performance/generic",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": [
+        306
+      ]
+    },
+    {
+      "name": "more",
+      "path": "/more",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "settings",
+      "path": "/settings",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "races",
+      "path": "/races",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "install",
+      "path": "/install",
+      "width": 360,
+      "htmlWidth": 360,
+      "contentWidth": 360,
+      "direction": "rtl",
+      "deviceHeight": 800,
+      "minNavTarget": 76,
+      "mobileNavTop": 713,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "today",
+      "path": "/dashboard",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "health",
+      "path": "/health",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "sleep",
+      "path": "/health/sleep",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336,
+        306
+      ]
+    },
+    {
+      "name": "hrv",
+      "path": "/health/hrv",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336
+      ]
+    },
+    {
+      "name": "heart",
+      "path": "/health/heart",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336
+      ]
+    },
+    {
+      "name": "stress",
+      "path": "/health/stress",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336
+      ]
+    },
+    {
+      "name": "energy",
+      "path": "/health/energy",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336
+      ]
+    },
+    {
+      "name": "respiration",
+      "path": "/health/respiration",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336
+      ]
+    },
+    {
+      "name": "movement",
+      "path": "/health/movement",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336
+      ]
+    },
+    {
+      "name": "activities",
+      "path": "/activities",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "running",
+      "path": "/activities/700",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "treadmill",
+      "path": "/activities/701",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "swimming",
+      "path": "/activities/702",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "cycling",
+      "path": "/activities/703",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "strength",
+      "path": "/activities/704",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "multisport",
+      "path": "/activities/705",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "heart-chart",
+      "path": "/activities/700?tab=charts",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336,
+        336,
+        336
+      ]
+    },
+    {
+      "name": "body",
+      "path": "/body",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336
+      ]
+    },
+    {
+      "name": "body-new",
+      "path": "/body?tab=new",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "body-compare",
+      "path": "/body?tab=compare",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "body-trends",
+      "path": "/body?tab=trends",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336,
+        336,
+        336,
+        336,
+        336,
+        336,
+        336,
+        336,
+        336
+      ]
+    },
+    {
+      "name": "progress",
+      "path": "/performance",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "performance-trend",
+      "path": "/performance/generic",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336
+      ]
+    },
+    {
+      "name": "more",
+      "path": "/more",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "settings",
+      "path": "/settings",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "races",
+      "path": "/races",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "install",
+      "path": "/install",
+      "width": 390,
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "today",
+      "path": "/dashboard",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "health",
+      "path": "/health",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "sleep",
+      "path": "/health/sleep",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376,
+        346
+      ]
+    },
+    {
+      "name": "hrv",
+      "path": "/health/hrv",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376
+      ]
+    },
+    {
+      "name": "heart",
+      "path": "/health/heart",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376
+      ]
+    },
+    {
+      "name": "stress",
+      "path": "/health/stress",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376
+      ]
+    },
+    {
+      "name": "energy",
+      "path": "/health/energy",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376
+      ]
+    },
+    {
+      "name": "respiration",
+      "path": "/health/respiration",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376
+      ]
+    },
+    {
+      "name": "movement",
+      "path": "/health/movement",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376
+      ]
+    },
+    {
+      "name": "activities",
+      "path": "/activities",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "running",
+      "path": "/activities/700",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "treadmill",
+      "path": "/activities/701",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "swimming",
+      "path": "/activities/702",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "cycling",
+      "path": "/activities/703",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "strength",
+      "path": "/activities/704",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "multisport",
+      "path": "/activities/705",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "heart-chart",
+      "path": "/activities/700?tab=charts",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376,
+        376,
+        376
+      ]
+    },
+    {
+      "name": "body",
+      "path": "/body",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376
+      ]
+    },
+    {
+      "name": "body-new",
+      "path": "/body?tab=new",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "body-compare",
+      "path": "/body?tab=compare",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "body-trends",
+      "path": "/body?tab=trends",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376,
+        376,
+        376,
+        376,
+        376,
+        376,
+        376,
+        376,
+        376
+      ]
+    },
+    {
+      "name": "progress",
+      "path": "/performance",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "performance-trend",
+      "path": "/performance/generic",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": [
+        376
+      ]
+    },
+    {
+      "name": "more",
+      "path": "/more",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "settings",
+      "path": "/settings",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "races",
+      "path": "/races",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    },
+    {
+      "name": "install",
+      "path": "/install",
+      "width": 430,
+      "htmlWidth": 430,
+      "contentWidth": 430,
+      "direction": "rtl",
+      "deviceHeight": 932,
+      "minNavTarget": 58,
+      "mobileNavTop": 863,
+      "activeCount": 1,
+      "chartWidths": []
+    }
+  ],
+  "scenarios": {
+    "A01": {
+      "390": {
+        "status": "PARTIAL",
+        "detail": "4/4 complete metric tiles in the first screen; 10-second comprehension is untested with participants."
+      }
+    },
+    "A02": {
+      "390": {
+        "status": "PASS",
+        "detail": "Recorded score and duration available on Today or via one direct sleep link."
+      }
+    },
+    "A03": {
+      "390": {
+        "status": "PASS",
+        "detail": "The recorded baseline bounds and HRV summary are reachable in one dashboard activation."
+      }
+    },
+    "A04": {
+      "390": {
+        "status": "PASS",
+        "detail": "Resting HR and stress on Today; total energy shown in one step on Health overview. Energy detail is two steps."
+      }
+    },
+    "A05": {
+      "390": {
+        "status": "PASS",
+        "detail": "Metric-specific weekly chart available in two activations. Consolidated trends are a separate design option."
+      }
+    },
+    "A06": {
+      "390": {
+        "status": "PASS",
+        "detail": "Three-day-old observations show their Jalali day and a stale label, separately from the owner sync warning."
+      }
+    },
+    "B01": {
+      "390": {
+        "status": "PASS",
+        "detail": "Latest recorded workout opens in one activation; dashboard placement is evaluated separately."
+      }
+    },
+    "B02": {
+      "390": {
+        "status": "PASS",
+        "detail": "Distance, duration, pace and HR are immediate summary tiles; recorded cadence is one disclosure away."
+      }
+    },
+    "B03": {
+      "390": {
+        "status": "PARTIAL",
+        "detail": "Exact treadmill identity and running units are visible; the summary gives no distance/speed provenance or calibration context."
+      }
+    },
+    "B04": {
+      "390": {
+        "status": "FAIL",
+        "detail": "A 45-second FIT idle pool length appears as a regular row without a rest label; SWOLF and lap lengths are reachable."
+      }
+    },
+    "B05": {
+      "390": {
+        "status": "PASS",
+        "detail": "Ride speed and average power are immediate; cadence and normalized power are one disclosure away when recorded."
+      }
+    },
+    "B06": {
+      "390": {
+        "status": "PASS",
+        "detail": "Totals on the opening summary and the recorded repetitions table one tab away."
+      }
+    },
+    "B07": {
+      "390": {
+        "status": "PASS",
+        "detail": "Parent lists bike, transition and run in recorded order. Child links return to parent."
+      }
+    },
+    "B08": {
+      "390": {
+        "status": "PASS",
+        "detail": "Chart and recorded HR zone values via adjacent tabs; two activations to inspect both. Chart point control works with keyboard."
+      }
+    },
+    "B09": {
+      "390": {
+        "status": "PARTIAL",
+        "detail": "Exact Jalali date filter found the fixture. The 15-second unaided human target needs participants."
+      }
+    },
+    "B10": {
+      "390": {
+        "status": "PASS",
+        "detail": "Owner raw tab in one activation; detailed original fields in two and FIT download available. Raw JSON is out of the default summary."
+      }
+    },
+    "B11": {
+      "390": {
+        "status": "PARTIAL",
+        "detail": "Group, type and page preserved; explicit return changed scroll from 1666 to 0 CSS px."
+      }
+    },
+    "C02": {
+      "390": {
+        "status": "PASS",
+        "detail": "One click opens a comparison defaulted to the latest two reports. Both are same-device and a month apart in the fixture."
+      }
+    },
+    "C03": {
+      "390": {
+        "status": "PASS",
+        "detail": "Weight, skeletal muscle and fat trend charts are available one tab away, filtered by selected device."
+      }
+    },
+    "C04": {
+      "390": {
+        "status": "PASS",
+        "detail": "Segmental map and list one disclosure away; switch to fat in the second activation."
+      }
+    },
+    "C06": {
+      "390": {
+        "status": "PASS",
+        "detail": "Different devices are named, comparable raw entries are shown and change calculations are suppressed with a written explanation."
+      }
+    },
+    "C01": {
+      "390": {
+        "status": "PARTIAL",
+        "detail": "Synthetic record saved after field validation and recovery; three visible optional stages follow entry of the required fields, with a direct numbered step shortcut."
+      }
+    },
+    "C05": {
+      "390": {
+        "status": "PASS",
+        "detail": "History edit changes weight and keeps SMM; a destructive confirmation appears and Escape leaves the record intact."
+      }
+    },
+    "D01": {
+      "390": {
+        "status": "PASS",
+        "detail": "Each of the five destinations opens from the persistent navigation in one activation."
+      }
+    },
+    "D02": {
+      "390": {
+        "status": "FAIL",
+        "detail": "Jalali detail header and Gregorian local-source timestamp both appear in the ordinary summary; the latter includes a source label but is outside the raw tab."
+      }
+    },
+    "D03": {
+      "390": {
+        "status": "PARTIAL",
+        "detail": "Bottom navigation targets are at least 44 CSS px high. The latest workout top is y=961; reach and grip need physical-device testing."
+      }
+    },
+    "D04": {
+      "390": {
+        "status": "PARTIAL",
+        "detail": "Activity history renders 5 computed icon colors in the first page. Dashboard health icon colors share one style; human recognition and hierarchy ratings remain expert judgment."
+      }
+    },
+    "D05": {
+      "390": {
+        "status": "PASS",
+        "detail": "FIT chart is visible and the document has no unintended horizontal overflow at this viewport."
+      }
+    },
+    "D06": {
+      "390": {
+        "status": "PARTIAL",
+        "detail": "Delayed navigation showed pending feedback. Headless WebKit returned an internal load error during simulated offline navigation; physical Safari remains untested."
+      }
+    },
+    "D07": {
+      "390": {
+        "status": "PASS",
+        "detail": "A recorded zero is displayed as 0 kcal; missing FIT has an explicit unavailable state."
+      }
+    },
+    "D08": {
+      "390": {
+        "status": "NOT APPLICABLE",
+        "detail": "Desktop screen-space scenario."
+      }
+    },
+    "E01": {
+      "390": {
+        "status": "PASS",
+        "detail": "Assigned Coach can reach authorized chart in two activations from Today, with owner source tab absent."
+      }
+    },
+    "E02": {
+      "390": {
+        "status": "PASS",
+        "detail": "Coach with Activities grant opens running fitness history in two steps."
+      }
+    },
+    "E03": {
+      "390": {
+        "status": "PARTIAL",
+        "detail": "Read-only briefing and authorized progress visible; comprehension by a family viewer needs validation."
+      }
+    },
+    "E04": {
+      "390": {
+        "status": "PASS",
+        "detail": "Body entry form and Garmin administration absent; ungranted race and owner FIT requests are rejected. Direct mutation coverage comes from repository Viewer HTTP suite."
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "file": "webkit-swim-rest-390.png",
+      "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+      "route": "/activities/702?tab=laps",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "role": "athlete",
+      "fixture": "synthetic UX audit",
+      "scenarios": [
+        "B04"
+      ],
+      "capturedOn": "2026-12-14",
+      "fullPage": false
+    },
+    {
+      "file": "webkit-body-cross-device-390.png",
+      "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+      "route": "/body?tab=compare",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "role": "athlete",
+      "fixture": "synthetic UX audit",
+      "scenarios": [
+        "C06"
+      ],
+      "capturedOn": "2026-12-14",
+      "fullPage": false
+    },
+    {
+      "file": "webkit-loading-390.png",
+      "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+      "route": "/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "role": "athlete",
+      "fixture": "synthetic UX audit, held local navigation",
+      "scenarios": [
+        "D06"
+      ],
+      "capturedOn": "2026-12-14",
+      "fullPage": false
+    },
+    {
+      "file": "webkit-coach-390.png",
+      "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+      "route": "/activities/700",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "role": "coach",
+      "fixture": "synthetic UX audit",
+      "scenarios": [
+        "E01"
+      ],
+      "capturedOn": "2026-12-14",
+      "fullPage": false
+    },
+    {
+      "file": "webkit-viewer-390.png",
+      "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+      "route": "/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "role": "viewer",
+      "fixture": "synthetic UX audit",
+      "scenarios": [
+        "E03"
+      ],
+      "capturedOn": "2026-12-14",
+      "fullPage": false
+    },
+    {
+      "file": "webkit-empty-390.png",
+      "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+      "route": "/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "role": "athlete",
+      "fixture": "synthetic empty athlete",
+      "scenarios": [
+        "A06",
+        "D07"
+      ],
+      "capturedOn": "2026-12-14",
+      "fullPage": false
+    },
+    {
+      "file": "webkit-login-390.png",
+      "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+      "route": "/login",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "role": "anonymous",
+      "fixture": "synthetic UX audit",
+      "scenarios": [
+        "D01"
+      ],
+      "capturedOn": "2026-12-14",
+      "fullPage": false
+    },
+    {
+      "file": "webkit-missing-route-390.png",
+      "baseline": "730289bef27f616d6944d7804eca7a2a9e266f4c",
+      "route": "/no-audit-page",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "role": "anonymous",
+      "fixture": "synthetic UX audit",
+      "scenarios": [
+        "D06"
+      ],
+      "capturedOn": "2026-12-14",
+      "fullPage": false
+    }
+  ],
+  "sports": [
+    {
+      "typeKey": "running",
+      "groupKey": "running",
+      "route": "/activities/700",
+      "description": "دویدن · running · ۲۳ آذر ۱۴۰۵، ۲۱:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ریتم",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "دینامیک دویدن",
+        "ارتفاع و عمق"
+      ],
+      "syntheticExtraFields": [
+        "averageRunCadence",
+        "strideLength",
+        "groundContactTime",
+        "elevationGain"
+      ]
+    },
+    {
+      "typeKey": "treadmill_running",
+      "groupKey": "running",
+      "route": "/activities/701",
+      "description": "دویدن روی تردمیل · treadmill_running · ۲۳ آذر ۱۴۰۵، ۲۰:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ریتم",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "دینامیک دویدن"
+      ],
+      "syntheticExtraFields": [
+        "averageRunCadence",
+        "strideLength",
+        "groundContactTime"
+      ]
+    },
+    {
+      "typeKey": "lap_swimming",
+      "groupKey": "swimming",
+      "route": "/activities/702",
+      "description": "شنا در استخر · lap_swimming · ۲۳ آذر ۱۴۰۵، ۱۹:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ریتم",
+        "SWOLF",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "شنا و حرکت دست یا پارو"
+      ],
+      "syntheticExtraFields": [
+        "averageSWOLF",
+        "poolLength",
+        "numberOfActiveLengths",
+        "totalNumberOfStrokes"
+      ]
+    },
+    {
+      "typeKey": "cycling",
+      "groupKey": "cycling",
+      "route": "/activities/703",
+      "description": "دوچرخه‌سواری · cycling · ۲۳ آذر ۱۴۰۵، ۱۸:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "سرعت",
+        "توان",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "توان و رکاب‌زدن"
+      ],
+      "syntheticExtraFields": [
+        "averagePower",
+        "averageBikeCadence",
+        "normalizedPower"
+      ]
+    },
+    {
+      "typeKey": "strength_training",
+      "groupKey": "gym",
+      "route": "/activities/704",
+      "description": "تمرین قدرتی · strength_training · ۲۳ آذر ۱۴۰۵، ۱۷:۳۰",
+      "tiles": [
+        "مدت",
+        "ست",
+        "تکرار",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "ست‌ها و تکرارها"
+      ],
+      "syntheticExtraFields": [
+        "totalSets",
+        "totalReps"
+      ]
+    },
+    {
+      "typeKey": "multisport",
+      "groupKey": "multisport",
+      "route": "/activities/705",
+      "description": "چندورزشی · multisport · ۲۳ آذر ۱۴۰۵، ۱۶:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "indoor_cycling",
+      "groupKey": "cycling",
+      "route": "/activities/706",
+      "description": "دوچرخه‌سواری ثابت · indoor_cycling · ۲۲ آذر ۱۴۰۵، ۲۱:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "سرعت",
+        "توان",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "توان و رکاب‌زدن"
+      ],
+      "syntheticExtraFields": [
+        "averagePower",
+        "averageBikeCadence"
+      ]
+    },
+    {
+      "typeKey": "open_water_swimming",
+      "groupKey": "swimming",
+      "route": "/activities/707",
+      "description": "شنا در آب آزاد · open_water_swimming · ۲۲ آذر ۱۴۰۵، ۲۰:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ریتم",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "شنا و حرکت دست یا پارو"
+      ],
+      "syntheticExtraFields": [
+        "averageStrokeCadence",
+        "averageStrokeDistance"
+      ]
+    },
+    {
+      "typeKey": "walking",
+      "groupKey": "outdoor",
+      "route": "/activities/708",
+      "description": "پیاده‌روی · walking · ۲۲ آذر ۱۴۰۵، ۱۹:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": [
+        "averageSpeed"
+      ]
+    },
+    {
+      "typeKey": "hiking",
+      "groupKey": "outdoor",
+      "route": "/activities/709",
+      "description": "پیمایش · hiking · ۲۲ آذر ۱۴۰۵، ۱۸:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "ارتفاع و عمق"
+      ],
+      "syntheticExtraFields": [
+        "elevationGain"
+      ]
+    },
+    {
+      "typeKey": "yoga",
+      "groupKey": "gym",
+      "route": "/activities/710",
+      "description": "یوگا · yoga · ۲۲ آذر ۱۴۰۵، ۱۷:۳۰",
+      "tiles": [
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "track_running",
+      "groupKey": "running",
+      "route": "/activities/711",
+      "description": "دویدن در پیست · track_running · ۲۲ آذر ۱۴۰۵، ۱۶:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ریتم",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "trail_running",
+      "groupKey": "running",
+      "route": "/activities/712",
+      "description": "دویدن در طبیعت · trail_running · ۲۱ آذر ۱۴۰۵، ۲۱:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ریتم",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "ارتفاع و عمق"
+      ],
+      "syntheticExtraFields": [
+        "elevationGain"
+      ]
+    },
+    {
+      "typeKey": "indoor_running",
+      "groupKey": "running",
+      "route": "/activities/713",
+      "description": "دویدن در فضای بسته · indoor_running · ۲۱ آذر ۱۴۰۵، ۲۰:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ریتم",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "road_biking",
+      "groupKey": "cycling",
+      "route": "/activities/714",
+      "description": "دوچرخه‌سواری جاده · road_biking · ۲۱ آذر ۱۴۰۵، ۱۹:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "سرعت",
+        "توان",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "توان و رکاب‌زدن"
+      ],
+      "syntheticExtraFields": [
+        "averagePower"
+      ]
+    },
+    {
+      "typeKey": "mountain_biking",
+      "groupKey": "cycling",
+      "route": "/activities/715",
+      "description": "دوچرخه‌سواری کوهستان · mountain_biking · ۲۱ آذر ۱۴۰۵، ۱۸:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "سرعت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "ارتفاع و عمق"
+      ],
+      "syntheticExtraFields": [
+        "elevationGain"
+      ]
+    },
+    {
+      "typeKey": "gravel_cycling",
+      "groupKey": "cycling",
+      "route": "/activities/716",
+      "description": "دوچرخه‌سواری گراول · gravel_cycling · ۲۱ آذر ۱۴۰۵، ۱۷:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "سرعت",
+        "توان",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "توان و رکاب‌زدن"
+      ],
+      "syntheticExtraFields": [
+        "averagePower"
+      ]
+    },
+    {
+      "typeKey": "swimming",
+      "groupKey": "swimming",
+      "route": "/activities/717",
+      "description": "شنا · swimming · ۲۱ آذر ۱۴۰۵، ۱۶:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ریتم",
+        "SWOLF",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "شنا و حرکت دست یا پارو"
+      ],
+      "syntheticExtraFields": [
+        "averageSWOLF"
+      ]
+    },
+    {
+      "typeKey": "pilates",
+      "groupKey": "gym",
+      "route": "/activities/718",
+      "description": "پیلاتس · pilates · ۲۰ آذر ۱۴۰۵، ۲۱:۳۰",
+      "tiles": [
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "hiit",
+      "groupKey": "gym",
+      "route": "/activities/719",
+      "description": "تمرین تناوبی شدید · hiit · ۲۰ آذر ۱۴۰۵، ۲۰:۳۰",
+      "tiles": [
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "elliptical",
+      "groupKey": "gym",
+      "route": "/activities/720",
+      "description": "الپتیکال · elliptical · ۲۰ آذر ۱۴۰۵، ۱۹:۳۰",
+      "tiles": [
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "indoor_rowing",
+      "groupKey": "water",
+      "route": "/activities/721",
+      "description": "روئینگ داخل سالن · indoor_rowing · ۲۰ آذر ۱۴۰۵، ۱۸:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "شنا و حرکت دست یا پارو"
+      ],
+      "syntheticExtraFields": [
+        "averageStrokeCadence"
+      ]
+    },
+    {
+      "typeKey": "triathlon",
+      "groupKey": "multisport",
+      "route": "/activities/722",
+      "description": "سه‌گانه · triathlon · ۲۰ آذر ۱۴۰۵، ۱۷:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "resort_skiing",
+      "groupKey": "winter",
+      "route": "/activities/723",
+      "description": "resort_skiing · resort_skiing · ۲۰ آذر ۱۴۰۵، ۱۶:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "ارتفاع و عمق"
+      ],
+      "syntheticExtraFields": [
+        "elevationLoss"
+      ]
+    },
+    {
+      "typeKey": "scuba_diving",
+      "groupKey": "diving",
+      "route": "/activities/724",
+      "description": "scuba_diving · scuba_diving · ۱۹ آذر ۱۴۰۵، ۲۱:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "ارتفاع و عمق"
+      ],
+      "syntheticExtraFields": [
+        "maxDepth",
+        "bottomTime"
+      ]
+    },
+    {
+      "typeKey": "soccer",
+      "groupKey": "team",
+      "route": "/activities/725",
+      "description": "soccer · soccer · ۱۹ آذر ۱۴۰۵، ۲۰:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "tennis",
+      "groupKey": "racket",
+      "route": "/activities/726",
+      "description": "tennis · tennis · ۱۹ آذر ۱۴۰۵، ۱۹:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "motorcycling",
+      "groupKey": "cycling",
+      "route": "/activities/727",
+      "description": "motorcycling · motorcycling · ۱۹ آذر ۱۴۰۵، ۱۸:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "سرعت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "audit_future_sport",
+      "groupKey": "other",
+      "route": "/activities/728",
+      "description": "audit_future_sport · audit_future_sport · ۱۹ آذر ۱۴۰۵، ۱۷:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": [
+        "auditSourceOnly"
+      ]
+    },
+    {
+      "typeKey": null,
+      "groupKey": "other",
+      "route": "/activities/729",
+      "description": "نوع فعالیت ثبت نشده · ۱۹ آذر ۱۴۰۵، ۱۶:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "duathlon",
+      "groupKey": "multisport",
+      "route": "/activities/730",
+      "description": "duathlon · duathlon · ۱۸ آذر ۱۴۰۵، ۲۱:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "swimrun",
+      "groupKey": "multisport",
+      "route": "/activities/731",
+      "description": "swimrun · swimrun · ۱۸ آذر ۱۴۰۵، ۲۰:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "transition",
+      "groupKey": "multisport",
+      "route": "/activities/732",
+      "description": "transition · transition · ۱۸ آذر ۱۴۰۵، ۱۹:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "golf",
+      "groupKey": "outdoor",
+      "route": "/activities/733",
+      "description": "golf · golf · ۱۸ آذر ۱۴۰۵، ۱۸:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    },
+    {
+      "typeKey": "paddleboarding",
+      "groupKey": "water",
+      "route": "/activities/734",
+      "description": "paddleboarding · paddleboarding · ۱۸ آذر ۱۴۰۵، ۱۷:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین",
+        "شنا و حرکت دست یا پارو"
+      ],
+      "syntheticExtraFields": [
+        "averageStrokeCadence"
+      ]
+    },
+    {
+      "typeKey": "automotive",
+      "groupKey": "motor",
+      "route": "/activities/735",
+      "description": "automotive · automotive · ۱۸ آذر ۱۴۰۵، ۱۶:۳۰",
+      "tiles": [
+        "مسافت",
+        "مدت",
+        "ضربان"
+      ],
+      "sections": [
+        "زمان، مسافت و سرعت",
+        "ضربان قلب و اثر تمرین"
+      ],
+      "syntheticExtraFields": []
+    }
+  ],
+  "measurements": {
+    "today-360": {
+      "usable": 713,
+      "سلامت و ریکاوری": {
+        "top": 175,
+        "bottom": 204,
+        "visibleWithoutScroll": true
+      },
+      "تمرینات این هفته": {
+        "top": 497,
+        "bottom": 526,
+        "visibleWithoutScroll": true
+      },
+      "آخرین فعالیت": {
+        "top": 915,
+        "bottom": 944,
+        "visibleWithoutScroll": false
+      },
+      "پیشرفت ورزشی": {
+        "top": 1130,
+        "bottom": 1159,
+        "visibleWithoutScroll": false
+      },
+      "آخرین آنالیز بدنی": {
+        "top": 1335,
+        "bottom": 1364,
+        "visibleWithoutScroll": false
+      },
+      "هدف اصلی": {
+        "top": 1559,
+        "bottom": 1588,
+        "visibleWithoutScroll": false
+      },
+      "workoutCard": {
+        "top": 961,
+        "bottom": 1094,
+        "visibleWithoutScroll": false
+      },
+      "metrics": [
+        {
+          "top": 221,
+          "bottom": 350,
+          "visibleWithoutScroll": true
+        },
+        {
+          "top": 221,
+          "bottom": 350,
+          "visibleWithoutScroll": true
+        },
+        {
+          "top": 360,
+          "bottom": 469,
+          "visibleWithoutScroll": true
+        },
+        {
+          "top": 360,
+          "bottom": 469,
+          "visibleWithoutScroll": true
+        }
+      ]
+    },
+    "today-390": {
+      "usable": 775,
+      "سلامت و ریکاوری": {
+        "top": 175,
+        "bottom": 204,
+        "visibleWithoutScroll": true
+      },
+      "تمرینات این هفته": {
+        "top": 497,
+        "bottom": 526,
+        "visibleWithoutScroll": true
+      },
+      "آخرین فعالیت": {
+        "top": 915,
+        "bottom": 944,
+        "visibleWithoutScroll": false
+      },
+      "پیشرفت ورزشی": {
+        "top": 1104,
+        "bottom": 1133,
+        "visibleWithoutScroll": false
+      },
+      "آخرین آنالیز بدنی": {
+        "top": 1287,
+        "bottom": 1316,
+        "visibleWithoutScroll": false
+      },
+      "هدف اصلی": {
+        "top": 1511,
+        "bottom": 1540,
+        "visibleWithoutScroll": false
+      },
+      "workoutCard": {
+        "top": 961,
+        "bottom": 1068,
+        "visibleWithoutScroll": false
+      },
+      "metrics": [
+        {
+          "top": 221,
+          "bottom": 350,
+          "visibleWithoutScroll": true
+        },
+        {
+          "top": 221,
+          "bottom": 350,
+          "visibleWithoutScroll": true
+        },
+        {
+          "top": 360,
+          "bottom": 469,
+          "visibleWithoutScroll": true
+        },
+        {
+          "top": 360,
+          "bottom": 469,
+          "visibleWithoutScroll": true
+        }
+      ]
+    },
+    "returnScroll-390": {
+      "from": 1666,
+      "to": 0
+    },
+    "colors-390": {
+      "metricIconStyles": [
+        [
+          "rgb(165, 175, 188)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "rgb(165, 175, 188)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "rgb(165, 175, 188)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "rgb(165, 175, 188)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "rgb(165, 175, 188)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "rgb(165, 175, 188)",
+          "rgba(0, 0, 0, 0)"
+        ]
+      ],
+      "sportColors": [
+        "rgb(140, 168, 229)",
+        "rgb(108, 185, 205)",
+        "rgb(215, 173, 100)",
+        "rgb(171, 149, 207)",
+        "rgb(215, 248, 117)"
+      ]
+    },
+    "today-430": {
+      "usable": 863,
+      "سلامت و ریکاوری": {
+        "top": 175,
+        "bottom": 204,
+        "visibleWithoutScroll": true
+      },
+      "تمرینات این هفته": {
+        "top": 497,
+        "bottom": 526,
+        "visibleWithoutScroll": true
+      },
+      "آخرین فعالیت": {
+        "top": 915,
+        "bottom": 944,
+        "visibleWithoutScroll": false
+      },
+      "پیشرفت ورزشی": {
+        "top": 1104,
+        "bottom": 1133,
+        "visibleWithoutScroll": false
+      },
+      "آخرین آنالیز بدنی": {
+        "top": 1287,
+        "bottom": 1316,
+        "visibleWithoutScroll": false
+      },
+      "هدف اصلی": {
+        "top": 1511,
+        "bottom": 1540,
+        "visibleWithoutScroll": false
+      },
+      "workoutCard": {
+        "top": 961,
+        "bottom": 1068,
+        "visibleWithoutScroll": false
+      },
+      "metrics": [
+        {
+          "top": 221,
+          "bottom": 350,
+          "visibleWithoutScroll": true
+        },
+        {
+          "top": 221,
+          "bottom": 350,
+          "visibleWithoutScroll": true
+        },
+        {
+          "top": 360,
+          "bottom": 469,
+          "visibleWithoutScroll": true
+        },
+        {
+          "top": 360,
+          "bottom": 469,
+          "visibleWithoutScroll": true
+        }
+      ]
+    }
+  },
+  "axe": [
+    {
+      "name": "today",
+      "width": 390,
+      "version": "4.10.3",
+      "violations": [],
+      "incomplete": [],
+      "rulesPassed": 18
+    },
+    {
+      "name": "health",
+      "width": 390,
+      "version": "4.10.3",
+      "violations": [],
+      "incomplete": [],
+      "rulesPassed": 18
+    },
+    {
+      "name": "sleep",
+      "width": 390,
+      "version": "4.10.3",
+      "violations": [],
+      "incomplete": [],
+      "rulesPassed": 24
+    },
+    {
+      "name": "activities",
+      "width": 390,
+      "version": "4.10.3",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "count": 1,
+          "targets": [
+            [
+              ".mobile-nav > .nav-link[href$=\"dashboard\"] > span"
+            ]
+          ]
+        }
+      ],
+      "rulesPassed": 23
+    },
+    {
+      "name": "running",
+      "width": 390,
+      "version": "4.10.3",
+      "violations": [],
+      "incomplete": [],
+      "rulesPassed": 22
+    },
+    {
+      "name": "heart-chart",
+      "width": 390,
+      "version": "4.10.3",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "count": 21,
+          "targets": [
+            [
+              "section:nth-child(1) > svg[viewBox=\"0 0 600 230\"][role=\"img\"] > g:nth-child(1) > text[y=\"194\"][x=\"56\"][font-size=\"11\"]"
+            ],
+            [
+              "section:nth-child(1) > svg[viewBox=\"0 0 600 230\"][role=\"img\"] > g:nth-child(2) > text[y=\"153\"][x=\"56\"][font-size=\"11\"]"
+            ],
+            [
+              "section:nth-child(1) > svg[viewBox=\"0 0 600 230\"][role=\"img\"] > g:nth-child(3) > text[y=\"112\"][x=\"56\"][font-size=\"11\"]"
+            ],
+            [
+              "section:nth-child(1) > svg[viewBox=\"0 0 600 230\"][role=\"img\"] > g:nth-child(4) > text[y=\"71\"][x=\"56\"][font-size=\"11\"]"
+            ],
+            [
+              "section:nth-child(1) > svg[viewBox=\"0 0 600 230\"][role=\"img\"] > g:nth-child(5) > text[y=\"30\"][x=\"56\"][font-size=\"11\"]"
+            ],
+            [
+              "section:nth-child(1) > svg[viewBox=\"0 0 600 230\"][role=\"img\"] > text[x=\"64\"][text-anchor=\"start\"][y=\"218\"]"
+            ]
+          ]
+        }
+      ],
+      "rulesPassed": 25
+    },
+    {
+      "name": "body",
+      "width": 390,
+      "version": "4.10.3",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "count": 1,
+          "targets": [
+            [
+              ".body-tabs"
+            ]
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "count": 7,
+          "targets": [
+            [
+              "text[y=\"194\"]"
+            ],
+            [
+              "text[y=\"153\"]"
+            ],
+            [
+              "text[y=\"112\"]"
+            ],
+            [
+              "text[y=\"71\"]"
+            ],
+            [
+              "text[y=\"30\"]"
+            ],
+            [
+              "text[x=\"64\"]"
+            ]
+          ]
+        }
+      ],
+      "rulesPassed": 24
+    },
+    {
+      "name": "body-new",
+      "width": 390,
+      "version": "4.10.3",
+      "violations": [],
+      "incomplete": [],
+      "rulesPassed": 24
+    },
+    {
+      "name": "body-compare",
+      "width": 390,
+      "version": "4.10.3",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "count": 1,
+          "targets": [
+            [
+              ".body-tabs"
+            ]
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "count": 12,
+          "targets": [
+            [
+              "th:nth-child(4)"
+            ],
+            [
+              "th:nth-child(5)"
+            ],
+            [
+              "tr:nth-child(1) > td:nth-child(5)"
+            ],
+            [
+              "tr:nth-child(2) > td:nth-child(5)"
+            ],
+            [
+              "tr:nth-child(3) > td:nth-child(4)"
+            ],
+            [
+              "tr:nth-child(3) > td:nth-child(5)"
+            ]
+          ]
+        }
+      ],
+      "rulesPassed": 25
+    },
+    {
+      "name": "settings",
+      "width": 390,
+      "version": "4.10.3",
+      "violations": [],
+      "incomplete": [],
+      "rulesPassed": 23
+    }
+  ],
+  "supplementary": {
+    "catalog": {
+      "historyLabel": "Catalog label Synthetic Future (audit_future_sport)",
+      "detailLabel": "audit_future_sport · audit_future_sport · ۱۹ آذر ۱۴۰۵، ۱۷:۳۰"
+    },
+    "historyAndKeyboard": {
+      "path": "/health/sleep",
+      "backForwardRefresh": true,
+      "activeAfterTab": "رفتن به محتوای اصلی"
+    },
+    "fontSize200": {
+      "htmlWidth": 390,
+      "contentWidth": 390,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        336,
+        306
+      ]
+    },
+    "reflow320WithFontSize200": {
+      "htmlWidth": 320,
+      "contentWidth": 320,
+      "direction": "rtl",
+      "deviceHeight": 844,
+      "minNavTarget": 58,
+      "mobileNavTop": 775,
+      "activeCount": 1,
+      "chartWidths": [
+        266,
+        236
+      ]
+    },
+    "swimTable": [
+      {
+        "label": "ترتیب",
+        "width": 34,
+        "height": 91,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "مدت",
+        "width": 51,
+        "height": 91,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "مسافت (m)",
+        "width": 61,
+        "height": 91,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "ضربان (bpm)",
+        "width": 67,
+        "height": 91,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "تعداد حرکت",
+        "width": 60,
+        "height": 91,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "نوع ثبت‌شده",
+        "width": 63,
+        "height": 91,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "۲",
+        "width": 34,
+        "height": 67,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "00:00:45",
+        "width": 51,
+        "height": 67,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "—",
+        "width": 61,
+        "height": 67,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "—",
+        "width": 67,
+        "height": 67,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "—",
+        "width": 60,
+        "height": 67,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      },
+      {
+        "label": "—",
+        "width": 63,
+        "height": 67,
+        "lineHeight": "25.9px",
+        "overflowWrap": "anywhere"
+      }
+    ],
+    "previousBodyDate": {
+      "input": "YYYY-MM-DD",
+      "label": "Previous Date"
+    },
+    "emptyEffort": {
+      "text": "شدت و زمان در زون‌ها\n\nمرزهای فعلی حساب برای محاسبه زون‌های فعالیت گذشته استفاده نمی‌شوند.\n",
+      "populatedCards": 0
+    },
+    "shared": {
+      "destination": "/activities/700"
+    }
+  },
+  "version": "26.0"
+}
