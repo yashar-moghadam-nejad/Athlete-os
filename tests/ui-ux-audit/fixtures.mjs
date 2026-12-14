@@ -20,7 +20,7 @@ export const sports = [
   ["pilates", {}], ["hiit", {}], ["elliptical", {}], ["indoor_rowing", { averageStrokeCadence: 29 }],
   ["triathlon", {}], ["resort_skiing", { elevationLoss: 950 }], ["scuba_diving", { maxDepth: 16, bottomTime: 1300 }],
   ["soccer", {}], ["tennis", {}], ["motorcycling", {}], ["audit_future_sport", { auditSourceOnly: 12 }],
-  [null, {}], ["duathlon", {}], ["swimrun", {}], ["transition", {}], ["golf", {}], ["paddleboarding", { averageStrokeCadence: 24 }],
+  [null, {}], ["duathlon", {}], ["swimrun", {}], ["transition", {}], ["golf", {}], ["paddleboarding", { averageStrokeCadence: 24 }], ["automotive", {}],
 ];
 
 export function assertIsolation() {

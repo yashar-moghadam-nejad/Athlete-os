@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { ascii, jalali, pretty, today } from "../../src/lib/dates.ts";
+import { group } from "../../src/features/garmin/adapters.mjs";
 import { assertIsolation, makeFixture, sports } from "./fixtures.mjs";
 
 assertIsolation();
@@ -41,7 +42,7 @@ const nav = page => page.getByRole("navigation", { name: "منوی اصلی", ex
 async function open(page, path, status = 200) {
   const response = await page.goto(origin + path, { waitUntil: "domcontentloaded" });
   assert.equal(response.status(), status, path);
-  await page.locator("h1").first().waitFor();
+  await page.getByRole("heading").first().waitFor();
 }
 
 async function newRole(width, role) {
@@ -506,7 +507,7 @@ try {
           const tiles = await main(page).locator(".activity-summary-grid small").allTextContents();
           const sections = await main(page).locator(".v3-detail-disclosure>summary").allTextContents();
           const description = await main(page).locator(".page-heading > div > p.muted").innerText();
-          results.sports.push({ typeKey, route, description, tiles, sections, syntheticExtraFields: Object.keys(metrics) });
+          results.sports.push({ typeKey, groupKey: group(typeKey), route, description, tiles, sections, syntheticExtraFields: Object.keys(metrics) });
         }
         await open(page, "/activities?range=all&type=audit_future_sport");
         results.supplementary.catalog = { historyLabel: (await main(page).locator(".garmin-activity h3").allTextContents())[0], detailLabel: results.sports.find(sport => sport.typeKey === "audit_future_sport").description };
@@ -520,6 +521,24 @@ try {
         results.supplementary.historyAndKeyboard = { path: path.split("?")[0], backForwardRefresh: true, activeAfterTab: await page.evaluate(() => document.activeElement?.textContent?.trim().slice(0, 40)) };
         await page.addStyleTag({ content: "html { font-size: 200% !important }" });
         results.supplementary.fontSize200 = await layout(page);
+        await page.setViewportSize({ width: 320, height: 844 });
+        results.supplementary.reflow320WithFontSize200 = await layout(page);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await open(page, "/activities/702?tab=laps");
+        const table = main(page).getByRole("heading", { name: "طول‌های شنا" }).locator("..").getByRole("table");
+        results.supplementary.swimTable = await table.locator("thead th, tbody tr:last-child td").evaluateAll(nodes => nodes.map(node => ({
+          label: node.textContent, width: Math.round(node.getBoundingClientRect().width), height: Math.round(node.getBoundingClientRect().height),
+          lineHeight: getComputedStyle(node).lineHeight, overflowWrap: getComputedStyle(node).overflowWrap,
+        })));
+        await open(page, "/body?tab=new");
+        await tap(main(page).getByRole("button", { name: /امپدانس/ }));
+        await tap(main(page).getByText("آزمون قبلی درج‌شده روی برگه", { exact: true }));
+        const previousDate = main(page).locator("#body-prevDate");
+        results.supplementary.previousBodyDate = { input: await previousDate.getAttribute("placeholder"),
+          label: await previousDate.getAttribute("aria-label") };
+        await open(page, "/activities/790?tab=effort");
+        const effort = main(page).getByRole("heading", { name: "شدت و زمان در زون‌ها" }).locator("..");
+        results.supplementary.emptyEffort = { text: await effort.innerText(), populatedCards: await effort.locator(".garmin-metric").count() };
         await open(page, `/share/activity/${fixture.athleteId}/700`);
         results.supplementary.shared = { destination: new URL(page.url()).pathname };
       }
@@ -531,7 +550,8 @@ try {
   const guest = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
     await open(guest, "/login"); await capture(guest, "login", "/login", "D01", "anonymous");
-    await open(guest, "/no-audit-page", 404); await capture(guest, "missing-route", "/no-audit-page", "D06", "anonymous");
+    const missing = await guest.goto(origin + "/no-audit-page", { waitUntil: "domcontentloaded" });
+    assert.equal(missing.status(), 404); await capture(guest, "missing-route", "/no-audit-page", "D06", "anonymous");
   } finally { await guest.close(); }
 } finally {
   await writeFile(join(output, "browser-results.json"), JSON.stringify(results, null, 2) + "\n");
